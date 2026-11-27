@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0B3D2E"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://res.cloudinary.com" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js"><title>Hanli Reel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial,sans-serif;background:#fff;color:#1A1A1A;padding-bottom:64px}
+button{border:0;cursor:pointer;border-radius:10px;padding:12px;font-weight:600;font-family:inherit}
+input{width:100%;padding:13px;margin:7px 0;border:1px solid #E5E7EB;border-radius:10px;font-size:15px;font-family:inherit}
+.mainbtn{width:100%;background:#0B3D2E;color:#fff;margin-top:10px}.green{background:#0B3D2E;color:#fff}.orange{background:#C9A227;color:#0B3D2E}
+.follow-mini{background:#0B3D2E;color:#fff!important;font-size:11px!important;font-weight:800!important;padding:4px 10px!important;border-radius:20px!important;border:0;cursor:pointer}
+.follow-mini.following{background:#E8F5E9!important;color:#0B7A3E!important;border:1px solid #BBF7D0!important}
+.addr-box{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:20px}
+.pg{display:none}.pg.active{display:block}
+.top{position:sticky;top:0;z-index:20;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #eee}
+.logo{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:800;font-size:25px;background:linear-gradient(90deg,#0B3D2E,#C9A227);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top-r{display:flex;gap:8px;align-items:center}.top-r button,.top-r a{background:#F3F4F6;color:#0B3D2E;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:700;text-decoration:none}
+.sec{font-size:16px;padding:10px 14px 4px}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:10px 12px}
+.st{text-align:center;width:66px;flex-shrink:0;font-size:11px;cursor:pointer}
+.st-ring{width:62px;height:62px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#C9A227,#FF4D00,#C13584);margin:0 auto}
+.st-av{width:100%;height:100%;border-radius:50%;border:2px solid #fff;background-color:#0B3D2E;color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+.st span{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hgrid{grid-template-columns:repeat(2,1fr)!important;gap:3px!important;padding:3px!important}
+.cell-vir{position:absolute;top:6px;left:6px;background:linear-gradient(90deg,#FF4D00,#FF9800);color:#fff;font-size:11px;padding:2px 7px;border-radius:12px}
+.sbar{position:sticky;top:0;z-index:20;background:#fff;padding:8px 12px;border-bottom:1px solid #eee}.sbar input{margin:0;background:#F3F4F6;border:0;border-radius:12px}
+.acc{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}.acc p{font-size:12px;color:#6B7280}
+.login-card{text-align:center;padding:40px 22px}.login-card .big{font-size:56px}.login-card p{font-size:13px;color:#6B7280;margin:6px 0 14px}
+#nav{position:fixed;bottom:0;left:0;width:100%;height:56px;background:#fff;display:flex;border-top:1px solid #eee;z-index:60}
+#nav button{background:none;color:#9CA3AF;padding:0;border-radius:0;flex:1;display:flex;justify-content:center;align-items:center}
+#nav button.on{color:#0B3D2E}#nav button.on svg{stroke-width:2.9}
+#nav.dark{background:#000;border-color:#222}#nav.dark button{color:#8a8a8a}#nav.dark button.on{color:#fff}
+.nav-av{display:none;width:27px;height:27px;border-radius:50%;background-size:cover;background-position:center;border:2px solid currentColor}
+#pgReels.active{position:fixed;top:0;left:0;right:0;bottom:56px;z-index:50;background:#000}
+
+/* ===== REELS ===== */
+.bottom-nav{z-index:60}
+#reels.active{position:fixed;top:0;left:0;right:0;bottom:58px;z-index:50;background:#000}
+#reelTop{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;color:#fff;background:linear-gradient(#000b,transparent)}
+#reelTop b{font-size:18px}#reelTop button{background:#C9A227;color:#0B3D2E;font-weight:800;font-size:13px;padding:9px 12px}
+#reelFeed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+.reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden}
+.reel video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.reel-side{position:absolute;right:10px;bottom:90px;display:flex;flex-direction:column;gap:6px;align-items:center;color:#fff}
+.reel-side button{background:rgba(0,0,0,.45);color:#fff;width:46px;height:46px;border-radius:50%;font-size:22px;padding:0}
+.reel-side small{display:block;font-size:11px;font-weight:700;text-align:center;margin-bottom:10px}
+.reel-info{position:absolute;left:12px;right:80px;bottom:18px;color:#fff;text-shadow:0 1px 3px #000;font-size:14px}
+.reel-info p{margin-top:6px}
+.reel-heart{position:absolute;top:50%;left:50%;font-size:90px;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none}
+.reel-heart.pop{animation:rpop .8s ease}
+@keyframes rpop{0%{transform:translate(-50%,-50%) scale(0);opacity:1}30%{transform:translate(-50%,-50%) scale(1.2);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+#reelUpModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.9);z-index:10003;justify-content:center;align-items:center;padding:15px}#reelUpModal.show{display:flex}
+
+/* ===== REEL v2: comments + profile ===== */
+.reel-side{bottom:60px}
+.reel-userrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.reel-av{display:inline-flex;width:34px;height:34px;border-radius:50%;background:#C9A227;color:#0B3D2E;font-weight:800;align-items:center;justify-content:center;cursor:pointer;border:2px solid #fff}
+.reel-user{cursor:pointer;text-decoration:underline;padding:6px 2px;font-size:15px}
+#cmtModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:10004;align-items:flex-end}#cmtModal.show{display:flex}
+.cmt-box{background:#fff;width:100%;max-height:78vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column}
+.cmt-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #eee;font-weight:800}
+#cmtList{overflow-y:auto;padding:6px 14px;flex:1;min-height:140px}
+.cmt-item{display:flex;gap:10px;margin:12px 0;align-items:flex-start}
+.cmt-av,.rp-av{width:36px;height:36px;border-radius:50%;background:#0B3D2E;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.cmt-name{font-size:13px;cursor:pointer}.cmt-time{font-size:11px;color:#9CA3AF}.cmt-item p{font-size:14px;margin-top:2px;word-break:break-word}
+.cmt-del{background:#fff;padding:6px;font-size:16px}
+.cmt-empty{text-align:center;color:#9CA3AF;padding:30px 10px;font-size:14px}
+.cmt-bar{display:flex;gap:8px;padding:10px;border-top:1px solid #eee}.cmt-bar input{flex:1;margin:0}
+#rpModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10004;overflow-y:auto;padding-bottom:30px}#rpModal.show{display:block}
+.rp-top{position:sticky;top:0;background:#0B3D2E;color:#fff;display:flex;align-items:center;gap:14px;padding:10px 12px;z-index:2}.rp-top button{background:#fff;color:#0B3D2E;width:36px;height:36px;border-radius:50%;padding:0;font-size:18px}
+.rp-head{display:flex;align-items:center;gap:14px;padding:16px 14px 6px}.rp-av{width:76px;height:76px;font-size:32px;cursor:default;background:#C9A227;color:#0B3D2E}
+.rp-stats{display:flex;flex:1;justify-content:space-around;text-align:center}.rp-st b{display:block;font-size:17px}.rp-st span{font-size:11px;color:#6B7280}
+.rp-name{font-weight:800;font-size:16px;padding:4px 14px}.rp-bio{font-size:13px;padding:0 14px 6px;color:#374151}
+.rp-btns{display:flex;gap:8px;padding:8px 14px}.rp-btns button{flex:1;padding:10px;background:#F3F4F6;color:#111}.rp-btns .rp-follow{background:#0B3D2E;color:#fff}.rp-btns .rp-on{background:#E8F5E9;color:#0B7A3E;border:1px solid #BBF7D0}
+.rp-tabs{display:flex;border-top:1px solid #eee;border-bottom:1px solid #eee;margin-top:6px}.rp-tabs button{flex:1;background:#fff;border-radius:0;padding:12px;color:#9CA3AF;border-bottom:3px solid transparent}.rp-tabs button.on{color:#0B3D2E;border-bottom-color:#0B3D2E}
+.rp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px}.rp-cell{position:relative;aspect-ratio:9/14;background:#000;overflow:hidden;cursor:pointer}.rp-cell video{width:100%;height:100%;object-fit:cover;pointer-events:none}.rp-cell span{position:absolute;left:5px;bottom:4px;color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000}
+.rp-dash{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px 14px}.rp-box{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:12px;text-align:center}.rp-box div{font-size:22px}.rp-box b{display:block;font-size:22px;color:#0B3D2E}.rp-box span{font-size:12px;color:#6B7280}
+.rp-best{background:#FFFBEA;border:1px solid #E8D9A0;border-radius:12px;padding:12px;margin:0 14px;font-size:13px}.rp-h4{padding:14px 14px 4px}
+.rp-row{display:flex;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid #f1f1f1}.rp-row video{width:56px;height:76px;object-fit:cover;border-radius:8px;background:#000}.rp-row p{font-size:12px;color:#6B7280;margin-top:3px}.rp-cap{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.reel-side{bottom:64px;gap:2px;z-index:6}
+.reel-side button{width:40px;height:40px;font-size:19px}
+.reel-side small{font-size:11px;margin-bottom:6px}
+.reel-side .rv{font-size:18px;line-height:1}
+@media (max-height:600px){.reel-side .rv,.reel-side .rv+small{display:none}}
+#reelTop{pointer-events:none}#reelTop button{pointer-events:auto}
+.uav{background-size:cover;background-position:center}
+.rp-av{position:relative}.rp-av.rp-own{cursor:pointer}.rp-av.rp-own::after{content:"📷";position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid #ddd;font-size:14px;display:flex;align-items:center;justify-content:center}
+#reelTop{gap:6px}#reelTop b{flex:1}#reelTop button{font-size:12px;padding:8px 10px}#reelMode{background:rgba(255,255,255,.25)!important;color:#fff!important}
+.reel-viral{position:absolute;top:60px;left:12px;background:linear-gradient(90deg,#FF4D00,#FF9800);color:#fff;font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;z-index:4}
+.trend-badge{font-size:10px;font-weight:800;color:#fff;background:linear-gradient(90deg,#FF4D00,#FF9800);padding:1px 6px;border-radius:3px}
+
+.hgrid{grid-template-columns:repeat(3,1fr)!important;gap:2px!important;padding:2px!important}
+.rp-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.rp-th{width:56px;height:76px;border-radius:8px;overflow:hidden;background:#000;flex-shrink:0;cursor:pointer}.rp-th img,.rp-th video{width:100%;height:100%;object-fit:cover}
+.reel-load{color:#fff;text-align:center;padding:90px 20px}
+.st-ring{position:relative}.st-ring.seen{background:#D1D5DB}.st-ring.none{background:#E5E7EB}
+.st-plus{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:#0B3D2E;color:#fff;border:2px solid #fff;font-size:15px;line-height:18px;text-align:center}
+#storyUpModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.9);z-index:10003;justify-content:center;align-items:center;padding:15px}#storyUpModal.show{display:flex}
+#storyView{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:10005;color:#fff}#storyView.show{display:block}
+#svBars{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:4px;z-index:3}
+.sv-bar{flex:1;height:3px;background:rgba(255,255,255,.35);border-radius:3px;overflow:hidden}.sv-bar i{display:block;height:100%;width:0;background:#fff}
+.sv-head{position:absolute;top:18px;left:10px;right:10px;display:flex;align-items:center;gap:10px;z-index:3}.sv-head b{display:block;font-size:14px}.sv-head small{font-size:11px;opacity:.8}.sv-head button{margin-left:auto;background:none;color:#fff;font-size:22px;padding:4px 8px}
+#svMedia{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}#svMedia img,#svMedia video{max-width:100%;max-height:100%;object-fit:contain}
+#svCap{position:absolute;left:0;right:0;bottom:70px;text-align:center;padding:0 20px;font-size:15px;text-shadow:0 1px 3px #000;z-index:3}
+#svTapL{position:absolute;left:0;top:70px;width:30%;bottom:90px;z-index:2}#svTapR{position:absolute;right:0;top:70px;width:70%;bottom:90px;z-index:2}
+#svFoot{position:absolute;bottom:14px;left:0;right:0;text-align:center;z-index:4}#svFoot button{background:rgba(255,255,255,.2);color:#fff;margin:0 4px}
+#svSheet{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:10006;align-items:flex-end}#svSheet.show{display:flex}
+#svSheetList{overflow-y:auto;flex:1;min-height:140px;padding-bottom:10px}
+.mz{margin:12px 14px;padding:14px;border-radius:14px;background:#FFFBEA;border:1px solid #E8D9A0;font-size:13px}.mz p{margin:6px 0;color:#4B5563}
+.mz-bar{height:10px;background:#EDE6D6;border-radius:6px;overflow:hidden}.mz-bar i{display:block;height:100%;background:linear-gradient(90deg,#C9A227,#0B3D2E)}
+.mz-on{background:#F0FDF4;border-color:#BBF7D0}.mz-amt{font-size:34px;font-weight:800;color:#0B3D2E;text-align:center;margin-top:6px}.mz-badge{font-size:15px}
+</style></head><body>
+<section id="pgHome" class="pg active">
+<div class="top"><div class="logo">Hanli Reel</div><div class="top-r"><button onclick="reelOpenUp()">➕ Reel</button><a href="https://nazimempire437-sys.github.io/hanli-bzr2/">🛍️ Bazaar</a></div></div>
+<div id="creators" class="stories"></div>
+<h3 class="sec">🔥 Aapke Liye</h3>
+<div id="homeGrid" class="rp-grid hgrid"></div>
+</section>
+<section id="pgSearch" class="pg">
+<div class="sbar"><input id="qIn" placeholder="🔍 Naam ya reel search karo..." oninput="doSearch()"></div>
+<div id="sRes"></div>
+</section>
+<section id="pgReels" class="pg"><div id="reelTop"><b>🎬 Reels</b><button id="reelMode" onclick="reelMode()">🔥 For You</button><button onclick="reelOpenUp()">➕ Reel Daalo</button></div><div id="reelFeed"></div></section>
+<section id="pgProf" class="pg">
+<div id="profLogin" style="display:none"><div class="login-card"><div class="big">👤</div><h2>Hanli Reel Login</h2><p>Naam aur mobile number daalo. Hanli Bazaar wale same number se yahan bhi wahi profile chalegi.</p>
+<input id="lgName" placeholder="Apna Naam"><input id="lgPhone" type="tel" maxlength="10" placeholder="Mobile Number (10 digit)">
+<button class="mainbtn" onclick="appLogin()">✅ Login Karo</button></div></div>
+<div id="profBody"></div>
+</section>
+<div id="reelUpModal"><div class="addr-box"><h3>🎬 Apni Reel Daalo</h3>
+<input id="reelFile" type="file" accept="video/*"><input id="reelCap" maxlength="150" placeholder="Reel ka caption likho">
+<p id="reelProg" style="font-size:13px;margin-top:6px"></p>
+<button id="reelPostBtn" class="mainbtn green" onclick="reelPost()">✅ Reel Post Karo</button>
+<button class="mainbtn" style="background:#F3F4F6;color:#111" onclick="reelCloseUp()">✖ Band Karo</button></div></div>
+<div id="cmtModal"><div class="cmt-box"><div class="cmt-head"><span>💬 Comments</span><button onclick="reelCmtClose()" style="background:#F3F4F6;padding:6px 12px">✖</button></div><div id="cmtList"></div><div class="cmt-bar"><input id="cmtInput" maxlength="300" placeholder="Comment likho..."><button id="cmtSend" class="green" onclick="reelCmtPost()">Bhejo</button></div></div></div>
+<div id="rpModal"><input type="file" id="rpPhotoFile" accept="image/*" style="display:none"><div class="rp-top"><button onclick="closeRP()">←</button><b>👤 Profile</b></div><div id="rpBody"></div></div>
+<div id="storyUpModal"><div class="addr-box"><h3>📸 Apni Story Daalo</h3><p style="font-size:12px;color:#6B7280">Photo ya video (30 second tak). 24 ghante baad apne aap hat jayegi.</p>
+<input id="stFile" type="file" accept="image/*,video/*"><input id="stCap" maxlength="100" placeholder="Caption (optional)">
+<p id="stProg" style="font-size:13px;margin-top:6px"></p>
+<button id="stPostBtn" class="mainbtn green" onclick="storyPost()">✅ Story Lagao</button>
+<button class="mainbtn" style="background:#F3F4F6;color:#111" onclick="storyCloseUp()">✖ Band Karo</button></div></div>
+<div id="storyView"><div id="svBars"></div><div class="sv-head"><div class="cmt-av uav" id="svAv"></div><div><b id="svName"></b><small id="svTime"></small></div><button onclick="storyClose()">✕</button></div><div id="svMedia"></div><div id="svCap"></div><div id="svTapL" onclick="storyPrev()"></div><div id="svTapR" onclick="storyNext()"></div><div id="svFoot"></div></div>
+<div id="svSheet"><div class="cmt-box"><div class="cmt-head"><span id="svSheetT">👁️ Story Viewers</span><button onclick="svSheetClose()" style="background:#F3F4F6;padding:6px 12px">✖</button></div><div id="svSheetList"></div></div></div>
+<nav id="nav">
+<button id="nv-home" class="on" onclick="showTab('home')" aria-label="Home"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></button>
+<button id="nv-search" onclick="showTab('search')" aria-label="Search"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></button>
+<button id="nv-reels" onclick="showTab('reels')" aria-label="Reels"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M3 8.5h18M8.5 3l3 5.5M14.5 3l3 5.5"/><path d="M10.5 12.5l4.5 2.8-4.5 2.8z" fill="currentColor"/></svg></button>
+<button id="nv-prof" onclick="showTab('prof')" aria-label="Profile"><svg id="navProfIc" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="navAv" class="nav-av"></span></button>
+</nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {getFirestore,collection,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limit,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyCmYTa25MrWmPVkWf4IgVJ7C7gvjjjZ5xQ",authDomain:"hanli-bazaar-371f5.firebaseapp.com",projectId:"hanli-bazaar-371f5",storageBucket:"hanli-bazaar-371f5.firebasestorage.app",messagingSenderId:"214125118916",appId:"1:214125118916:web:aafd9a50e58db92154d091"}),db=getFirestore(app);
+const CLOUD_NAME="qx5gc0nx",UPLOAD_PRESET="hanli_reels_8850";
+// reel - Cloudinary Upload (browser version, progress ke saath)
+const uploadReelToCloudinary=(file,onProg)=>new Promise((ok,no)=>{
+ const data=new FormData();
+ data.append("file",file);
+ data.append("upload_preset",UPLOAD_PRESET);
+ const x=new XMLHttpRequest();
+ x.open("POST","https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/video/upload");
+ x.upload.onprogress=e=>{if(e.lengthComputable&&onProg)onProg(Math.round(e.loaded/e.total*100))};
+ x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch(e){}
+  if(x.status>=200&&x.status<300&&r.secure_url){console.log("Cloudinary URL:",r.secure_url);ok(r.secure_url)}
+  else no(new Error((r.error&&r.error.message)||("Cloudinary error "+x.status)))};
+ x.onerror=()=>no(new Error("Internet / network problem"));
+ x.send(data);
+});
+const $=id=>document.getElementById(id);
+const REEL_SITE=location.origin+location.pathname;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const cust=()=>jget("hanliCustomer",null);
+const ini=n=>esc((String(n||"?").trim()[0]||"?").toUpperCase());
+const num=n=>{n=Number(n||0);return n>=1000000?(n/1000000).toFixed(1)+"M":n>=1000?(n/1000).toFixed(1)+"k":String(n)};
+const tms=x=>{try{return x&&x.toMillis?x.toMillis():0}catch(e){return 0}};
+const dstr=x=>{try{const d=x.toDate();return d.getDate()+"/"+(d.getMonth()+1)}catch(e){return "abhi"}};
+let reels=[],io=null,muted=true,seen={},pendingReel=null,P=null,curCmt=null,curW=null,lazyIO=null,loadSeq=0;
+const MODES={fy:"🔥 For You",new:"🆕 Latest",fol:"👥 Following"};
+let mode=jget("hanliReelMode","fy");if(!MODES[mode])mode="fy";
+const isViral=r=>((r.likes||0)*3+(r.comments||0)*5+(r.shares||0)*8>=100)||((r.views||0)>=500);
+/* ===== ALGORITHM: har reel ko score milta hai ===== */
+function rankReels(list){
+ const now=Date.now(),fl=jget("hanliReelFollowed",[]),sn=jget("hanliReelSeen",[]);
+ const score=r=>{
+  const v=r.views||0,l=r.likes||0,c=r.comments||0,s=r.shares||0;
+  const hrs=Math.max(0,(now-(tms(r.createdAt)||now))/3600000);
+  const eng=(l*3+c*5+s*8)/(v+10);                       // quality: dekhne walon me kitno ko pasand aayi
+  const pop=Math.log10(v+l*3+c*5+s*8+1);                // popularity
+  const fresh=(v<30&&hrs<72)?6:0;                       // nayi reel ko pehla mauka (test audience)
+  const fol=fl.includes(r.uid)?4:0;                     // jinhe follow karte ho unki reel upar
+  const pl=r.plays||0;                                  // WATCH TIME signals (kitni der dekha)
+  const avgW=(pl>=3&&r.dur>0)?Math.min(1.5,(r.watchMs/1000/pl)/r.dur):0.5;
+  const compR=pl>=3?(r.completes||0)/pl:0.3;            // kitno ne poori dekhi
+  const skipR=pl>=3?(r.skips||0)/pl:0.3;                // kitno ne turant scroll kar di
+  const repR=pl>=3?(r.replays||0)/pl:0;                 // kitno ne dobara dekhi
+  const watch=avgW*6+compR*6+repR*8-skipR*6;
+  let x=(eng*10+pop+fresh+fol+watch)/Math.pow(hrs/24+1,0.8);  // purani reel ka score dheere dheere ghatta hai
+  if(sn.includes(r.id))x*=0.15;                         // dekhi hui reel neeche
+  return x*(0.9+Math.random()*0.2);                     // thoda random taaki feed har baar alag lage
+ };
+ return list.map(r=>({r:r,x:score(r)})).sort((a,b)=>b.x-a.x).map(o=>o.r);
+}
+const uCache={};
+async function getUser(uid){if(uCache[uid])return uCache[uid];let u={};try{const g=await getDoc(doc(db,"reelUsers",uid));if(g.exists())u=g.data()}catch(e){}uCache[uid]=u;return u}
+function hydrateAv(root){
+ const ids=[...new Set([...root.querySelectorAll(".uav[data-u]")].map(e=>e.dataset.u))];
+ ids.forEach(uid=>getUser(uid).then(u=>{if(!u.photo)return;root.querySelectorAll('.uav[data-u="'+uid+'"]').forEach(e=>{e.style.backgroundImage='url("'+u.photo+'")';e.textContent=""})}));
+}
+
+function thumb(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,w_360,h_560,c_fill,q_auto,f_jpg/").replace(/\.[a-z0-9]+(\?.*)?$/i,".jpg"):""}
+function tmb(r){const t=thumb(r.videoUrl);return t?'<img loading="lazy" decoding="async" src="'+esc(t)+'" alt="" onerror="this.style.display=\'none\'">':'<video src="'+esc(r.videoUrl)+'#t=0.1" muted playsinline preload="metadata"></video>'}
+async function loadReels(){
+ endWatch();
+ const my=++loadSeq,feed=$("reelFeed"),pid=pendingReel;
+ let first=null;
+ if(pid){
+  /* share link / grid se khuli reel: pehle sirf wahi reel turant dikhao, baaki baad me */
+  feed.innerHTML='<p class="reel-load">⏳ Reel khul rahi hai...</p>';
+  first=allReels.find(x=>x.id===pid)||null;
+  if(!first){try{const g=await getDoc(doc(db,"reels",pid));if(g.exists())first={id:g.id,...g.data()}}catch(e){}}
+  if(my!==loadSeq)return;
+  pendingReel=null;
+  if(first){reels=[first];renderReels()}
+ }else feed.innerHTML='<p class="reel-load">Reels load ho rahi hain...</p>';
+ let all=[];
+ try{all=await fetchAll(false)}catch(e){if(!first){feed.innerHTML='<p class="reel-load">'+esc(e.message)+'</p>'}return}
+ if(my!==loadSeq)return;
+ let list;
+ if(mode==="fol"){const fl=jget("hanliReelFollowed",[]);list=all.filter(r=>fl.includes(r.uid))}
+ else if(mode==="new")list=all;
+ else list=rankReels(all);
+ list=list.slice(0,40);
+ if(first){
+  const rest=list.filter(x=>x.id!==first.id);
+  reels=[first,...rest];appendReels(rest);
+ }else{reels=list;renderReels()}
+}
+function reelHTML(r,i,lk,fl,me){
+ const f=fl.includes(r.uid),own=me&&me.phone===r.uid,th=thumb(r.videoUrl);
+ const vsrc=i<2?'src="'+esc(r.videoUrl)+'" preload="auto"':'data-src="'+esc(r.videoUrl)+'" preload="none"';
+ return `<div class="reel" data-id="${r.id}">
+<video ${vsrc} loop playsinline muted${th?' poster="'+esc(th)+'"':''}></video><div class="reel-heart">❤️</div>${isViral(r)?'<div class="reel-viral">🔥 Viral</div>':""}
+<div class="reel-side">
+<button class="reel-like" onclick="reelLike('${r.id}')">${lk.includes(r.id)?"❤️":"🤍"}</button><small id="rlc-${r.id}">${r.likes||0}</small>
+<button onclick="reelComments('${r.id}')">💬</button><small id="rcc-${r.id}">${r.comments||0}</small>
+<div class="rv">👁️</div><small id="rvc-${r.id}">${r.views||0}</small>
+<button onclick="reelShare('${r.id}')">↗</button><small id="rsc-${r.id}">${r.shares||0}</small>
+<button class="reel-mute" onclick="reelMute()">${muted?"🔇":"🔊"}</button></div>
+<div class="reel-info"><div class="reel-userrow"><span class="reel-av uav" data-u="${esc(r.uid)}" onclick="openReelProfile('${esc(r.uid)}')">${ini(r.name)}</span><b class="reel-user" onclick="openReelProfile('${esc(r.uid)}')">@${esc(r.name)}</b> ${own?"":`<button class="follow-mini ${f?"following":""}" data-u="${esc(r.uid)}" onclick="reelFollow('${esc(r.uid)}')">${f?"Following":"Follow"}</button>`}</div><p>${esc(r.caption)}</p></div></div>`;
+}
+function makeObservers(feed){
+ if(io)io.disconnect();if(lazyIO)lazyIO.disconnect();
+ io=new IntersectionObserver(es=>es.forEach(e=>{
+  const v=e.target.querySelector("video");
+  if(e.isIntersecting&&e.intersectionRatio>=.6){
+   if(!v.getAttribute("src")&&v.dataset.src)v.src=v.dataset.src;
+   v.muted=muted;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});startWatch(e.target.dataset.id,v);countView(e.target.dataset.id)}
+  else{v.pause();if(curW&&curW.id===e.target.dataset.id)endWatch()}
+ }),{root:feed,threshold:[0,.6,1]});
+ /* aage ki 1-2 reel pehle se load, baaki tab load jab paas aayein */
+ lazyIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const v=e.target.querySelector("video");
+  if(v&&!v.getAttribute("src")&&v.dataset.src){v.src=v.dataset.src;v.preload="metadata"}
+ }),{root:feed,rootMargin:"100% 0px 100% 0px"});
+}
+function renderReels(){
+ const feed=$("reelFeed");
+ if(!reels.length){feed.innerHTML='<div style="color:#fff;text-align:center;padding:100px 20px"><div style="font-size:50px">🎬</div><p>'+(mode==="fol"?"Following me abhi koi reel nahi.<br>Kisi ko Follow karo!":"Abhi koi reel nahi hai.<br>Pehli reel tum daalo!")+'</p></div>';return}
+ const lk=jget("hanliReelLiked",[]),fl=jget("hanliReelFollowed",[]),me=cust();
+ feed.innerHTML=reels.map((r,i)=>reelHTML(r,i,lk,fl,me)).join("");
+ makeObservers(feed);
+ feed.querySelectorAll(".reel").forEach(el=>{io.observe(el);lazyIO.observe(el);tapBind(el)});
+ hydrateAv(feed);
+}
+function appendReels(list){
+ if(!list.length)return;
+ const feed=$("reelFeed"),lk=jget("hanliReelLiked",[]),fl=jget("hanliReelFollowed",[]),me=cust();
+ if(!io)makeObservers(feed);
+ const n=feed.children.length;
+ feed.insertAdjacentHTML("beforeend",list.map((r,i)=>reelHTML(r,n+i,lk,fl,me)).join(""));
+ [...feed.children].slice(n).forEach(el=>{io.observe(el);lazyIO.observe(el);tapBind(el)});
+ hydrateAv(feed);
+}
+function tapBind(el){
+ let last=0,t=null;
+ el.addEventListener("click",e=>{
+  if(e.target.closest("button")||e.target.closest(".reel-userrow"))return;
+  const now=Date.now();
+  if(now-last<320){clearTimeout(t);last=0;heart(el);likeOnce(el.dataset.id)}
+  else{last=now;t=setTimeout(()=>{const v=el.querySelector("video");v.paused?v.play():v.pause()},320)}
+ });
+}
+function heart(el){const h=el.querySelector(".reel-heart");h.classList.remove("pop");void h.offsetWidth;h.classList.add("pop")}
+async function setLike(id,add){
+ let l=jget("hanliReelLiked",[]);l=add?[...l,id]:l.filter(x=>x!==id);jset("hanliReelLiked",l);
+ const r=reels.find(x=>x.id===id);if(r)r.likes=Math.max(0,(r.likes||0)+(add?1:-1));
+ const el=document.querySelector('.reel[data-id="'+id+'"]');
+ if(el){el.querySelector(".reel-like").textContent=add?"❤️":"🤍";$("rlc-"+id).textContent=r?r.likes:0}
+ try{await updateDoc(doc(db,"reels",id),{likes:increment(add?1:-1)})}catch(e){}
+}
+function likeOnce(id){if(!jget("hanliReelLiked",[]).includes(id))setLike(id,true)}
+window.reelLike=id=>setLike(id,!jget("hanliReelLiked",[]).includes(id));
+/* ===== WATCH TIME TRACKING ===== */
+function startWatch(id,v){
+ if(curW&&curW.id===id)return;
+ endWatch();
+ const w={id:id,v:v,acc:0,last:v.currentTime||0};
+ w.h=()=>{
+  const t=v.currentTime,d=v.duration;let dt=t-w.last;
+  if(dt<0&&isFinite(d))dt=(d-w.last)+t;      // video loop hui (replay)
+  if(dt>0&&dt<2)w.acc+=dt;
+  w.last=t;
+ };
+ v.addEventListener("timeupdate",w.h);
+ curW=w;
+}
+function endWatch(){
+ const w=curW;if(!w)return;curW=null;
+ w.v.removeEventListener("timeupdate",w.h);
+ const d=isFinite(w.v.duration)?w.v.duration:0,acc=w.acc;
+ const sk=acc<1.5?1:0,full=(d>0&&acc>=d*0.9)?1:0,rp=(d>0&&acc>=d*1.5)?1:0;
+ const ms=Math.round(Math.min(acc,d>0?d*5:acc)*1000);
+ const r=reels.find(x=>x.id===w.id);
+ if(r){r.watchMs=(r.watchMs||0)+ms;r.plays=(r.plays||0)+1;r.completes=(r.completes||0)+full;r.skips=(r.skips||0)+sk;r.replays=(r.replays||0)+rp;if(d>0)r.dur=Math.round(d)}
+ const up={watchMs:increment(ms),plays:increment(1),completes:increment(full),skips:increment(sk),replays:increment(rp)};
+ if(d>0)up.dur=Math.round(d);
+ updateDoc(doc(db,"reels",w.id),up).catch(()=>{});
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){endWatch();return}
+ if(curTab!=="reels")return;
+ const feed=$("reelFeed"),i=Math.round(feed.scrollTop/Math.max(1,feed.clientHeight)),el=feed.querySelectorAll(".reel")[i];
+ if(el){const v=el.querySelector("video");v.play().catch(()=>{});startWatch(el.dataset.id,v)}
+});
+async function countView(id){
+ if(seen[id])return;seen[id]=1;
+ let sn=jget("hanliReelSeen",[]);if(!sn.includes(id)){sn.push(id);if(sn.length>300)sn=sn.slice(-300);jset("hanliReelSeen",sn)}
+ const r=reels.find(x=>x.id===id);if(r){r.views=(r.views||0)+1;const e=$("rvc-"+id);if(e)e.textContent=r.views}
+ try{await updateDoc(doc(db,"reels",id),{views:increment(1)})}catch(e){}
+}
+
+/* ===== SHARE - WhatsApp pe click karte hi wahi reel khulegi ===== */
+window.reelShare=async id=>{
+ const r=reels.find(x=>x.id===id);if(!r)return;
+ const link=REEL_SITE+"?reel="+id;
+ const text="🎬 "+(r.caption||"Hanli Bzr Reel")+" - @"+r.name+"\n👇 Reel yahan dekho:\n"+link;
+ try{if(navigator.share)await navigator.share({title:"Hanli Bzr Reel",text:text});else window.open("https://wa.me/?text="+encodeURIComponent(text))}catch(e){return}
+ r.shares=(r.shares||0)+1;const e=$("rsc-"+id);if(e)e.textContent=r.shares;
+ try{await updateDoc(doc(db,"reels",id),{shares:increment(1)})}catch(e2){}
+};
+
+/* ===== FOLLOW ===== */
+window.reelFollow=async uid=>{
+ const me=cust();
+ if(!me){alert("Follow karne ke liye pehle Login karo!");if(window.openCustProfile)openCustProfile();return}
+ if(me.phone===uid)return;
+ let f=jget("hanliReelFollowed",[]);const has=f.includes(uid);
+ f=has?f.filter(x=>x!==uid):[...f,uid];jset("hanliReelFollowed",f);
+ document.querySelectorAll('.follow-mini[data-u="'+uid+'"]').forEach(b=>{b.textContent=has?"Follow":"Following";b.classList.toggle("following",!has)});
+ if(P&&P.uid===uid){P.followers=Math.max(0,P.followers+(has?-1:1));renderProfile()}
+ try{
+  await setDoc(doc(db,"reelUsers",uid),{followers:increment(has?-1:1)},{merge:true});
+  await setDoc(doc(db,"reelUsers",me.phone),{following:increment(has?-1:1),name:me.name,phone:me.phone},{merge:true});
+ }catch(e){}
+};
+window.reelMode=()=>{
+ mode=mode==="fy"?"new":mode==="new"?"fol":"fy";
+ jset("hanliReelMode",mode);$("reelMode").textContent=MODES[mode];loadReels();
+};
+window.reelMute=()=>{
+ muted=!muted;
+ document.querySelectorAll("#reelFeed video").forEach(v=>v.muted=muted);
+ document.querySelectorAll(".reel-mute").forEach(b=>b.textContent=muted?"🔇":"🔊");
+};
+
+/* ===== COMMENTS ===== */
+window.reelComments=async id=>{
+ curCmt=id;$("cmtInput").value="";
+ $("cmtList").innerHTML='<p class="cmt-empty">Load ho raha hai...</p>';
+ $("cmtModal").classList.add("show");
+ await loadComments(id);
+};
+window.reelCmtClose=()=>{$("cmtModal").classList.remove("show");curCmt=null};
+async function loadComments(id){
+ try{
+  const s=await getDocs(query(collection(db,"reelComments"),where("reelId","==",id)));
+  const a=s.docs.map(d=>({id:d.id,...d.data()}));
+  a.sort((x,y)=>tms(y.createdAt)-tms(x.createdAt));
+  const me=cust();
+  $("cmtList").innerHTML=a.length?a.map(c=>`<div class="cmt-item"><div class="cmt-av uav" data-u="${esc(c.uid)}" onclick="reelCmtClose();openReelProfile('${esc(c.uid)}')">${ini(c.name)}</div><div style="flex:1"><b class="cmt-name" onclick="reelCmtClose();openReelProfile('${esc(c.uid)}')">${esc(c.name)}</b> <span class="cmt-time">${dstr(c.createdAt)}</span><p>${esc(c.text)}</p></div>${me&&me.phone===c.uid?`<button class="cmt-del" onclick="reelCmtDel('${c.id}')">🗑️</button>`:""}</div>`).join(""):'<p class="cmt-empty">Abhi koi comment nahi hai.<br>Pehla comment tum karo!</p>';
+  hydrateAv($("cmtList"));
+ }catch(e){$("cmtList").innerHTML='<p class="cmt-empty">'+esc(e.message)+'</p>'}
+}
+window.reelCmtPost=async()=>{
+ const c=cust();
+ if(!c){reelCmtClose();alert("Comment karne ke liye pehle Login karo!");if(window.openCustProfile)openCustProfile();return}
+ const t=$("cmtInput").value.trim();if(!t||!curCmt)return;
+ const id=curCmt,btn=$("cmtSend");btn.disabled=true;
+ try{
+  await addDoc(collection(db,"reelComments"),{reelId:id,uid:c.phone,name:c.name,text:t.slice(0,300),createdAt:serverTimestamp()});
+  $("cmtInput").value="";
+  const r=reels.find(x=>x.id===id);if(r){r.comments=(r.comments||0)+1;const e=$("rcc-"+id);if(e)e.textContent=r.comments}
+  try{await updateDoc(doc(db,"reels",id),{comments:increment(1)})}catch(e){}
+  await loadComments(id);
+ }catch(e){alert("Comment nahi hua: "+e.message+"\n\nFirebase Rules me reelComments allow karo.")}
+ btn.disabled=false;
+};
+window.reelCmtDel=async cid=>{
+ if(!confirm("Ye comment delete karu?"))return;
+ const id=curCmt;
+ try{
+  await deleteDoc(doc(db,"reelComments",cid));
+  const r=reels.find(x=>x.id===id);if(r){r.comments=Math.max(0,(r.comments||1)-1);const e=$("rcc-"+id);if(e)e.textContent=r.comments}
+  try{await updateDoc(doc(db,"reels",id),{comments:increment(-1)})}catch(e){}
+  await loadComments(id);
+ }catch(e){alert("Delete nahi hua: "+e.message)}
+};
+
+/* ===== USER PROFILE ===== */
+window.openReelProfile=async(uid,inline)=>{
+ if(!uid)return;
+ const box=inline?$("profBody"):$("rpBody");
+ if(!inline)$("rpModal").classList.add("show");
+ box.innerHTML='<p class="cmt-empty">Profile load ho rahi hai...</p>';
+ const me=cust();
+ let u={},list=[],posts=0;
+ try{const g=await getDoc(doc(db,"reelUsers",uid));if(g.exists())u=g.data()}catch(e){}
+ try{const s=await getDocs(query(collection(db,"reels"),where("uid","==",uid)));list=s.docs.map(d=>({id:d.id,...d.data()}));list.sort((a,b)=>tms(b.createdAt)-tms(a.createdAt))}catch(e){}
+ try{const s=await getDocs(query(collection(db,"products"),where("sellerMobile","==",uid)));s.forEach(d=>{if(d.data().approved)posts++})}catch(e){}
+ const nm=(list[0]&&list[0].name)||u.name||(me&&me.phone===uid?me.name:"User");
+ uCache[uid]=u;
+ P={uid:uid,name:nm,bio:u.bio||"",photo:u.photo||"",inline:!!inline,paid:Number(u.paid||0),followers:Math.max(0,Number(u.followers||0)),following:Math.max(0,Number(u.following||0)),reels:list,posts:posts,tab:"reels"};
+ renderProfile();
+};
+window.closeRP=()=>{$("rpModal").classList.remove("show");P=null;if(curTab==="prof")refreshProfTab()};
+window.rpTab=t=>{if(P){P.tab=t;renderProfile()}};
+window.goToReel=id=>{$("rpModal").classList.remove("show");pendingReel=id;showTab("reels")};
+window.rpShare=async()=>{
+ if(!P)return;
+ const text="👤 @"+P.name+" - Hanli Bzr Reels Profile\n👇 Profile yahan dekho:\n"+REEL_SITE+"?user="+P.uid;
+ try{if(navigator.share)await navigator.share({title:"Hanli Bzr - @"+P.name,text:text});else window.open("https://wa.me/?text="+encodeURIComponent(text))}catch(e){}
+};
+window.rpPhotoPick=()=>{const me=cust();if(!P||!me||me.phone!==P.uid)return;$("rpPhotoFile").value="";$("rpPhotoFile").click()};
+$("rpPhotoFile").addEventListener("change",e=>{
+ const f=e.target.files[0],me=cust();
+ if(!f||!me||!P||me.phone!==P.uid)return;
+ if(!f.type.startsWith("image/")){alert("Sirf photo chuno.");return}
+ const rd=new FileReader();
+ rd.onload=()=>{const im=new Image();
+  im.onload=async()=>{
+   const S=256,cv=document.createElement("canvas");cv.width=S;cv.height=S;
+   const m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;
+   cv.getContext("2d").drawImage(im,sx,sy,m,m,0,0,S,S);
+   const url=cv.toDataURL("image/jpeg",0.8);
+   P.photo=url;uCache[me.phone]=Object.assign({},uCache[me.phone]||{},{photo:url});renderProfile();updateNavAv();
+   try{await setDoc(doc(db,"reelUsers",me.phone),{photo:url,name:me.name,phone:me.phone},{merge:true});alert("✅ Profile photo lag gayi!");hydrateAv($("reelFeed"))}
+   catch(err){alert("Photo save nahi hui: "+err.message+"\n\nFirebase Rules me reelUsers allow karo.")}
+  };
+  im.onerror=()=>alert("Ye photo khul nahi payi.");
+  im.src=rd.result};
+ rd.readAsDataURL(f);
+});
+window.rpPhotoDel=async()=>{
+ const me=cust();if(!P||!me||me.phone!==P.uid)return;
+ if(!confirm("Profile photo hata du?"))return;
+ P.photo="";uCache[me.phone]=Object.assign({},uCache[me.phone]||{},{photo:""});renderProfile();renderReels();updateNavAv();
+ try{await setDoc(doc(db,"reelUsers",me.phone),{photo:""},{merge:true})}catch(err){alert("Photo hat nahi payi: "+err.message)}
+};
+window.rpEditBio=async()=>{
+ const me=cust();if(!P||!me||me.phone!==P.uid)return;
+ const b=prompt("Apni Bio likho (max 120 akshar):",P.bio||"");
+ if(b===null)return;
+ P.bio=b.trim().slice(0,120);renderProfile();
+ try{await setDoc(doc(db,"reelUsers",P.uid),{bio:P.bio,name:me.name,phone:me.phone},{merge:true})}catch(e){alert("Bio save nahi hui: "+e.message)}
+};
+window.rpDelReel=async id=>{
+ const me=cust();if(!P||!me||me.phone!==P.uid)return;
+ if(!confirm("Ye reel pakka delete karni hai?"))return;
+ try{
+  await deleteDoc(doc(db,"reels",id));
+  P.reels=P.reels.filter(x=>x.id!==id);reels=reels.filter(x=>x.id!==id);
+  renderProfile();renderReels();
+ }catch(e){alert("Delete nahi hui: "+e.message+"\n\nFirebase Rules me reels delete allow karo.")}
+};
+function renderProfile(){
+ if(!P)return;
+ const me=cust(),own=!!(me&&me.phone===P.uid),fl=jget("hanliReelFollowed",[]).includes(P.uid);
+ let tv=0,tl=0,ts=0,tc=0,tw=0,tp=0,tcp=0,best=null;
+ P.reels.forEach(r=>{tv+=r.views||0;tl+=r.likes||0;ts+=r.shares||0;tc+=r.comments||0;tw+=r.watchMs||0;tp+=r.plays||0;tcp+=r.completes||0;if(!best||(r.views||0)>(best.views||0))best=r});
+ const st=(n,l)=>'<div class="rp-st"><b>'+num(n)+'</b><span>'+l+'</span></div>';
+ const bx=(i,l,n)=>'<div class="rp-box"><div>'+i+'</div><b>'+num(n)+'</b><span>'+l+'</span></div>';
+ let h='<div class="rp-head"><div class="rp-av'+(own?' rp-own':'')+'"'+(own?' onclick="rpPhotoPick()"':'')+(P.photo?' style="background-image:url(\''+P.photo+'\');background-size:cover;background-position:center"':'')+'>'+(P.photo?'':ini(P.name))+'</div><div class="rp-stats">'+st(P.posts,"Posts")+st(P.reels.length,"Reels")+st(P.followers,"Followers")+st(P.following,"Following")+'</div></div>';
+ h+='<div class="rp-name">'+esc(P.name)+(P.followers>=MONETIZE_FOLLOWERS?' <span class="mz-badge">💰</span>':'')+'</div>';
+ h+=P.bio?'<p class="rp-bio">'+esc(P.bio)+'</p>':(own?'<p class="rp-bio" style="color:#9CA3AF">Bio add karo...</p>':'');
+ if(own)h+='<div class="rp-btns"><button onclick="rpEditBio()">✏️ Edit</button><button onclick="rpPhotoPick()">📷 Photo</button><button onclick="rpShare()">↗ Share</button></div>'+(P.inline?'<div class="rp-btns"><button class="rp-follow" onclick="reelOpenUp()">➕ Reel</button><button class="rp-follow" onclick="storyOpenUp()">📸 Story</button><button onclick="appLogout()">🚪 Logout</button></div>':'')+(P.photo?'<p style="text-align:center;font-size:12px"><span style="color:#B91C1C;cursor:pointer" onclick="rpPhotoDel()">🗑️ Profile photo hatao</span></p>':'');
+ else h+='<div class="rp-btns"><button class="'+(fl?'rp-on':'rp-follow')+'" onclick="reelFollow(\''+esc(P.uid)+'\')">'+(fl?'Following':'+ Follow')+'</button><button onclick="rpShare()">↗ Share</button></div>';
+ h+='<div class="rp-tabs"><button class="'+(P.tab==="reels"?"on":"")+'" onclick="rpTab(\'reels\')">🎬 Reels</button>'+(own?'<button class="'+(P.tab==="dash"?"on":"")+'" onclick="rpTab(\'dash\')">📊 Dashboard</button>':'')+'</div>';
+ if(P.tab==="dash"&&own){
+  h+='<div class="rp-dash">'+bx("👁️","Total Views",tv)+bx("❤️","Total Likes",tl)+bx("💬","Comments",tc)+bx("↗","Shares",ts)+bx("👥","Followers",P.followers)+bx("➕","Following",P.following)+bx("🎬","Total Reels",P.reels.length)+bx("📦","Total Posts",P.posts)+bx("⏱️","Watch Time (min)",Math.round(tw/60000))+bx("✅","Poori Dekhi %",tp?Math.round(tcp/tp*100):0)+'</div>';
+  if(best&&P.reels.length)h+='<div class="rp-best">🏆 Sabse Hit Reel: <b>'+esc(best.caption||"Reel")+'</b><br>👁️ '+num(best.views)+' • ❤️ '+num(best.likes)+'</div>';
+  h+=monetizeHTML()+'<h4 class="rp-h4">👁️ Story Viewers (24 ghante)</h4><div id="svAll"><p class="cmt-empty">Load ho raha hai...</p></div>';
+  h+='<h4 class="rp-h4">Meri Reels</h4>'+(P.reels.length?P.reels.map(r=>'<div class="rp-row"><div class="rp-th" onclick="goToReel(\''+r.id+'\')">'+tmb(r)+'</div><div style="flex:1;min-width:0"><b class="rp-cap">'+esc(r.caption||"Reel")+'</b><p>👁️ '+num(r.views)+' ❤️ '+num(r.likes)+' 💬 '+num(r.comments)+' ↗ '+num(r.shares)+'</p></div><button class="cmt-del" onclick="rpDelReel(\''+r.id+'\')">🗑️</button></div>').join(""):'<p class="cmt-empty">Abhi koi reel nahi hai.</p>');
+ }else{
+  h+=P.reels.length?'<div class="rp-grid">'+P.reels.map(r=>'<div class="rp-cell" onclick="goToReel(\''+r.id+'\')">'+tmb(r)+'<span>▶ '+num(r.views)+'</span></div>').join("")+'</div>':'<p class="cmt-empty">Abhi koi reel nahi hai.</p>';
+ }
+ (P.inline?$("profBody"):$("rpBody")).innerHTML=h;
+ if(own&&P.tab==="dash")fillSvAll();
+}
+
+/* ===== UPLOAD ===== */
+window.reelOpenUp=()=>{
+ if(!cust()){alert("Reel daalne ke liye pehle Login karo!");if(window.openCustProfile)openCustProfile();return}
+ $("reelProg").textContent="";$("reelUpModal").classList.add("show");
+};
+window.reelCloseUp=()=>$("reelUpModal").classList.remove("show");
+window.reelPost=async()=>{
+ const c=cust(),f=$("reelFile").files[0],cap=$("reelCap").value.trim();
+ if(!c){alert("Pehle Login karo!");return}
+ if(!f){alert("Pehle video chuno!");return}
+ if(!f.type.startsWith("video/")){alert("Sirf video file chuno.");return}
+ if(f.size>60*1024*1024){alert("Video 60MB se chhoti rakho.");return}
+ const btn=$("reelPostBtn");btn.disabled=true;
+ try{
+  const url=await uploadReelToCloudinary(f,p=>{$("reelProg").textContent="⏳ Upload: "+p+"%"});
+  await addDoc(collection(db,"reels"),{uid:c.phone,name:c.name,videoUrl:url,caption:cap,likes:0,views:0,shares:0,comments:0,createdAt:serverTimestamp()});
+  try{await setDoc(doc(db,"reelUsers",c.phone),{name:c.name,phone:c.phone},{merge:true})}catch(e2){}
+  $("reelFile").value="";$("reelCap").value="";reelCloseUp();allAt=0;showTab(curTab);
+ }catch(e){$("reelProg").textContent="";alert("Upload nahi hua: "+e.message+"\n\nCloudinary me upload preset Unsigned hona chahiye.")}
+ btn.disabled=false;
+};
+$("reelMode").textContent=MODES[mode];
+$("cmtModal").addEventListener("click",e=>{if(e.target.id==="cmtModal")reelCmtClose()});
+$("cmtInput").addEventListener("keydown",e=>{if(e.key==="Enter")reelCmtPost()});
+
+/* ===== HANLI REEL APP: tabs, home, search, profile tab, login ===== */
+let allReels=[],allAt=0,curTab="home";
+try{allReels=(JSON.parse(localStorage.getItem("hanliRC")||"[]")).map(x=>({...x,createdAt:{toMillis:()=>x.t||0}}))}catch(e){allReels=[]}
+async function fetchAll(force){
+ if(!force&&allReels.length&&Date.now()-allAt<60000)return allReels;
+ const s=await getDocs(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(50)));
+ allReels=s.docs.map(d=>({id:d.id,...d.data()}));allAt=Date.now();
+ try{localStorage.setItem("hanliRC",JSON.stringify(allReels.slice(0,30).map(r=>({id:r.id,uid:r.uid,name:r.name,videoUrl:r.videoUrl,caption:r.caption,likes:r.likes,views:r.views,shares:r.shares,comments:r.comments,t:tms(r.createdAt)}))))}catch(e){}
+ return allReels;
+}
+function creatorsList(list){
+ const m={};
+ list.forEach(r=>{const c=m[r.uid]||(m[r.uid]={uid:r.uid,name:r.name,s:0,n:0});c.s+=(r.views||0)+(r.likes||0)*3+(r.comments||0)*5+(r.shares||0)*8;c.n++});
+ return Object.values(m).sort((a,b)=>b.s-a.s||b.n-a.n);
+}
+const cell=r=>'<div class="rp-cell" onclick="goToReel(\''+r.id+'\')">'+tmb(r)+(isViral(r)?'<b class="cell-vir">🔥 Viral</b>':'')+'<span>▶ '+num(r.views)+'</span></div>';
+const accRow=c=>'<div class="acc" onclick="openReelProfile(\''+esc(c.uid)+'\')"><div class="cmt-av uav" data-u="'+esc(c.uid)+'">'+ini(c.name)+'</div><div><b>'+esc(c.name)+'</b><p>'+c.n+' reels</p></div></div>';
+function bub(uid,nm,label,cls,click,plus){return '<div class="st" onclick="'+click+'"><div class="st-ring '+cls+'"><div class="st-av uav" data-u="'+esc(uid)+'">'+ini(nm)+'</div>'+(plus?'<b class="st-plus" onclick="event.stopPropagation();storyOpenUp()">+</b>':'')+'</div><span>'+esc(label)+'</span></div>'}
+function storyBar(list){
+ const me=cust(),sn=seenSt();let h="";
+ if(me){const mine=storyMap[me.phone];h+=bub(me.phone,me.name,"Meri Story",mine?"":"none",mine?'openStory(\''+esc(me.phone)+'\')':'storyOpenUp()',true)}
+ Object.keys(storyMap).filter(u=>!me||u!==me.phone).map(u=>({uid:u,name:storyMap[u][0].name,unseen:storyMap[u].some(x=>!sn.includes(x.id))})).sort((a,b)=>(b.unseen?1:0)-(a.unseen?1:0)).forEach(c=>{h+=bub(c.uid,c.name,c.name,c.unseen?"":"seen",'openStory(\''+esc(c.uid)+'\')',false)});
+ creatorsList(list).filter(c=>!storyMap[c.uid]&&(!me||c.uid!==me.phone)).slice(0,12).forEach(c=>{h+=bub(c.uid,c.name,c.name,"none",'openReelProfile(\''+esc(c.uid)+'\')',false)});
+ return h;
+}
+function paintHome(list){
+ $("creators").innerHTML=storyBar(list);
+ hydrateAv($("creators"));
+ const g=rankReels(list).slice(0,30);
+ $("homeGrid").innerHTML=g.length?g.map(cell).join(""):'<p class="cmt-empty" style="grid-column:1/-1">Abhi koi reel nahi hai.<br>Pehli reel tum daalo!</p>';
+}
+async function renderHome(){
+ if(allReels.length)paintHome(allReels);        /* pichli baar ki list se turant dikhao */
+ let list=[];
+ try{const r=await Promise.all([fetchAll(false),loadStories()]);list=r[0]}
+ catch(e){if(!allReels.length)$("homeGrid").innerHTML='<p class="cmt-empty">'+esc(e.message)+'</p>';return}
+ paintHome(list);
+}
+window.doSearch=async()=>{
+ const q=$("qIn").value.trim().toLowerCase(),box=$("sRes");
+ let list=[];
+ try{list=await fetchAll(false)}catch(e){box.innerHTML='<p class="cmt-empty">'+esc(e.message)+'</p>';return}
+ let accs,rl,title="";
+ if(!q){accs=creatorsList(list).slice(0,8);rl=rankReels(list).slice(0,18);title="🔥 Trending"}
+ else{accs=creatorsList(list).filter(c=>(c.name||"").toLowerCase().includes(q));rl=list.filter(r=>(r.caption||"").toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q))}
+ let h="";
+ if(accs.length)h+='<h3 class="sec">👤 Accounts</h3>'+accs.map(accRow).join("");
+ if(rl.length)h+='<h3 class="sec">'+(title||"🎬 Reels")+'</h3><div class="rp-grid hgrid">'+rl.map(cell).join("")+'</div>';
+ box.innerHTML=h||'<p class="cmt-empty">Kuch nahi mila.</p>';
+ hydrateAv(box);
+};
+function refreshProfTab(){
+ const me=cust();
+ if(!me){$("profLogin").style.display="block";$("profBody").innerHTML="";P=null;return}
+ $("profLogin").style.display="none";
+ openReelProfile(me.phone,true);
+}
+window.appLogin=async()=>{
+ const name=$("lgName").value.trim(),phone=$("lgPhone").value.trim();
+ if(!name||!/^[0-9]{10}$/.test(phone)){alert("Naam aur 10 digit Mobile bharo!");return}
+ const old=cust()||{};
+ jset("hanliCustomer",{name:name,phone:phone,address:old.address||""});
+ try{localStorage.setItem("myPhone",phone)}catch(e){}
+ try{await setDoc(doc(db,"reelUsers",phone),{name:name,phone:phone},{merge:true})}catch(e){}
+ uCache[phone]=undefined;delete uCache[phone];
+ updateNavAv();refreshProfTab();
+};
+window.appLogout=()=>{
+ if(!confirm("Logout karna hai?"))return;
+ try{localStorage.removeItem("hanliCustomer");localStorage.removeItem("myPhone")}catch(e){}
+ P=null;updateNavAv();refreshProfTab();
+};
+async function updateNavAv(){
+ const me=cust(),el=$("navAv"),ic=$("navProfIc");
+ if(!me){el.style.display="none";ic.style.display="";return}
+ const u=await getUser(me.phone);
+ if(u.photo){el.style.backgroundImage='url("'+u.photo+'")';el.style.display="block";ic.style.display="none"}
+ else{el.style.display="none";ic.style.display=""}
+}
+window.openCustProfile=()=>showTab("prof");
+window.showTab=t=>{
+ if(t!=="reels"){endWatch();document.querySelectorAll("#reelFeed video").forEach(v=>v.pause())}
+ curTab=t;
+ ["home","search","reels","prof"].forEach(x=>{$("pg"+x[0].toUpperCase()+x.slice(1)).classList.toggle("active",x===t);$("nv-"+x).classList.toggle("on",x===t)});
+ $("nav").classList.toggle("dark",t==="reels");
+ window.scrollTo(0,0);
+ if(t==="home")renderHome();else if(t==="search")doSearch();else if(t==="reels")loadReels();else refreshProfTab();
+};
+updateNavAv();
+/* ===== STORIES (24 ghante) ===== */
+let storyMap={},SV=null,svTimer=null;
+const DAY=86400000;
+const seenSt=()=>jget("hanliStorySeen",[]);
+const ago=ms=>{const m=Math.floor((Date.now()-(ms||Date.now()))/60000);return m<1?"abhi":m<60?m+" min":Math.floor(m/60)+" ghante"};
+async function loadStories(){
+ try{
+  const s=await getDocs(query(collection(db,"stories"),where("expiresAt",">",Date.now())));
+  const m={};
+  s.docs.forEach(d=>{const x={id:d.id,...d.data()};(m[x.uid]=m[x.uid]||[]).push(x)});
+  Object.values(m).forEach(a=>a.sort((p,q)=>(p.at||0)-(q.at||0)));
+  storyMap=m;
+ }catch(e){storyMap={}}
+}
+window.storyOpenUp=()=>{
+ if(!cust()){alert("Story daalne ke liye pehle Login karo!");showTab("prof");return}
+ $("stProg").textContent="";$("storyUpModal").classList.add("show");
+};
+window.storyCloseUp=()=>$("storyUpModal").classList.remove("show");
+function imgToData(f){return new Promise((ok,no)=>{
+ const rd=new FileReader();
+ rd.onload=()=>{const im=new Image();
+  im.onload=()=>{const M=720;let w=im.width,h=im.height;if(w>h){if(w>M){h=h*M/w;w=M}}else{if(h>M){w=w*M/h;h=M}}
+   const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);ok(cv.toDataURL("image/jpeg",0.72))};
+  im.onerror=()=>no(new Error("Photo khul nahi payi"));im.src=rd.result};
+ rd.onerror=()=>no(new Error("File padh nahi payi"));rd.readAsDataURL(f)})}
+function videoDur(f){return new Promise(ok=>{const v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>{const d=v.duration;URL.revokeObjectURL(v.src);ok(d)};v.onerror=()=>ok(0);v.src=URL.createObjectURL(f)})}
+window.storyPost=async()=>{
+ const c=cust(),f=$("stFile").files[0],cap=$("stCap").value.trim();
+ if(!c){alert("Pehle Login karo!");return}
+ if(!f){alert("Pehle photo ya video chuno!");return}
+ const isV=f.type.startsWith("video/"),isI=f.type.startsWith("image/");
+ if(!isV&&!isI){alert("Sirf photo ya video chuno.");return}
+ const btn=$("stPostBtn");btn.disabled=true;
+ try{
+  let url,type;
+  if(isV){
+   if(f.size>40*1024*1024)throw new Error("Video 40MB se chhoti rakho.");
+   const d=await videoDur(f);if(d>30)throw new Error("Story video 30 second se chhoti rakho.");
+   url=await uploadReelToCloudinary(f,p=>{$("stProg").textContent="⏳ Upload: "+p+"%"});type="video";
+  }else{$("stProg").textContent="⏳ Photo ban rahi hai...";url=await imgToData(f);type="image"}
+  const now=Date.now();
+  await addDoc(collection(db,"stories"),{uid:c.phone,name:c.name,type:type,mediaUrl:url,caption:cap,at:now,expiresAt:now+DAY,views:0});
+  $("stFile").value="";$("stCap").value="";$("stProg").textContent="";storyCloseUp();
+  await loadStories();if(curTab==="home")paintHome(allReels);
+ }catch(e){$("stProg").textContent="";alert("Story nahi lagi: "+e.message+"\n\nFirebase Rules me stories allow karo.")}
+ btn.disabled=false;
+};
+window.openStory=uid=>{
+ const list=storyMap[uid];if(!list||!list.length)return;
+ const sn=seenSt();let i=list.findIndex(x=>!sn.includes(x.id));if(i<0)i=0;
+ SV={uid:uid,list:list,i:i};
+ $("storyView").classList.add("show");showStory();
+};
+function svStop(){clearTimeout(svTimer);svTimer=null;const m=$("svMedia"),v=m.querySelector("video");if(v){v.pause();v.removeAttribute("src");v.load()}m.innerHTML=""}
+function svPause(){clearTimeout(svTimer);const v=$("svMedia").querySelector("video");if(v)v.pause()}
+function showStory(){
+ svStop();
+ const s=SV.list[SV.i],me=cust(),own=!!(me&&me.phone===s.uid);
+ $("svBars").innerHTML=SV.list.map((x,k)=>'<div class="sv-bar"><i id="svb'+k+'" style="width:'+(k<SV.i?"100%":"0")+'"></i></div>').join("");
+ $("svName").textContent=s.name;$("svTime").textContent=ago(s.at);
+ const av=$("svAv");av.dataset.u=s.uid;av.style.backgroundImage="";av.innerHTML=ini(s.name);
+ $("svCap").textContent=s.caption||"";
+ const bar=$("svb"+SV.i),m=$("svMedia");
+ const go=ms=>{svTimer=setTimeout(storyNext,ms)};
+ if(s.type==="video"){
+  const v=document.createElement("video");v.src=s.mediaUrl;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");
+  v.onended=storyNext;
+  v.ontimeupdate=()=>{if(v.duration)bar.style.width=Math.min(100,v.currentTime/v.duration*100)+"%"};
+  v.onerror=()=>{clearTimeout(svTimer);go(1500)};
+  m.appendChild(v);v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
+  go(35000);
+ }else{
+  const im=document.createElement("img");im.src=s.mediaUrl;m.appendChild(im);
+  bar.style.transition="width 5s linear";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width="100%"}));
+  go(5000);
+ }
+ if(own)$("svFoot").innerHTML='<button onclick="svViewers(\''+s.id+'\')">👁️ '+num(s.views||0)+' Viewers</button><button onclick="svDelete(\''+s.id+'\')">🗑️ Delete</button>';
+ else{$("svFoot").innerHTML="";recordStoryView(s)}
+ hydrateAv($("storyView"));
+}
+async function recordStoryView(s){
+ const me=cust();if(!me)return;
+ let sn=seenSt();if(sn.includes(s.id))return;
+ sn.push(s.id);if(sn.length>400)sn=sn.slice(-400);jset("hanliStorySeen",sn);
+ s.views=(s.views||0)+1;
+ try{
+  await setDoc(doc(db,"storyViews",s.id+"_"+me.phone),{storyId:s.id,ownerUid:s.uid,viewerUid:me.phone,viewerName:me.name,at:Date.now()},{merge:true});
+  await updateDoc(doc(db,"stories",s.id),{views:increment(1)});
+ }catch(e){}
+}
+window.storyNext=()=>{if(!SV)return;if(SV.i<SV.list.length-1){SV.i++;showStory()}else storyClose()};
+window.storyPrev=()=>{if(!SV)return;if(SV.i>0)SV.i--;showStory()};
+window.storyClose=()=>{svStop();$("storyView").classList.remove("show");SV=null;if(curTab==="home")paintHome(allReels)};
+window.svViewers=async id=>{
+ svPause();
+ $("svSheetT").textContent="👁️ Story Viewers";
+ $("svSheetList").innerHTML='<p class="cmt-empty">Load ho raha hai...</p>';$("svSheet").classList.add("show");
+ try{
+  const s=await getDocs(query(collection(db,"storyViews"),where("storyId","==",id)));
+  const a=s.docs.map(d=>d.data()).sort((x,y)=>(y.at||0)-(x.at||0));
+  $("svSheetT").textContent="👁️ "+a.length+" logon ne dekha";
+  $("svSheetList").innerHTML=a.length?a.map(v=>'<div class="acc" onclick="svOpenProf(\''+esc(v.viewerUid)+'\')"><div class="cmt-av uav" data-u="'+esc(v.viewerUid)+'">'+ini(v.viewerName)+'</div><div><b>'+esc(v.viewerName)+'</b><p>'+ago(v.at)+' pehle</p></div></div>').join(""):'<p class="cmt-empty">Abhi kisi ne nahi dekhi.</p>';
+  hydrateAv($("svSheetList"));
+ }catch(e){$("svSheetList").innerHTML='<p class="cmt-empty">'+esc(e.message)+'</p>'}
+};
+window.svSheetClose=()=>{$("svSheet").classList.remove("show");if(SV)showStory()};
+window.svOpenProf=uid=>{$("svSheet").classList.remove("show");storyClose();openReelProfile(uid)};
+window.svDelete=async id=>{
+ if(!SV||!confirm("Ye story hata du?"))return;
+ try{await deleteDoc(doc(db,"stories",id))}catch(e){alert("Delete nahi hui: "+e.message);return}
+ const uid=SV.uid;storyMap[uid]=(storyMap[uid]||[]).filter(x=>x.id!==id);
+ if(!storyMap[uid].length){delete storyMap[uid];storyClose()}
+ else{SV.list=storyMap[uid];SV.i=Math.min(SV.i,SV.list.length-1);showStory()}
+};
+/* profile dashboard: pichle 24 ghante me story dekhne wale sabhi log (ek baar) */
+async function fillSvAll(){
+ const box=$("svAll"),me=cust();if(!box||!me)return;
+ try{
+  const s=await getDocs(query(collection(db,"storyViews"),where("ownerUid","==",me.phone)));
+  const cut=Date.now()-DAY,m={};
+  s.docs.forEach(d=>{const v=d.data();if((v.at||0)>=cut){const o=m[v.viewerUid];if(!o||v.at>o.at)m[v.viewerUid]=v}});
+  const a=Object.values(m).sort((x,y)=>y.at-x.at);
+  box.innerHTML=a.length?'<p style="padding:0 14px;font-size:13px;color:#6B7280">Total <b>'+a.length+'</b> alag log ne dekhi</p>'+a.map(v=>'<div class="acc" onclick="openReelProfile(\''+esc(v.viewerUid)+'\')"><div class="cmt-av uav" data-u="'+esc(v.viewerUid)+'">'+ini(v.viewerName)+'</div><div><b>'+esc(v.viewerName)+'</b><p>'+ago(v.at)+' pehle</p></div></div>').join(""):'<p class="cmt-empty">Pichle 24 ghante me kisi ne story nahi dekhi.</p>';
+  hydrateAv(box);
+ }catch(e){box.innerHTML='<p class="cmt-empty">'+esc(e.message)+'</p>'}
+}
+/* ===== MONETIZATION ===== */
+const MONETIZE_FOLLOWERS=10000;   /* itne followers par monetization ON */
+const RATE_PER_1000_VIEWS=20;     /* Rs per 1000 views - owner yahan badal sakta hai */
+const MIN_PAYOUT=500;             /* minimum payout Rs */
+function monetizeHTML(){
+ let tv=0;P.reels.forEach(r=>{tv+=r.views||0});
+ const f=P.followers;
+ if(f<MONETIZE_FOLLOWERS){
+  const pct=Math.min(100,Math.round(f/MONETIZE_FOLLOWERS*100));
+  return '<div class="mz"><b>💰 Monetization</b><p>Income shuru karne ke liye <b>'+num(MONETIZE_FOLLOWERS)+'</b> followers chahiye.</p><div class="mz-bar"><i style="width:'+pct+'%"></i></div><p><b>'+num(f)+'</b> / '+num(MONETIZE_FOLLOWERS)+' followers • '+num(MONETIZE_FOLLOWERS-f)+' aur chahiye</p></div>';
+ }
+ const earn=Math.floor(tv/1000*RATE_PER_1000_VIEWS),avail=Math.max(0,earn-P.paid);
+ return '<div class="mz mz-on"><b>💰 Monetization ON ✅</b><p>Aapke '+num(MONETIZE_FOLLOWERS)+'+ followers ho gaye. Ab aapki reels se income shuru!</p><div class="mz-amt">₹'+avail+'</div><p style="text-align:center">Available Earning</p><p>Total Kamaya: ₹'+earn+' • Mil chuka: ₹'+P.paid+'<br>('+num(tv)+' views × ₹'+RATE_PER_1000_VIEWS+' per 1000 views)</p><button class="mainbtn green" onclick="payoutReq()">💸 Payout Request Bhejo</button><p style="font-size:11px">Minimum payout ₹'+MIN_PAYOUT+'. Owner request check karke payment karega.</p></div>';
+}
+window.payoutReq=async()=>{
+ const me=cust();if(!me||!P||P.uid!==me.phone)return;
+ if(P.followers<MONETIZE_FOLLOWERS){alert("Abhi monetization ON nahi hai.");return}
+ let tv=0;P.reels.forEach(r=>{tv+=r.views||0});
+ const avail=Math.floor(tv/1000*RATE_PER_1000_VIEWS)-P.paid;
+ if(avail<MIN_PAYOUT){alert("Minimum payout ₹"+MIN_PAYOUT+" hai. Abhi available: ₹"+Math.max(0,avail));return}
+ const upi=(prompt("Apni UPI ID daalo (payment yahin aayega):","")||"").trim();
+ if(!/^[\w.\-]{2,}@[\w]{2,}$/.test(upi)){alert("Sahi UPI ID daalo, jaise name@upi");return}
+ if(!confirm("₹"+avail+" ka payout request bhejna hai?\nUPI: "+upi))return;
+ try{await addDoc(collection(db,"payoutRequests"),{uid:me.phone,name:me.name,amount:avail,upi:upi,views:tv,followers:P.followers,at:Date.now(),status:"pending"});alert("✅ Request chali gayi! Owner check karke payment karega.")}
+ catch(e){alert("Request nahi gayi: "+e.message+"\n\nFirebase Rules me payoutRequests allow karo.")}
+};
+/* ===== START + DEEP LINK: ?reel=ID ya ?user=PHONE ===== */
+{const qs=new URLSearchParams(location.search);
+ if(qs.get("reel")){pendingReel=qs.get("reel");showTab("reels")}
+ else if(qs.get("user")){showTab("home");openReelProfile(qs.get("user"))}
+ else showTab("home")}
+
+</script>
+</body></html>
