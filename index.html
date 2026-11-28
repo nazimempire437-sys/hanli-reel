@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0B3D2E"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://res.cloudinary.com" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js"><title>Hanli Reel</title>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0B3D2E"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://res.cloudinary.com" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js"><title>Hanli Reel</title><meta property="og:title" content="Hanli Reel"><meta property="og:description" content="Reels, stories aur chat - Hanli Reel par dekho"><meta property="og:type" content="website">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:Arial,sans-serif;background:#fff;color:#1A1A1A;padding-bottom:64px}
@@ -107,9 +107,29 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #E5E7EB;border-radiu
 .mz{margin:12px 14px;padding:14px;border-radius:14px;background:#FFFBEA;border:1px solid #E8D9A0;font-size:13px}.mz p{margin:6px 0;color:#4B5563}
 .mz-bar{height:10px;background:#EDE6D6;border-radius:6px;overflow:hidden}.mz-bar i{display:block;height:100%;background:linear-gradient(90deg,#C9A227,#0B3D2E)}
 .mz-on{background:#F0FDF4;border-color:#BBF7D0}.mz-amt{font-size:34px;font-weight:800;color:#0B3D2E;text-align:center;margin-top:6px}.mz-badge{font-size:15px}
+.ban-bar{background:#FEE2E2;color:#991B1B;padding:10px 14px;font-size:13px;font-weight:700}
+.reel-rep{position:absolute;top:58px;right:10px;background:rgba(0,0,0,.4);color:#fff;width:34px;height:34px;border-radius:50%;padding:0;z-index:6;font-size:15px}
+#inboxModal,#chatModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10011;flex-direction:column}#inboxModal.show,#chatModal.show{display:flex}#chatModal{z-index:10012}
+#inbList{flex:1;overflow-y:auto}.unread-dot{width:10px;height:10px;border-radius:50%;background:#0B7A3E;display:inline-block;flex-shrink:0}
+#inboxModal .rp-tabs{margin-top:0}
+#chatMsgs{flex:1;overflow-y:auto;padding:10px 12px;background:#F3F4F6;display:flex;flex-direction:column;gap:6px}
+.cm{max-width:78%;display:flex;flex-direction:column}.cm.me{align-self:flex-end;align-items:flex-end}.cm.th{align-self:flex-start}
+.cb{padding:9px 12px;border-radius:16px;font-size:14px;word-break:break-word;white-space:pre-wrap}.cm.me .cb{background:#0B3D2E;color:#fff;border-bottom-right-radius:4px}.cm.th .cb{background:#fff;border-bottom-left-radius:4px}
+.cm small{font-size:10px;color:#9CA3AF;margin-top:2px}.tick{color:#9CA3AF}.tick.seen{color:#2563EB;font-weight:700}
+.chat-banner{background:#FFFBEA;border-bottom:1px solid #E8D9A0;padding:10px 14px;font-size:13px;display:none}.chat-banner p{margin:4px 0;color:#4B5563}
+.chat-req-btns{display:flex;gap:8px;margin-top:8px}.chat-req-btns button{flex:1;padding:10px}
+.chat-bar{display:flex;gap:8px;padding:8px;border-top:1px solid #eee;background:#fff}.chat-bar input{flex:1;margin:0}
+.chat-btn{margin-left:auto;background:#F3F4F6;padding:8px 12px;font-size:16px}
+.inb-btn{position:relative}.inb-badge{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#E11D48;color:#fff;font-size:10px;display:none;align-items:center;justify-content:center;padding:0 3px}
+#shareSheet{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:10013;align-items:flex-end}#shareSheet.show{display:flex}
+.sh-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px}.sh-grid button{background:#F9FAFB;padding:10px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#374151}
+.sh-grid button i{font-style:normal;font-size:26px}.sh-grid .sh-hi{background:#0B3D2E;color:#fff;grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;font-size:13px}.sh-grid .sh-hi i{font-size:22px}
+.sh-msg{padding:0 14px 14px;font-size:13px;color:#0B7A3E;text-align:center;min-height:6px}
+.sh-flist{max-height:40vh;overflow-y:auto}.sh-flist label.acc{cursor:pointer}
+#shBy{display:none;position:fixed;top:58px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:70;white-space:nowrap}
 </style></head><body>
 <section id="pgHome" class="pg active">
-<div class="top"><div class="logo">Hanli Reel</div><div class="top-r"><button onclick="reelOpenUp()">➕ Reel</button><a href="https://nazimempire437-sys.github.io/hanli-bzr2/">🛍️ Bazaar</a></div></div>
+<div class="top"><div class="logo">Hanli Reel</div><div class="top-r"><button class="inb-btn" onclick="inboxOpen()">💬<span id="inbBadge" class="inb-badge"></span></button><button onclick="reelOpenUp()">➕ Reel</button><a href="https://nazimempire437-sys.github.io/hanli-bzr2/">🛍️ Bazaar</a></div></div>
 <div id="creators" class="stories"></div>
 <h3 class="sec">🔥 Aapke Liye</h3>
 <div id="homeGrid" class="rp-grid hgrid"></div>
@@ -139,6 +159,25 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #E5E7EB;border-radiu
 <button class="mainbtn" style="background:#F3F4F6;color:#111" onclick="storyCloseUp()">✖ Band Karo</button></div></div>
 <div id="storyView"><div id="svBars"></div><div class="sv-head"><div class="cmt-av uav" id="svAv"></div><div><b id="svName"></b><small id="svTime"></small></div><button onclick="storyClose()">✕</button></div><div id="svMedia"></div><div id="svCap"></div><div id="svTapL" onclick="storyPrev()"></div><div id="svTapR" onclick="storyNext()"></div><div id="svFoot"></div></div>
 <div id="svSheet"><div class="cmt-box"><div class="cmt-head"><span id="svSheetT">👁️ Story Viewers</span><button onclick="svSheetClose()" style="background:#F3F4F6;padding:6px 12px">✖</button></div><div id="svSheetList"></div></div></div>
+<div id="inboxModal"><div class="rp-top"><button onclick="inboxClose()">←</button><b>💬 Messages</b></div><div class="rp-tabs"><button id="inbT-chats" class="on" onclick="inbTabSet('chats')">Chats</button><button id="inbT-req" onclick="inbTabSet('req')">Requests</button></div><div id="inbList"></div></div>
+<div id="chatModal"><div class="rp-top"><button onclick="chatClose()">←</button><div class="cmt-av uav" id="chatAv" style="width:34px;height:34px;background-color:#C9A227;color:#0B3D2E"></div><b id="chatName"></b></div><div id="chatBanner" class="chat-banner"></div><div id="chatMsgs"></div><div id="chatBar" class="chat-bar"><input id="chatInput" maxlength="500" placeholder="Message likho..."><button class="green" onclick="chatSend()">➤</button></div></div>
+<div id="shBy"></div>
+<div id="shareSheet"><div class="cmt-box"><div class="cmt-head"><span>↗ Share Karo</span><button onclick="shClose()" style="background:#F3F4F6;padding:6px 12px">✖</button></div>
+<div id="shGrid" class="sh-grid">
+<button class="sh-hi" onclick="shGo('video')"><i>🎞️</i><span>Video + Link</span></button>
+<button onclick="shGo('friends')"><i>👥</i><span>Friends</span></button>
+<button onclick="shGo('wa')"><i>💬</i><span>WhatsApp</span></button>
+<button onclick="shGo('ig')"><i>📸</i><span>Instagram</span></button>
+<button onclick="shGo('fb')"><i>📘</i><span>Facebook</span></button>
+<button onclick="shGo('tg')"><i>✈️</i><span>Telegram</span></button>
+<button onclick="shGo('x')"><i>🐦</i><span>X</span></button>
+<button onclick="shGo('sms')"><i>💌</i><span>SMS</span></button>
+<button onclick="shGo('mail')"><i>✉️</i><span>Email</span></button>
+<button onclick="shGo('copy')"><i>🔗</i><span>Link Copy</span></button>
+<button onclick="shGo('more')"><i>⋯</i><span>Aur Apps</span></button>
+</div>
+<div id="shFriends" style="display:none"><div id="shFList" class="sh-flist"></div><div style="display:flex;gap:8px;padding:8px 12px 14px"><button class="green" style="flex:1" onclick="shSendFriends()">➤ Bhejo</button><button style="flex:1;background:#F3F4F6" onclick="shBack()">← Wapas</button></div></div>
+<p id="shMsg" class="sh-msg"></p></div></div>
 <nav id="nav">
 <button id="nv-home" class="on" onclick="showTab('home')" aria-label="Home"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></button>
 <button id="nv-search" onclick="showTab('search')" aria-label="Search"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></button>
@@ -148,7 +187,7 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #E5E7EB;border-radiu
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import {getFirestore,collection,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limit,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import {getFirestore,collection,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limit,serverTimestamp,increment,onSnapshot} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCmYTa25MrWmPVkWf4IgVJ7C7gvjjjZ5xQ",authDomain:"hanli-bazaar-371f5.firebaseapp.com",projectId:"hanli-bazaar-371f5",storageBucket:"hanli-bazaar-371f5.firebasestorage.app",messagingSenderId:"214125118916",appId:"1:214125118916:web:aafd9a50e58db92154d091"}),db=getFirestore(app);
 const CLOUD_NAME="qx5gc0nx",UPLOAD_PRESET="hanli_reels_8850";
 // reel - Cloudinary Upload (browser version, progress ke saath)
@@ -221,7 +260,7 @@ async function loadReels(){
   if(!first){try{const g=await getDoc(doc(db,"reels",pid));if(g.exists())first={id:g.id,...g.data()}}catch(e){}}
   if(my!==loadSeq)return;
   pendingReel=null;
-  if(first){reels=[first];renderReels()}
+  if(first){reels=[first];renderReels();if(shareBy){showShBy(shareBy);shareBy=""}}
  }else feed.innerHTML='<p class="reel-load">Reels load ho rahi hain...</p>';
  let all=[];
  try{all=await fetchAll(false)}catch(e){if(!first){feed.innerHTML='<p class="reel-load">'+esc(e.message)+'</p>'}return}
@@ -240,7 +279,7 @@ function reelHTML(r,i,lk,fl,me){
  const f=fl.includes(r.uid),own=me&&me.phone===r.uid,th=thumb(r.videoUrl);
  const vsrc=i<2?'src="'+esc(r.videoUrl)+'" preload="auto"':'data-src="'+esc(r.videoUrl)+'" preload="none"';
  return `<div class="reel" data-id="${r.id}">
-<video ${vsrc} loop playsinline muted${th?' poster="'+esc(th)+'"':''}></video><div class="reel-heart">❤️</div>${isViral(r)?'<div class="reel-viral">🔥 Viral</div>':""}
+<video ${vsrc} loop playsinline muted${th?' poster="'+esc(th)+'"':''}></video><div class="reel-heart">❤️</div>${isViral(r)?'<div class="reel-viral">🔥 Viral</div>':""}<button class="reel-rep" onclick="reelReport('${r.id}')">🚩</button>
 <div class="reel-side">
 <button class="reel-like" onclick="reelLike('${r.id}')">${lk.includes(r.id)?"❤️":"🤍"}</button><small id="rlc-${r.id}">${r.likes||0}</small>
 <button onclick="reelComments('${r.id}')">💬</button><small id="rcc-${r.id}">${r.comments||0}</small>
@@ -342,17 +381,85 @@ async function countView(id){
 }
 
 /* ===== SHARE - WhatsApp pe click karte hi wahi reel khulegi ===== */
-window.reelShare=async id=>{
- const r=reels.find(x=>x.id===id);if(!r)return;
- const link=REEL_SITE+"?reel="+id;
- const text="🎬 "+(r.caption||"Hanli Bzr Reel")+" - @"+r.name+"\n👇 Reel yahan dekho:\n"+link;
- try{if(navigator.share)await navigator.share({title:"Hanli Bzr Reel",text:text});else window.open("https://wa.me/?text="+encodeURIComponent(text))}catch(e){return}
- r.shares=(r.shares||0)+1;const e=$("rsc-"+id);if(e)e.textContent=r.shares;
- try{await updateDoc(doc(db,"reels",id),{shares:increment(1)})}catch(e2){}
+/* ===== SHARE: Friends, WhatsApp, Facebook, Instagram, Video + Link ===== */
+let shR=null,shBlob={},shBusy=false,shareBy="";
+const shLink=r=>{const me=cust();return REEL_SITE+"?reel="+r.id+(me?"&s="+encodeURIComponent(String(me.name).slice(0,30)):"")};
+const shText=r=>{const me=cust();return "🎬 "+(r.caption||"Hanli Reel")+" — @"+r.name+(me?"\n("+me.name+" ne share ki)":"")+"\n👇 Reel yahan dekho:\n"+shLink(r)};
+window.reelShare=id=>{
+ const r=reels.find(x=>x.id===id)||allReels.find(x=>x.id===id);if(!r)return;
+ shR=r;$("shMsg").textContent="";$("shFriends").style.display="none";$("shGrid").style.display="grid";
+ $("shareSheet").classList.add("show");
 };
-
+window.shClose=()=>$("shareSheet").classList.remove("show");
+window.shBack=()=>{$("shFriends").style.display="none";$("shGrid").style.display="grid"};
+async function shCount(){
+ if(!shR)return;
+ shR.shares=(shR.shares||0)+1;const e=$("rsc-"+shR.id);if(e)e.textContent=shR.shares;
+ try{await updateDoc(doc(db,"reels",shR.id),{shares:increment(1)})}catch(e2){}
+}
+window.shGo=async k=>{
+ const r=shR;if(!r)return;
+ const link=shLink(r),text=shText(r),eu=encodeURIComponent;
+ if(k==="wa"){window.open("https://wa.me/?text="+eu(text),"_blank");shCount()}
+ else if(k==="fb"){window.open("https://www.facebook.com/sharer/sharer.php?u="+eu(link)+"&quote="+eu(text),"_blank");shCount()}
+ else if(k==="tg"){window.open("https://t.me/share/url?url="+eu(link)+"&text="+eu(text),"_blank");shCount()}
+ else if(k==="x"){window.open("https://twitter.com/intent/tweet?text="+eu(text),"_blank");shCount()}
+ else if(k==="sms"){shCount();location.href="sms:?&body="+eu(text)}
+ else if(k==="mail"){shCount();location.href="mailto:?subject="+eu("Hanli Reel")+"&body="+eu(text)}
+ else if(k==="copy"){try{await navigator.clipboard.writeText(link);$("shMsg").textContent="✅ Link copy ho gaya!"}catch(e){prompt("Link copy karo:",link)}shCount()}
+ else if(k==="more"){try{if(navigator.share){await navigator.share({title:"Hanli Reel",text:text});shCount()}else $("shMsg").textContent="Is browser me ye option nahi hai."}catch(e){}}
+ else if(k==="video"||k==="ig")await shVideo(r,text,k==="ig");
+ else if(k==="friends")shFriends();
+};
+/* video file + link ek saath: pehli baar dabane par video taiyar hoti hai, dusri baar dabane par share list khulti hai */
+async function shVideo(r,text,ig){
+ const m=$("shMsg");
+ if(!navigator.share||!navigator.canShare){m.textContent="Is phone me video+link ek saath share nahi hota. Link share ho raha hai...";try{await navigator.share({title:"Hanli Reel",text:text});shCount()}catch(e){}return}
+ const blob=shBlob[r.id];
+ if(!blob){
+  if(shBusy)return;shBusy=true;m.textContent="⏳ Video taiyar ho rahi hai... taiyar hote hi dobara dabao";
+  try{const res=await fetch(r.videoUrl);if(!res.ok)throw new Error("x");const b=await res.blob();if(b.size>60*1024*1024)throw new Error("x");shBlob[r.id]=b;m.textContent="✅ Video taiyar! Ab dobara dabao 👆"}
+  catch(e){m.textContent="Video load nahi ho payi. Link share karo."}
+  shBusy=false;return;
+ }
+ const file=new File([blob],"hanli-reel.mp4",{type:blob.type||"video/mp4"});
+ if(!navigator.canShare({files:[file]})){m.textContent="Is phone me video share nahi ho sakti. Link share karo.";return}
+ try{await navigator.share({files:[file],title:"Hanli Reel",text:text});shCount();m.textContent=""}
+ catch(e){if(!(e&&e.name==="AbortError"))m.textContent="Share nahi hua."}
+}
+function shFriends(){
+ const me=cust();
+ if(!me){alert("Pehle Login karo!");showTab("prof");return}
+ const fr=chatsList.filter(c=>c.status==="accepted");
+ $("shGrid").style.display="none";$("shFriends").style.display="block";
+ $("shFList").innerHTML=fr.length?fr.map(c=>{const o=c.members.find(x=>x!==me.phone),nm=(c.names&&c.names[o])||o;return '<label class="acc"><input type="checkbox" class="shf" value="'+esc(c.id)+'" style="width:auto;margin:0"><div class="cmt-av uav" data-u="'+esc(o)+'">'+ini(nm)+'</div><b>'+esc(nm)+'</b></label>'}).join(""):'<p class="cmt-empty">Abhi koi friend nahi.<br>Chat request Accept hone ke baad wo yahan dikhega.</p>';
+ hydrateAv($("shFList"));
+}
+window.shSendFriends=async()=>{
+ const me=cust();if(!me||!shR||guardBan())return;
+ const ids=[...document.querySelectorAll(".shf:checked")].map(e=>e.value);
+ if(!ids.length){alert("Kam se kam ek friend chuno.");return}
+ const text=shText(shR),now=Date.now();
+ try{
+  for(const id of ids){
+   await addDoc(collection(db,"chatMsgs"),{chatId:id,from:me.phone,text:text,at:now,seen:false});
+   await updateDoc(doc(db,"chats",id),{lastText:"🎬 Reel share ki",lastAt:now,lastBy:me.phone});
+  }
+  $("shMsg").textContent="✅ "+ids.length+" friend ko bhej di!";shCount();shBack();
+ }catch(e){alert("Nahi gayi: "+e.message)}
+};
+/* link se aane wale: "kisne share ki" dikhao aur link click ginti */
+function showShBy(name){const b=$("shBy");b.textContent="🎁 "+name+" ne aapko ye reel share ki";b.style.display="block";setTimeout(()=>{b.style.display="none"},6000)}
+function countLink(id){
+ if(!id)return;
+ const sn=jget("hanliLinkSeen",[]);if(sn.includes(id))return;
+ sn.push(id);jset("hanliLinkSeen",sn.slice(-200));
+ updateDoc(doc(db,"reels",id),{linkOpens:increment(1)}).catch(()=>{});
+}
+const linkify=t=>t.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" style="color:inherit;text-decoration:underline">$1</a>');
 /* ===== FOLLOW ===== */
 window.reelFollow=async uid=>{
+ if(guardBan())return;
  const me=cust();
  if(!me){alert("Follow karne ke liye pehle Login karo!");if(window.openCustProfile)openCustProfile();return}
  if(me.phone===uid)return;
@@ -362,7 +469,7 @@ window.reelFollow=async uid=>{
  if(P&&P.uid===uid){P.followers=Math.max(0,P.followers+(has?-1:1));renderProfile()}
  try{
   await setDoc(doc(db,"reelUsers",uid),{followers:increment(has?-1:1)},{merge:true});
-  await setDoc(doc(db,"reelUsers",me.phone),{following:increment(has?-1:1),name:me.name,phone:me.phone},{merge:true});
+  await setDoc(doc(db,"reelUsers",me.phone),{following:increment(has?-1:1),name:me.name,phone:me.phone,nameLower:me.name.toLowerCase()},{merge:true});
  }catch(e){}
 };
 window.reelMode=()=>{
@@ -394,6 +501,7 @@ async function loadComments(id){
  }catch(e){$("cmtList").innerHTML='<p class="cmt-empty">'+esc(e.message)+'</p>'}
 }
 window.reelCmtPost=async()=>{
+ if(guardBan())return;
  const c=cust();
  if(!c){reelCmtClose();alert("Comment karne ke liye pehle Login karo!");if(window.openCustProfile)openCustProfile();return}
  const t=$("cmtInput").value.trim();if(!t||!curCmt)return;
@@ -455,7 +563,7 @@ $("rpPhotoFile").addEventListener("change",e=>{
    cv.getContext("2d").drawImage(im,sx,sy,m,m,0,0,S,S);
    const url=cv.toDataURL("image/jpeg",0.8);
    P.photo=url;uCache[me.phone]=Object.assign({},uCache[me.phone]||{},{photo:url});renderProfile();updateNavAv();
-   try{await setDoc(doc(db,"reelUsers",me.phone),{photo:url,name:me.name,phone:me.phone},{merge:true});alert("✅ Profile photo lag gayi!");hydrateAv($("reelFeed"))}
+   try{await setDoc(doc(db,"reelUsers",me.phone),{photo:url,name:me.name,phone:me.phone,nameLower:me.name.toLowerCase()},{merge:true});alert("✅ Profile photo lag gayi!");hydrateAv($("reelFeed"))}
    catch(err){alert("Photo save nahi hui: "+err.message+"\n\nFirebase Rules me reelUsers allow karo.")}
   };
   im.onerror=()=>alert("Ye photo khul nahi payi.");
@@ -473,7 +581,7 @@ window.rpEditBio=async()=>{
  const b=prompt("Apni Bio likho (max 120 akshar):",P.bio||"");
  if(b===null)return;
  P.bio=b.trim().slice(0,120);renderProfile();
- try{await setDoc(doc(db,"reelUsers",P.uid),{bio:P.bio,name:me.name,phone:me.phone},{merge:true})}catch(e){alert("Bio save nahi hui: "+e.message)}
+ try{await setDoc(doc(db,"reelUsers",P.uid),{bio:P.bio,name:me.name,phone:me.phone,nameLower:me.name.toLowerCase()},{merge:true})}catch(e){alert("Bio save nahi hui: "+e.message)}
 };
 window.rpDelReel=async id=>{
  const me=cust();if(!P||!me||me.phone!==P.uid)return;
@@ -487,18 +595,18 @@ window.rpDelReel=async id=>{
 function renderProfile(){
  if(!P)return;
  const me=cust(),own=!!(me&&me.phone===P.uid),fl=jget("hanliReelFollowed",[]).includes(P.uid);
- let tv=0,tl=0,ts=0,tc=0,tw=0,tp=0,tcp=0,best=null;
- P.reels.forEach(r=>{tv+=r.views||0;tl+=r.likes||0;ts+=r.shares||0;tc+=r.comments||0;tw+=r.watchMs||0;tp+=r.plays||0;tcp+=r.completes||0;if(!best||(r.views||0)>(best.views||0))best=r});
+ let tv=0,tl=0,ts=0,tc=0,tw=0,tp=0,tcp=0,tlo=0,best=null;
+ P.reels.forEach(r=>{tv+=r.views||0;tl+=r.likes||0;ts+=r.shares||0;tc+=r.comments||0;tw+=r.watchMs||0;tp+=r.plays||0;tcp+=r.completes||0;tlo+=r.linkOpens||0;if(!best||(r.views||0)>(best.views||0))best=r});
  const st=(n,l)=>'<div class="rp-st"><b>'+num(n)+'</b><span>'+l+'</span></div>';
  const bx=(i,l,n)=>'<div class="rp-box"><div>'+i+'</div><b>'+num(n)+'</b><span>'+l+'</span></div>';
- let h='<div class="rp-head"><div class="rp-av'+(own?' rp-own':'')+'"'+(own?' onclick="rpPhotoPick()"':'')+(P.photo?' style="background-image:url(\''+P.photo+'\');background-size:cover;background-position:center"':'')+'>'+(P.photo?'':ini(P.name))+'</div><div class="rp-stats">'+st(P.posts,"Posts")+st(P.reels.length,"Reels")+st(P.followers,"Followers")+st(P.following,"Following")+'</div></div>';
+ let h=(own&&banActive(myBan)?'<div class="ban-bar">🚫 '+esc(banText(myBan))+(myBan.reason?'<br>Wajah: '+esc(myBan.reason):'')+'</div>':'')+'<div class="rp-head"><div class="rp-av'+(own?' rp-own':'')+'"'+(own?' onclick="rpPhotoPick()"':'')+(P.photo?' style="background-image:url(\''+P.photo+'\');background-size:cover;background-position:center"':'')+'>'+(P.photo?'':ini(P.name))+'</div><div class="rp-stats">'+st(P.posts,"Posts")+st(P.reels.length,"Reels")+st(P.followers,"Followers")+st(P.following,"Following")+'</div></div>';
  h+='<div class="rp-name">'+esc(P.name)+(P.followers>=MONETIZE_FOLLOWERS?' <span class="mz-badge">💰</span>':'')+'</div>';
  h+=P.bio?'<p class="rp-bio">'+esc(P.bio)+'</p>':(own?'<p class="rp-bio" style="color:#9CA3AF">Bio add karo...</p>':'');
  if(own)h+='<div class="rp-btns"><button onclick="rpEditBio()">✏️ Edit</button><button onclick="rpPhotoPick()">📷 Photo</button><button onclick="rpShare()">↗ Share</button></div>'+(P.inline?'<div class="rp-btns"><button class="rp-follow" onclick="reelOpenUp()">➕ Reel</button><button class="rp-follow" onclick="storyOpenUp()">📸 Story</button><button onclick="appLogout()">🚪 Logout</button></div>':'')+(P.photo?'<p style="text-align:center;font-size:12px"><span style="color:#B91C1C;cursor:pointer" onclick="rpPhotoDel()">🗑️ Profile photo hatao</span></p>':'');
- else h+='<div class="rp-btns"><button class="'+(fl?'rp-on':'rp-follow')+'" onclick="reelFollow(\''+esc(P.uid)+'\')">'+(fl?'Following':'+ Follow')+'</button><button onclick="rpShare()">↗ Share</button></div>';
+ else h+='<div class="rp-btns"><button class="'+(fl?'rp-on':'rp-follow')+'" onclick="reelFollow(\''+esc(P.uid)+'\')">'+(fl?'Following':'+ Follow')+'</button><button onclick="chatOpen(\''+esc(P.uid)+'\')">💬 Message</button><button onclick="rpShare()">↗ Share</button></div>';
  h+='<div class="rp-tabs"><button class="'+(P.tab==="reels"?"on":"")+'" onclick="rpTab(\'reels\')">🎬 Reels</button>'+(own?'<button class="'+(P.tab==="dash"?"on":"")+'" onclick="rpTab(\'dash\')">📊 Dashboard</button>':'')+'</div>';
  if(P.tab==="dash"&&own){
-  h+='<div class="rp-dash">'+bx("👁️","Total Views",tv)+bx("❤️","Total Likes",tl)+bx("💬","Comments",tc)+bx("↗","Shares",ts)+bx("👥","Followers",P.followers)+bx("➕","Following",P.following)+bx("🎬","Total Reels",P.reels.length)+bx("📦","Total Posts",P.posts)+bx("⏱️","Watch Time (min)",Math.round(tw/60000))+bx("✅","Poori Dekhi %",tp?Math.round(tcp/tp*100):0)+'</div>';
+  h+='<div class="rp-dash">'+bx("👁️","Total Views",tv)+bx("❤️","Total Likes",tl)+bx("💬","Comments",tc)+bx("↗","Shares",ts)+bx("👥","Followers",P.followers)+bx("➕","Following",P.following)+bx("🎬","Total Reels",P.reels.length)+bx("📦","Total Posts",P.posts)+bx("⏱️","Watch Time (min)",Math.round(tw/60000))+bx("✅","Poori Dekhi %",tp?Math.round(tcp/tp*100):0)+bx("🔗","Link Se Aaye",tlo)+'</div>';
   if(best&&P.reels.length)h+='<div class="rp-best">🏆 Sabse Hit Reel: <b>'+esc(best.caption||"Reel")+'</b><br>👁️ '+num(best.views)+' • ❤️ '+num(best.likes)+'</div>';
   h+=monetizeHTML()+'<h4 class="rp-h4">👁️ Story Viewers (24 ghante)</h4><div id="svAll"><p class="cmt-empty">Load ho raha hai...</p></div>';
   h+='<h4 class="rp-h4">Meri Reels</h4>'+(P.reels.length?P.reels.map(r=>'<div class="rp-row"><div class="rp-th" onclick="goToReel(\''+r.id+'\')">'+tmb(r)+'</div><div style="flex:1;min-width:0"><b class="rp-cap">'+esc(r.caption||"Reel")+'</b><p>👁️ '+num(r.views)+' ❤️ '+num(r.likes)+' 💬 '+num(r.comments)+' ↗ '+num(r.shares)+'</p></div><button class="cmt-del" onclick="rpDelReel(\''+r.id+'\')">🗑️</button></div>').join(""):'<p class="cmt-empty">Abhi koi reel nahi hai.</p>');
@@ -511,11 +619,13 @@ function renderProfile(){
 
 /* ===== UPLOAD ===== */
 window.reelOpenUp=()=>{
+ if(guardBan())return;
  if(!cust()){alert("Reel daalne ke liye pehle Login karo!");if(window.openCustProfile)openCustProfile();return}
  $("reelProg").textContent="";$("reelUpModal").classList.add("show");
 };
 window.reelCloseUp=()=>$("reelUpModal").classList.remove("show");
 window.reelPost=async()=>{
+ if(guardBan())return;
  const c=cust(),f=$("reelFile").files[0],cap=$("reelCap").value.trim();
  if(!c){alert("Pehle Login karo!");return}
  if(!f){alert("Pehle video chuno!");return}
@@ -525,7 +635,7 @@ window.reelPost=async()=>{
  try{
   const url=await uploadReelToCloudinary(f,p=>{$("reelProg").textContent="⏳ Upload: "+p+"%"});
   await addDoc(collection(db,"reels"),{uid:c.phone,name:c.name,videoUrl:url,caption:cap,likes:0,views:0,shares:0,comments:0,createdAt:serverTimestamp()});
-  try{await setDoc(doc(db,"reelUsers",c.phone),{name:c.name,phone:c.phone},{merge:true})}catch(e2){}
+  try{await setDoc(doc(db,"reelUsers",c.phone),{name:c.name,phone:c.phone,nameLower:c.name.toLowerCase()},{merge:true})}catch(e2){}
   $("reelFile").value="";$("reelCap").value="";reelCloseUp();allAt=0;showTab(curTab);
  }catch(e){$("reelProg").textContent="";alert("Upload nahi hua: "+e.message+"\n\nCloudinary me upload preset Unsigned hona chahiye.")}
  btn.disabled=false;
@@ -546,11 +656,11 @@ async function fetchAll(force){
 }
 function creatorsList(list){
  const m={};
- list.forEach(r=>{const c=m[r.uid]||(m[r.uid]={uid:r.uid,name:r.name,s:0,n:0});c.s+=(r.views||0)+(r.likes||0)*3+(r.comments||0)*5+(r.shares||0)*8;c.n++});
+ list.forEach(r=>{uNames[r.uid]=r.name;const c=m[r.uid]||(m[r.uid]={uid:r.uid,name:r.name,s:0,n:0});c.s+=(r.views||0)+(r.likes||0)*3+(r.comments||0)*5+(r.shares||0)*8;c.n++});
  return Object.values(m).sort((a,b)=>b.s-a.s||b.n-a.n);
 }
 const cell=r=>'<div class="rp-cell" onclick="goToReel(\''+r.id+'\')">'+tmb(r)+(isViral(r)?'<b class="cell-vir">🔥 Viral</b>':'')+'<span>▶ '+num(r.views)+'</span></div>';
-const accRow=c=>'<div class="acc" onclick="openReelProfile(\''+esc(c.uid)+'\')"><div class="cmt-av uav" data-u="'+esc(c.uid)+'">'+ini(c.name)+'</div><div><b>'+esc(c.name)+'</b><p>'+c.n+' reels</p></div></div>';
+const accRow=c=>{const me=cust();return '<div class="acc" onclick="openReelProfile(\''+esc(c.uid)+'\')"><div class="cmt-av uav" data-u="'+esc(c.uid)+'">'+ini(c.name)+'</div><div><b>'+esc(c.name)+'</b><p>'+(c.n?c.n+' reels':'Account')+'</p></div>'+(me&&me.phone===c.uid?'':'<button class="chat-btn" onclick="event.stopPropagation();chatOpen(\''+esc(c.uid)+'\')">💬</button>')+'</div>'};
 function bub(uid,nm,label,cls,click,plus){return '<div class="st" onclick="'+click+'"><div class="st-ring '+cls+'"><div class="st-av uav" data-u="'+esc(uid)+'">'+ini(nm)+'</div>'+(plus?'<b class="st-plus" onclick="event.stopPropagation();storyOpenUp()">+</b>':'')+'</div><span>'+esc(label)+'</span></div>'}
 function storyBar(list){
  const me=cust(),sn=seenSt();let h="";
@@ -579,6 +689,7 @@ window.doSearch=async()=>{
  let accs,rl,title="";
  if(!q){accs=creatorsList(list).slice(0,8);rl=rankReels(list).slice(0,18);title="🔥 Trending"}
  else{accs=creatorsList(list).filter(c=>(c.name||"").toLowerCase().includes(q));rl=list.filter(r=>(r.caption||"").toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q))}
+ if(q){try{const us=await getDocs(query(collection(db,"reelUsers"),where("nameLower",">=",q),where("nameLower","<=",q+"\uf8ff"),limit(10)));us.docs.forEach(d=>{const u=d.data();if(!accs.find(x=>x.uid===d.id)){accs.push({uid:d.id,name:u.name||d.id,n:0});uNames[d.id]=u.name||d.id}})}catch(e){}}
  let h="";
  if(accs.length)h+='<h3 class="sec">👤 Accounts</h3>'+accs.map(accRow).join("");
  if(rl.length)h+='<h3 class="sec">'+(title||"🎬 Reels")+'</h3><div class="rp-grid hgrid">'+rl.map(cell).join("")+'</div>';
@@ -594,17 +705,18 @@ function refreshProfTab(){
 window.appLogin=async()=>{
  const name=$("lgName").value.trim(),phone=$("lgPhone").value.trim();
  if(!name||!/^[0-9]{10}$/.test(phone)){alert("Naam aur 10 digit Mobile bharo!");return}
+ const bn=await getBan(phone);if(banActive(bn)){alert("🚫 "+banText(bn)+(bn.reason?"\nWajah: "+bn.reason:""));return}
  const old=cust()||{};
  jset("hanliCustomer",{name:name,phone:phone,address:old.address||""});
  try{localStorage.setItem("myPhone",phone)}catch(e){}
- try{await setDoc(doc(db,"reelUsers",phone),{name:name,phone:phone},{merge:true})}catch(e){}
- uCache[phone]=undefined;delete uCache[phone];
- updateNavAv();refreshProfTab();
+ try{await setDoc(doc(db,"reelUsers",phone),{name:name,phone:phone,nameLower:name.toLowerCase()},{merge:true})}catch(e){}
+ uCache[phone]=undefined;delete uCache[phone];myBan=null;
+ updateNavAv();refreshProfTab();startInbox();
 };
 window.appLogout=()=>{
  if(!confirm("Logout karna hai?"))return;
  try{localStorage.removeItem("hanliCustomer");localStorage.removeItem("myPhone")}catch(e){}
- P=null;updateNavAv();refreshProfTab();
+ P=null;updateNavAv();refreshProfTab();startInbox();
 };
 async function updateNavAv(){
  const me=cust(),el=$("navAv"),ic=$("navProfIc");
@@ -638,6 +750,7 @@ async function loadStories(){
  }catch(e){storyMap={}}
 }
 window.storyOpenUp=()=>{
+ if(guardBan())return;
  if(!cust()){alert("Story daalne ke liye pehle Login karo!");showTab("prof");return}
  $("stProg").textContent="";$("storyUpModal").classList.add("show");
 };
@@ -651,6 +764,7 @@ function imgToData(f){return new Promise((ok,no)=>{
  rd.onerror=()=>no(new Error("File padh nahi payi"));rd.readAsDataURL(f)})}
 function videoDur(f){return new Promise(ok=>{const v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>{const d=v.duration;URL.revokeObjectURL(v.src);ok(d)};v.onerror=()=>ok(0);v.src=URL.createObjectURL(f)})}
 window.storyPost=async()=>{
+ if(guardBan())return;
  const c=cust(),f=$("stFile").files[0],cap=$("stCap").value.trim();
  if(!c){alert("Pehle Login karo!");return}
  if(!f){alert("Pehle photo ya video chuno!");return}
@@ -777,9 +891,145 @@ window.payoutReq=async()=>{
  try{await addDoc(collection(db,"payoutRequests"),{uid:me.phone,name:me.name,amount:avail,upi:upi,views:tv,followers:P.followers,at:Date.now(),status:"pending"});alert("✅ Request chali gayi! Owner check karke payment karega.")}
  catch(e){alert("Request nahi gayi: "+e.message+"\n\nFirebase Rules me payoutRequests allow karo.")}
 };
+/* ===== BAN / BLOCK SYSTEM ===== */
+let myBan=null;
+const banActive=b=>!!b&&(b.type==="deleted"||b.type==="perm"||(b.until||0)>Date.now());
+const banText=b=>b.type==="deleted"?"Aapka account rules ke khilaf chalne ki wajah se delete kar diya gaya hai.":b.type==="perm"?"Aapka account permanently block hai.":"Aapka account "+new Date(b.until).toLocaleString("en-IN")+" tak block hai.";
+async function getBan(uid){try{const g=await getDoc(doc(db,"bans",uid));return g.exists()?g.data():null}catch(e){return null}}
+async function checkBan(){
+ const me=cust();myBan=me?await getBan(me.phone):null;
+ if(banActive(myBan)&&myBan.type==="deleted"){
+  try{localStorage.removeItem("hanliCustomer");localStorage.removeItem("myPhone")}catch(e){}
+  alert("🚫 "+banText(myBan));myBan=null;updateNavAv();
+ }
+ if(curTab==="prof")refreshProfTab();
+}
+function guardBan(){if(banActive(myBan)){alert("🚫 "+banText(myBan)+(myBan.reason?"\nWajah: "+myBan.reason:""));return true}return false}
+window.reelReport=async id=>{
+ const r=reels.find(x=>x.id===id)||allReels.find(x=>x.id===id);if(!r)return;
+ const done=jget("hanliReported",[]);
+ if(done.includes(id)){alert("Aap ye reel pehle hi report kar chuke ho.");return}
+ const c=prompt("🚩 Report kyun karni hai? Number likho:\n1 = Gandi / abusive\n2 = Fake / spam\n3 = Violence / khatarnak\n4 = Copyright / chori\n5 = Kuch aur","1");
+ if(c===null)return;
+ const R={"1":"Gandi / abusive","2":"Fake / spam","3":"Violence / khatarnak","4":"Copyright / chori","5":"Kuch aur"},me=cust();
+ try{await addDoc(collection(db,"reports"),{reelId:id,ownerUid:r.uid,ownerName:r.name,caption:r.caption||"",videoUrl:r.videoUrl,reason:R[c.trim()]||"Kuch aur",by:me?me.phone:"guest",at:Date.now()});jset("hanliReported",[...done,id]);alert("✅ Report bhej di. Admin check karega.")}
+ catch(e){alert("Report nahi gayi: "+e.message)}
+};
+checkBan();
+/* ===== CHAT: message request -> accept -> seen ===== */
+const uNames={};
+const chId=(a,b)=>[a,b].sort().join("_");
+const tm=ms=>{try{const d=new Date(ms);return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")}catch(e){return ""}};
+let CH=null,chUn=[],inbUn=null,chatsList=[],inbTab="chats";
+const unreadOf=(c,me)=>!!c.lastBy&&c.lastBy!==me&&(c.lastAt||0)>((c.readAt&&c.readAt[me])||0);
+function startInbox(){
+ if(inbUn){try{inbUn()}catch(e){}inbUn=null}
+ const me=cust();chatsList=[];updateInboxBadge();
+ if(!me)return;
+ try{
+  inbUn=onSnapshot(query(collection(db,"chats"),where("members","array-contains",me.phone)),snap=>{
+   chatsList=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.lastAt||0)-(a.lastAt||0));
+   updateInboxBadge();if($("inboxModal").classList.contains("show"))renderInbox();
+  },()=>{});
+ }catch(e){}
+}
+function updateInboxBadge(){
+ const me=cust(),b=$("inbBadge");if(!b)return;
+ const n=me?chatsList.filter(c=>(c.status==="pending"&&c.requester!==me.phone)||unreadOf(c,me.phone)).length:0;
+ b.textContent=n>9?"9+":String(n);b.style.display=n?"flex":"none";
+}
+window.inboxOpen=()=>{
+ if(!cust()){alert("Chat ke liye pehle Login karo!");showTab("prof");return}
+ $("inboxModal").classList.add("show");renderInbox();
+};
+window.inboxClose=()=>$("inboxModal").classList.remove("show");
+window.inbTabSet=t=>{inbTab=t;renderInbox()};
+function renderInbox(){
+ const me=cust();if(!me)return;
+ const isReq=c=>c.status==="pending"&&c.requester!==me.phone;
+ const req=chatsList.filter(isReq),mine=chatsList.filter(c=>!isReq(c));
+ $("inbT-chats").className=inbTab==="chats"?"on":"";$("inbT-req").className=inbTab==="req"?"on":"";
+ $("inbT-req").textContent="Requests"+(req.length?" ("+req.length+")":"");
+ const a=inbTab==="req"?req:mine;
+ $("inbList").innerHTML=a.length?a.map(c=>{
+  const o=c.members.find(x=>x!==me.phone),nm=(c.names&&c.names[o])||o;uNames[o]=nm;
+  const st=c.status==="pending"&&c.requester===me.phone?" • request bheji":c.status==="declined"?" • decline":"";
+  return '<div class="acc" onclick="chatOpen(\''+esc(o)+'\')"><div class="cmt-av uav" data-u="'+esc(o)+'">'+ini(nm)+'</div><div style="flex:1;min-width:0"><b>'+esc(nm)+'</b><p style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(c.lastBy===me.phone?"Aap: ":"")+esc(c.lastText||"")+esc(st)+'</p></div>'+((unreadOf(c,me.phone)||isReq(c))?'<i class="unread-dot"></i>':'')+'</div>';
+ }).join(""):'<p class="cmt-empty">'+(inbTab==="req"?"Koi message request nahi.":"Abhi koi chat nahi.<br>Search me kisi ko dhoondh ke 💬 dabao.")+'</p>';
+ hydrateAv($("inbList"));
+}
+function chStop(){chUn.forEach(f=>{try{f()}catch(e){}});chUn=[]}
+window.chatOpen=async uid=>{
+ const me=cust();
+ if(!me){alert("Chat ke liye pehle Login karo!");showTab("prof");return}
+ if(guardBan()||uid===me.phone)return;
+ const ob=await getBan(uid);if(ob&&ob.type==="deleted"){alert("Ye account ab available nahi hai.");return}
+ const id=chId(me.phone,uid);
+ let c=null;try{const g=await getDoc(doc(db,"chats",id));if(g.exists())c=g.data()}catch(e){}
+ let nm=(c&&c.names&&c.names[uid])||uNames[uid];
+ if(!nm){const u=await getUser(uid);nm=u.name||uid}
+ uNames[uid]=nm;
+ chStop();
+ CH={id:id,uid:uid,name:nm,c:c,msgs:[]};
+ $("chatName").textContent=nm;
+ const av=$("chatAv");av.dataset.u=uid;av.style.backgroundImage="";av.innerHTML=ini(nm);hydrateAv($("chatModal"));
+ $("chatInput").value="";
+ $("chatModal").classList.add("show");
+ renderChat();
+ chUn.push(onSnapshot(doc(db,"chats",id),s=>{if(!CH||CH.id!==id)return;CH.c=s.exists()?s.data():null;renderChat();markSeen()},()=>{}));
+ chUn.push(onSnapshot(query(collection(db,"chatMsgs"),where("chatId","==",id)),s=>{if(!CH||CH.id!==id)return;CH.msgs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.at||0)-(b.at||0)).slice(-200);renderChat();markSeen()},()=>{}));
+};
+window.chatClose=()=>{chStop();$("chatModal").classList.remove("show");CH=null};
+function renderChat(){
+ if(!CH)return;
+ const me=cust().phone,c=CH.c;
+ const inP=!!c&&c.status==="pending"&&c.requester!==me,outP=!!c&&c.status==="pending"&&c.requester===me,dec=!!c&&c.status==="declined";
+ let h=CH.msgs.map(m=>{const mine=m.from===me;return '<div class="cm '+(mine?"me":"th")+'"><div class="cb">'+linkify(esc(m.text))+'</div><small>'+tm(m.at)+(mine?' <span class="tick'+(m.seen?' seen':'')+'">'+(m.seen?'✓✓ Seen':'✓')+'</span>':'')+'</small></div>'}).join("");
+ if(!CH.msgs.length)h='<p class="cmt-empty">Abhi koi message nahi.<br>Pehla message bhejo 👋</p>';
+ const box=$("chatMsgs");box.innerHTML=h;
+ let b="";
+ if(inP)b='<b>'+esc(CH.name)+' ne aapko message request bheji hai.</b><p>Accept karne ke baad hi chat chalegi aur unko "Seen" dikhega.</p><div class="chat-req-btns"><button class="green" onclick="chatAccept()">✅ Accept</button><button style="background:#FEE2E2;color:#991B1B" onclick="chatDecline()">🚫 Decline</button></div>';
+ else if(outP)b='<p>⏳ Request bheji gayi. '+esc(CH.name)+' jab accept karega tab chat aur "Seen" chalega. Tab tak sirf 1 message.</p>';
+ else if(dec)b=c.requester===me?'<p>🚫 Ye request decline ho gayi.</p>':'<p>Aapne ye request decline ki thi.</p><div class="chat-req-btns"><button class="green" onclick="chatAccept()">✅ Accept Karo</button></div>';
+ $("chatBanner").innerHTML=b;$("chatBanner").style.display=b?"block":"none";
+ const can=!(inP||dec)&&!(outP&&CH.msgs.filter(m=>m.from===me).length>=1);
+ $("chatBar").style.display=can?"flex":"none";
+ box.scrollTop=box.scrollHeight;
+}
+async function markSeen(){
+ if(!CH||!CH.c||CH.c.status!=="accepted"||document.hidden)return;
+ const me=cust().phone,now=Date.now();
+ CH.msgs.filter(m=>m.from!==me&&!m.seen).forEach(m=>{m.seen=true;updateDoc(doc(db,"chatMsgs",m.id),{seen:true,seenAt:now}).catch(()=>{})});
+ if(CH.c.lastBy&&CH.c.lastBy!==me&&((CH.c.readAt&&CH.c.readAt[me])||0)<(CH.c.lastAt||0))updateDoc(doc(db,"chats",CH.id),{["readAt."+me]:now}).catch(()=>{});
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)markSeen()});
+window.chatAccept=async()=>{if(!CH)return;try{await updateDoc(doc(db,"chats",CH.id),{status:"accepted"})}catch(e){alert("Nahi hua: "+e.message)}};
+window.chatDecline=async()=>{if(!CH||!confirm("Ye request decline karni hai?"))return;try{await updateDoc(doc(db,"chats",CH.id),{status:"declined"})}catch(e){alert("Nahi hua: "+e.message)}};
+window.chatSend=async()=>{
+ const me=cust();if(!me||!CH||guardBan())return;
+ const t=$("chatInput").value.trim();if(!t)return;
+ const c=CH.c;
+ if(c&&c.status==="declined"){alert("Is chat me message nahi bhej sakte.");return}
+ if(c&&c.status==="pending"){
+  if(c.requester!==me.phone){alert("Pehle request Accept karo.");return}
+  if(CH.msgs.filter(m=>m.from===me.phone).length>=1){alert("Jab tak request accept na ho, sirf 1 message bhej sakte ho.");return}
+ }
+ $("chatInput").value="";
+ const now=Date.now();
+ try{
+  if(!c){
+   const nc={members:[me.phone,CH.uid],names:{[me.phone]:me.name,[CH.uid]:CH.name},status:"pending",requester:me.phone,lastText:t.slice(0,60),lastAt:now,lastBy:me.phone};
+   await setDoc(doc(db,"chats",CH.id),nc);CH.c=nc;
+  }else await updateDoc(doc(db,"chats",CH.id),{lastText:t.slice(0,60),lastAt:now,lastBy:me.phone});
+  await addDoc(collection(db,"chatMsgs"),{chatId:CH.id,from:me.phone,text:t.slice(0,500),at:now,seen:false});
+ }catch(e){$("chatInput").value=t;alert("Message nahi gaya: "+e.message+"\n\nFirebase Rules me chats aur chatMsgs allow karo.")}
+};
+$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")chatSend()});
+window.startInbox=startInbox;
+startInbox();
 /* ===== START + DEEP LINK: ?reel=ID ya ?user=PHONE ===== */
 {const qs=new URLSearchParams(location.search);
- if(qs.get("reel")){pendingReel=qs.get("reel");showTab("reels")}
+ if(qs.get("reel")){pendingReel=qs.get("reel");shareBy=(qs.get("s")||"").slice(0,30);countLink(pendingReel);showTab("reels")}
  else if(qs.get("user")){showTab("home");openReelProfile(qs.get("user"))}
  else showTab("home")}
 
