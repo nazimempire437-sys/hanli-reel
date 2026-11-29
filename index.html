@@ -258,6 +258,12 @@ const dstr=x=>{try{const d=x.toDate();return d.getDate()+"/"+(d.getMonth()+1)}ca
 let reels=[],io=null,muted=true,seen={},pendingReel=null,P=null,curCmt=null,curW=null,lazyIO=null,unIO=null,loadSeq=0;
 const MODES={fy:"🔥 For You",new:"🆕 Latest",fol:"👥 Following"};
 let mode=jget("hanliReelMode","fy");if(!MODES[mode])mode="fy";
+/* ===== OWNER KA REACH CONTROL (control room se): Trending / Boost / Hide ===== */
+let ctl={};
+async function loadCtl(){try{const s=await getDocs(collection(db,"reelControl"));const m={};s.docs.forEach(d=>{m[d.id]=d.data()});ctl=m}catch(e){}}
+const isTrend=r=>{const c=r&&r._c;return !!(c&&c.trending&&(!c.trendUntil||c.trendUntil>Date.now()))};
+const isHidden=r=>!!(r&&r._c&&r._c.hidden);
+const boostLeft=r=>{const c=r&&r._c;return !!(c&&c.boostTarget>0&&(r.views||0)<c.boostTarget)};
 /* ===== VIRAL: asli user ginti ke hisaab se (3 me se 2 shart poori ho to hi viral) ===== */
 const VIRAL_MIN_VIEWS=100,VIRAL_MIN_LIKES=10,VIRAL_MIN_ENGAGE=5;   /* kam se kam ginti, taaki chhote app me "viral" ka matlab bana rahe */
 let userCount=Number(jget("hanliUC",0))||0,ucAt=Number(jget("hanliUCat",0))||0;
@@ -291,8 +297,11 @@ function rankReels(list){
   const repR=pl>=3?(r.replays||0)/pl:0;                 // kitno ne dobara dekhi
   const watch=avgW*6+compR*6+repR*8-skipR*6;
   let x=(eng*10+pop+fresh+fol+watch+(isViral(r)?3:0))/Math.pow(hrs/24+1,0.8);  /* viral reel ko extra push (duplicate nahi, bas upar) */  // purani reel ka score dheere dheere ghatta hai
-  if(sn.includes(r.id))x*=0.15;                         // dekhi hui reel neeche
-  return x*(0.9+Math.random()*0.2);                     // thoda random taaki feed har baar alag lage
+  const seenIt=sn.includes(r.id);
+  if(seenIt)x*=0.15;                                    // dekhi hui reel neeche
+  x=x*(0.9+Math.random()*0.2);                          // thoda random taaki feed har baar alag lage
+  const bonus=(isTrend(r)?30:0)+(boostLeft(r)?25:0);    // OWNER ka control: Trending / Boost (target tak asli logon ko dikhao)
+  return x+(seenIt?bonus*0.05:bonus);
  };
  return list.map(r=>({r:r,x:score(r)})).sort((a,b)=>b.x-a.x).map(o=>o.r);
 }
@@ -334,7 +343,7 @@ async function loadReels(){
 function reelHTML(r,i,lk,fl,me){
  const f=fl.includes(r.uid),own=me&&me.phone===r.uid,th=thumb(r.videoUrl);
  return `<div class="reel" data-id="${r.id}">
-<video data-src="${esc(r.videoUrl)}" preload="none" loop playsinline muted${th?' poster="'+esc(th)+'"':''}></video><div class="reel-spin"></div><div class="reel-heart">❤️</div>${isViral(r)?'<div class="reel-viral">🔥 Viral</div>':""}<button class="reel-rep" onclick="reelReport('${r.id}')">🚩</button>
+<video data-src="${esc(r.videoUrl)}" preload="none" loop playsinline muted${th?' poster="'+esc(th)+'"':''}></video><div class="reel-spin"></div><div class="reel-heart">❤️</div>${isTrend(r)?'<div class="reel-viral">📈 Trending</div>':isViral(r)?'<div class="reel-viral">🔥 Viral</div>':""}<button class="reel-rep" onclick="reelReport('${r.id}')">🚩</button>
 <div class="reel-side">
 <button class="reel-like" onclick="reelLike('${r.id}')">${lk.includes(r.id)?"❤️":"🤍"}</button><small id="rlc-${r.id}">${r.likes||0}</small>
 <button onclick="reelComments('${r.id}')">💬</button><small id="rcc-${r.id}">${r.comments||0}</small>
@@ -737,6 +746,7 @@ window.reelOpenUp=()=>{
  $("reelProg").textContent="";$("reelUpModal").classList.add("show");
 };
 window.reelCloseUp=()=>$("reelUpModal").classList.remove("show");
+let reelPend=null;
 window.reelPost=async()=>{
  if(guardBan())return;
  const c=cust(),f=$("reelFile").files[0],cap=$("reelCap").value.trim();
@@ -746,11 +756,14 @@ window.reelPost=async()=>{
  if(f.size>60*1024*1024){alert("Video 60MB se chhoti rakho.");return}
  const btn=$("reelPostBtn");btn.disabled=true;
  try{
-  const url=await uploadReelToCloudinary(f,p=>{$("reelProg").textContent="⏳ Upload: "+p+"%"});warmVideo(url);
-  await addDoc(collection(db,"reels"),{uid:c.phone,name:c.name,videoUrl:url,caption:cap,likes:0,views:0,shares:0,comments:0,createdAt:serverTimestamp()});
+  const key=f.name+"|"+f.size;let url=(reelPend&&reelPend.key===key)?reelPend.url:null;
+  if(url)$("reelProg").textContent="✅ Video pehle hi upload ho chuki hai, ab save ho rahi hai...";
+  else{url=await uploadReelToCloudinary(f,p=>{$("reelProg").textContent="⏳ Upload: "+p+"%"});warmVideo(url);reelPend={key:key,url:url}}
+  await addDoc(collection(db,"reels"),{uid:c.phone,name:c.name,videoUrl:url,caption:cap,likes:0,views:0,shares:0,comments:0,createdAt:serverTimestamp()});reelPend=null;
   try{await setDoc(doc(db,"reelUsers",c.phone),{name:c.name,phone:c.phone,nameLower:c.name.toLowerCase()},{merge:true})}catch(e2){}
   $("reelFile").value="";$("reelCap").value="";reelCloseUp();allAt=0;showTab(curTab);
- }catch(e){$("reelProg").textContent="";alert("Upload nahi hua: "+e.message+"\n\nCloudinary me upload preset Unsigned hona chahiye.")}
+ }catch(e){$("reelProg").textContent="";const perm=!!e&&(e.code==="permission-denied"||/permission/i.test(e.message||""));
+  alert(perm?"Reel save nahi hui: Firebase ne likhne ki permission nahi di.\n\nFirebase → Firestore Database → Rules me reels ke liye write allow karo.\n(Video upload ho chuki hai, dobara dabane par dobara upload nahi hogi.)":"Upload nahi hua: "+e.message+"\n\nCloudinary me upload preset Unsigned hona chahiye.")}
  btn.disabled=false;
 };
 $("reelMode").textContent=MODES[mode];
@@ -762,8 +775,8 @@ let allReels=[],allAt=0,curTab="home";
 try{allReels=(JSON.parse(localStorage.getItem("hanliRC")||"[]")).map(x=>({...x,createdAt:{toMillis:()=>x.t||0}}))}catch(e){allReels=[]}
 async function fetchAll(force){
  if(!force&&allReels.length&&Date.now()-allAt<60000)return allReels;
- const s=await getDocs(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(50)));
- allReels=s.docs.map(d=>({id:d.id,...d.data()}));allAt=Date.now();
+ const rs=await Promise.all([getDocs(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(50))),loadCtl()]);
+ allReels=rs[0].docs.map(d=>({id:d.id,...d.data(),_c:ctl[d.id]||null})).filter(r=>!isHidden(r));allAt=Date.now();
  try{localStorage.setItem("hanliRC",JSON.stringify(allReels.slice(0,30).map(r=>({id:r.id,uid:r.uid,name:r.name,videoUrl:r.videoUrl,caption:r.caption,likes:r.likes,views:r.views,shares:r.shares,comments:r.comments,t:tms(r.createdAt)}))))}catch(e){}
  return allReels;
 }
@@ -772,7 +785,7 @@ function creatorsList(list){
  list.forEach(r=>{uNames[r.uid]=r.name;const c=m[r.uid]||(m[r.uid]={uid:r.uid,name:r.name,s:0,n:0});c.s+=(r.views||0)+(r.likes||0)*3+(r.comments||0)*5+(r.shares||0)*8;c.n++});
  return Object.values(m).sort((a,b)=>b.s-a.s||b.n-a.n);
 }
-const cell=(r,pv2)=>'<div class="rp-cell"'+(pv2?' data-v="'+esc(r.videoUrl)+'"':'')+' onclick="goToReel(\''+r.id+'\')">'+tmb(r)+(isViral(r)?'<b class="cell-vir">🔥 Viral</b>':'')+'<span>▶ '+num(r.views)+'</span></div>';
+const cell=(r,pv2)=>'<div class="rp-cell"'+(pv2?' data-v="'+esc(r.videoUrl)+'"':'')+' onclick="goToReel(\''+r.id+'\')">'+tmb(r)+(isTrend(r)?'<b class="cell-vir">📈 Trending</b>':isViral(r)?'<b class="cell-vir">🔥 Viral</b>':'')+'<span>▶ '+num(r.views)+'</span></div>';
 const accRow=c=>{const me=cust();return '<div class="acc" onclick="openReelProfile(\''+esc(c.uid)+'\')"><div class="cmt-av uav" data-u="'+esc(c.uid)+'">'+ini(c.name)+'</div><div><b>'+esc(c.name)+'</b><p>'+(c.n?c.n+' reels':'Account')+'</p></div>'+(me&&me.phone===c.uid?'':'<button class="chat-btn" onclick="event.stopPropagation();chatOpen(\''+esc(c.uid)+'\')">💬</button>')+'</div>'};
 function bub(uid,nm,label,cls,click,plus){return '<div class="st" onclick="'+click+'"><div class="st-ring '+cls+'"><div class="st-av uav" data-u="'+esc(uid)+'">'+ini(nm)+'</div>'+(plus?'<b class="st-plus" onclick="event.stopPropagation();storyOpenUp()">+</b>':'')+'</div><span>'+esc(label)+'</span></div>'}
 function storyBar(list){
@@ -801,7 +814,7 @@ window.doSearch=async()=>{
  let list=[];
  try{list=await fetchAll(false)}catch(e){box.innerHTML='<p class="cmt-empty">'+esc(e.message)+'</p>';return}
  let accs,rl,title="";
- if(!q){accs=creatorsList(list).slice(0,8);rl=rankReels(list).slice(0,18);title="🔥 Trending"}
+ if(!q){accs=creatorsList(list).slice(0,8);rl=[...list.filter(isTrend),...rankReels(list).filter(r=>!isTrend(r))].slice(0,18);title="🔥 Trending"}
  else{accs=creatorsList(list).filter(c=>(c.name||"").toLowerCase().includes(q));rl=list.filter(r=>(r.caption||"").toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q))}
  if(q){try{const us=await getDocs(query(collection(db,"reelUsers"),where("nameLower",">=",q),where("nameLower","<=",q+"\uf8ff"),limit(10)));us.docs.forEach(d=>{const u=d.data();if(!accs.find(x=>x.uid===d.id)){accs.push({uid:d.id,name:u.name||d.id,n:0});uNames[d.id]=u.name||d.id}})}catch(e){}}
  let h="";
