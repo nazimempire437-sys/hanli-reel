@@ -209,7 +209,7 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import {getFirestore,collection,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limit,serverTimestamp,increment,onSnapshot} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import {getFirestore,collection,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limit,serverTimestamp,increment,onSnapshot,getAggregateFromServer,count} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCmYTa25MrWmPVkWf4IgVJ7C7gvjjjZ5xQ",authDomain:"hanli-bazaar-371f5.firebaseapp.com",projectId:"hanli-bazaar-371f5",storageBucket:"hanli-bazaar-371f5.firebasestorage.app",messagingSenderId:"214125118916",appId:"1:214125118916:web:aafd9a50e58db92154d091"}),db=getFirestore(app);
 const CLOUD_NAME="qx5gc0nx",UPLOAD_PRESET="hanli_reels_8850";
 // reel - Cloudinary Upload (browser version, progress ke saath)
@@ -243,7 +243,8 @@ function unloadV(v){
  v.pause();v.removeAttribute("src");v.load();
 }
 function pvPrev(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,du_3,c_limit,w_270,br_300k,vc_h264,ac_none/"):""}
-function warmVideo(u){const w=pv(u);if(w!==u)fetch(w,{headers:{Range:"bytes=0-1"}}).catch(()=>{});const p=pvPrev(u);if(p)fetch(p,{headers:{Range:"bytes=0-1"}}).catch(()=>{})}
+function pvOg(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,w_1200,h_630,c_pad,b_black,q_auto,f_jpg/").replace(/\.[a-z0-9]+(\?.*)?$/i,".jpg"):""}
+function warmVideo(u){const og=pvOg(u);if(og)fetch(og,{mode:"no-cors"}).catch(()=>{});const w=pv(u);if(w!==u)fetch(w,{headers:{Range:"bytes=0-1"}}).catch(()=>{});const p=pvPrev(u);if(p)fetch(p,{headers:{Range:"bytes=0-1"}}).catch(()=>{})}
 
 const REEL_SITE=location.origin+location.pathname;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -257,7 +258,22 @@ const dstr=x=>{try{const d=x.toDate();return d.getDate()+"/"+(d.getMonth()+1)}ca
 let reels=[],io=null,muted=true,seen={},pendingReel=null,P=null,curCmt=null,curW=null,lazyIO=null,unIO=null,loadSeq=0;
 const MODES={fy:"🔥 For You",new:"🆕 Latest",fol:"👥 Following"};
 let mode=jget("hanliReelMode","fy");if(!MODES[mode])mode="fy";
-const isViral=r=>((r.likes||0)*3+(r.comments||0)*5+(r.shares||0)*8>=100)||((r.views||0)>=500);
+/* ===== VIRAL: asli user ginti ke hisaab se (3 me se 2 shart poori ho to hi viral) ===== */
+const VIRAL_MIN_VIEWS=100,VIRAL_MIN_LIKES=10,VIRAL_MIN_ENGAGE=5;   /* kam se kam ginti, taaki chhote app me "viral" ka matlab bana rahe */
+let userCount=Number(jget("hanliUC",0))||0,ucAt=Number(jget("hanliUCat",0))||0;
+async function refreshUserCount(){
+ if(userCount&&Date.now()-ucAt<3600000)return;
+ try{const s=await getAggregateFromServer(collection(db,"reelUsers"),{n:count()});userCount=Number(s.data().n)||0;ucAt=Date.now();jset("hanliUC",userCount);jset("hanliUCat",ucAt)}catch(e){}
+}
+const isViral=r=>{
+ const total=Math.max(userCount,100);
+ const v=r.views||0,l=r.likes||0,e=(r.comments||0)+(r.shares||0);
+ let pass=0;
+ if(v>=Math.max(VIRAL_MIN_VIEWS,total*0.20))pass++;      /* 20% logo ne dekha */
+ if(l>=Math.max(VIRAL_MIN_LIKES,total*0.05))pass++;      /* 5% ne like kiya */
+ if(e>=Math.max(VIRAL_MIN_ENGAGE,total*0.01))pass++;     /* 1% ne comment/share kiya */
+ return pass>=2;
+};
 /* ===== ALGORITHM: har reel ko score milta hai ===== */
 function rankReels(list){
  const now=Date.now(),fl=jget("hanliReelFollowed",[]),sn=jget("hanliReelSeen",[]);
@@ -274,7 +290,7 @@ function rankReels(list){
   const skipR=pl>=3?(r.skips||0)/pl:0.3;                // kitno ne turant scroll kar di
   const repR=pl>=3?(r.replays||0)/pl:0;                 // kitno ne dobara dekhi
   const watch=avgW*6+compR*6+repR*8-skipR*6;
-  let x=(eng*10+pop+fresh+fol+watch)/Math.pow(hrs/24+1,0.8);  // purani reel ka score dheere dheere ghatta hai
+  let x=(eng*10+pop+fresh+fol+watch+(isViral(r)?3:0))/Math.pow(hrs/24+1,0.8);  /* viral reel ko extra push (duplicate nahi, bas upar) */  // purani reel ka score dheere dheere ghatta hai
   if(sn.includes(r.id))x*=0.15;                         // dekhi hui reel neeche
   return x*(0.9+Math.random()*0.2);                     // thoda random taaki feed har baar alag lage
  };
@@ -424,7 +440,8 @@ async function countView(id){
 /* ===== SHARE - WhatsApp pe click karte hi wahi reel khulegi ===== */
 /* ===== SHARE: Friends, WhatsApp, Facebook, Instagram, Video + Link ===== */
 let shR=null,shBlob={},shBusy=false,shareBy="";
-const shLink=r=>{const me=cust();return REEL_SITE+"?reel="+r.id+(me?"&s="+encodeURIComponent(String(me.name).slice(0,30)):"")};
+const SHARE_BASE="https://hanli-share.nazimempire437.workers.dev";   /* Cloudflare Worker ka link (share par reel ki photo wala card dikhane ke liye). Abhi khali = seedha website link */
+const shLink=r=>{const me=cust(),sp=me?"s="+encodeURIComponent(String(me.name).slice(0,30)):"";return SHARE_BASE?SHARE_BASE.replace(/\/$/,"")+"/r/"+r.id+(sp?"?"+sp:""):REEL_SITE+"?reel="+r.id+(sp?"&"+sp:"")};
 const shText=r=>{const me=cust();return "🎬 "+(r.caption||"Hanli Reel")+" — @"+r.name+(me?"\n("+me.name+" ne share ki)":"")+"\n👇 Reel yahan dekho:\n"+shLink(r)};
 window.reelShare=id=>{
  const r=reels.find(x=>x.id===id)||allReels.find(x=>x.id===id);if(!r)return;
@@ -1203,6 +1220,35 @@ document.addEventListener("visibilitychange",()=>{
  if(document.hidden){[...prevAct].forEach(prevStop);return}
  if(prevIO){prevIO.disconnect();document.querySelectorAll(".rp-cell[data-v]").forEach(el=>prevIO.observe(el))}
 });
+refreshUserCount();
+/* ===== BACK BUTTON (Android): ek baar back = sirf ek page/popup peeche, pura app band nahi ===== */
+const NAV=[];let navIgnore=0;
+function navOpen(key,closeFn){
+ if(NAV.some(x=>x.k===key))return;
+ NAV.push({k:key,close:closeFn});
+ try{history.pushState({hn:NAV.length},"")}catch(e){}
+}
+function navClosed(key){
+ const i=NAV.findIndex(x=>x.k===key);if(i<0)return;
+ NAV.splice(i,1);navIgnore++;
+ try{history.back()}catch(e){navIgnore--}
+}
+window.addEventListener("popstate",()=>{
+ if(navIgnore>0){navIgnore--;return}
+ const top=NAV.pop();
+ if(top)top.close();
+});
+{const _st=window.showTab;
+ window.showTab=t=>{_st(t);if(t!=="home")navOpen("tab",()=>_st("home"));else navClosed("tab")}}
+{const LAYERS={chatModal:"chatClose",inboxModal:"inboxClose",rpModal:"closeRP",cmtModal:"reelCmtClose",shareSheet:"shClose",editModal:"edClose",storyView:"storyClose",storyUpModal:"storyCloseUp",reelUpModal:"reelCloseUp",svSheet:"svSheetClose"};
+ Object.keys(LAYERS).forEach(id=>{
+  const el=$(id);if(!el)return;
+  let was=el.classList.contains("show");
+  new MutationObserver(()=>{
+   const now=el.classList.contains("show");if(now===was)return;was=now;
+   if(now)navOpen(id,()=>window[LAYERS[id]]());else navClosed(id);
+  }).observe(el,{attributes:true,attributeFilter:["class"]});
+ });}
 /* ===== START + DEEP LINK: ?reel=ID ya ?user=PHONE ===== */
 {const qs=new URLSearchParams(location.search);
  if(qs.get("reel")){pendingReel=qs.get("reel");shareBy=(qs.get("s")||"").slice(0,30);countLink(pendingReel);showTab("reels")}
