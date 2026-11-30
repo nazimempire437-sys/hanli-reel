@@ -259,9 +259,20 @@ let reels=[],io=null,muted=true,seen={},pendingReel=null,P=null,curCmt=null,curW
 const MODES={fy:"🔥 For You",new:"🆕 Latest",fol:"👥 Following"};
 let mode=jget("hanliReelMode","fy");if(!MODES[mode])mode="fy";
 /* ===== OWNER KA REACH CONTROL (control room se): Trending / Boost / Hide ===== */
-let ctl={};
-async function loadCtl(){try{const s=await getDocs(collection(db,"reelControl"));const m={};s.docs.forEach(d=>{m[d.id]=d.data()});ctl=m}catch(e){}}
-const isTrend=r=>{const c=r&&r._c;return !!(c&&c.trending&&(!c.trendUntil||c.trendUntil>Date.now()))};
+let ctl={},featured=new Set(),trendMax=10;
+async function loadCtl(){
+ try{
+  const sn=await getDocs(collection(db,"reelControl"));const m={},f=new Set();
+  sn.docs.forEach(d=>{m[d.id]=d.data();if(d.id.startsWith("u_")&&d.data().featured)f.add(d.id.slice(2))});
+  ctl=m;featured=f;const st=m._settings;trendMax=(st&&Number(st.trendingMax)>0)?Math.min(100,Number(st.trendingMax)):10;
+ }catch(e){}
+}
+const trendOn=c=>!!(c&&c.trending&&(!c.trendUntil||c.trendUntil>Date.now()));
+function markTrend(){  /* Trending me max utni hi reel jitni owner ne chuni (sabse naye flag wali) */
+ const tl=allReels.filter(r=>trendOn(r._c)).sort((a,b)=>(b._c.at||0)-(a._c.at||0)).slice(0,trendMax);
+ const ts=new Set(tl.map(r=>r.id));allReels.forEach(r=>{r._tr=ts.has(r.id)});
+}
+const isTrend=r=>!!(r&&r._tr);
 const isHidden=r=>!!(r&&r._c&&r._c.hidden);
 const boostLeft=r=>{const c=r&&r._c;return !!(c&&c.boostTarget>0&&(r.views||0)<c.boostTarget)};
 /* ===== VIRAL: asli user ginti ke hisaab se (3 me se 2 shart poori ho to hi viral) ===== */
@@ -300,7 +311,7 @@ function rankReels(list){
   const seenIt=sn.includes(r.id);
   if(seenIt)x*=0.15;                                    // dekhi hui reel neeche
   x=x*(0.9+Math.random()*0.2);                          // thoda random taaki feed har baar alag lage
-  const bonus=(isTrend(r)?30:0)+(boostLeft(r)?25:0);    // OWNER ka control: Trending / Boost (target tak asli logon ko dikhao)
+  const bonus=(isTrend(r)?30:0)+(boostLeft(r)?25:0)+(featured.has(r.uid)?12:0);    // OWNER ka control: Trending / Boost (target tak asli logon ko dikhao)
   return x+(seenIt?bonus*0.05:bonus);
  };
  return list.map(r=>({r:r,x:score(r)})).sort((a,b)=>b.x-a.x).map(o=>o.r);
@@ -350,7 +361,7 @@ function reelHTML(r,i,lk,fl,me){
 <div class="rv">👁️</div><small id="rvc-${r.id}">${r.views||0}</small>
 <button onclick="reelShare('${r.id}')">↗</button><small id="rsc-${r.id}">${r.shares||0}</small>
 <button class="reel-mute" onclick="reelMute()">${muted?"🔇":"🔊"}</button></div>
-<div class="reel-info"><div class="reel-userrow"><span class="reel-av uav" data-u="${esc(r.uid)}" onclick="openReelProfile('${esc(r.uid)}')">${ini(r.name)}</span><b class="reel-user" onclick="openReelProfile('${esc(r.uid)}')">@${esc(r.name)}</b> ${own?"":`<button class="follow-mini ${f?"following":""}" data-u="${esc(r.uid)}" onclick="reelFollow('${esc(r.uid)}')">${f?"Following":"Follow"}</button>`}</div><p>${esc(r.caption)}</p><button class="reel-shop" onclick="shopOpen()">🛍️ Shop</button></div></div>`;
+<div class="reel-info"><div class="reel-userrow"><span class="reel-av uav" data-u="${esc(r.uid)}" onclick="openReelProfile('${esc(r.uid)}')">${ini(r.name)}</span><b class="reel-user" onclick="openReelProfile('${esc(r.uid)}')">@${esc(r.name)}${featured.has(r.uid)?" ⭐":""}</b> ${own?"":`<button class="follow-mini ${f?"following":""}" data-u="${esc(r.uid)}" onclick="reelFollow('${esc(r.uid)}')">${f?"Following":"Follow"}</button>`}</div><p>${esc(r.caption)}</p><button class="reel-shop" onclick="shopOpen()">🛍️ Shop</button></div></div>`;
 }
 function makeObservers(feed){
  if(io)io.disconnect();if(lazyIO)lazyIO.disconnect();if(unIO)unIO.disconnect();
@@ -776,14 +787,14 @@ try{allReels=(JSON.parse(localStorage.getItem("hanliRC")||"[]")).map(x=>({...x,c
 async function fetchAll(force){
  if(!force&&allReels.length&&Date.now()-allAt<60000)return allReels;
  const rs=await Promise.all([getDocs(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(50))),loadCtl()]);
- allReels=rs[0].docs.map(d=>({id:d.id,...d.data(),_c:ctl[d.id]||null})).filter(r=>!isHidden(r));allAt=Date.now();
+ allReels=rs[0].docs.map(d=>({id:d.id,...d.data(),_c:ctl[d.id]||null})).filter(r=>!isHidden(r));allAt=Date.now();markTrend();
  try{localStorage.setItem("hanliRC",JSON.stringify(allReels.slice(0,30).map(r=>({id:r.id,uid:r.uid,name:r.name,videoUrl:r.videoUrl,caption:r.caption,likes:r.likes,views:r.views,shares:r.shares,comments:r.comments,t:tms(r.createdAt)}))))}catch(e){}
  return allReels;
 }
 function creatorsList(list){
  const m={};
  list.forEach(r=>{uNames[r.uid]=r.name;const c=m[r.uid]||(m[r.uid]={uid:r.uid,name:r.name,s:0,n:0});c.s+=(r.views||0)+(r.likes||0)*3+(r.comments||0)*5+(r.shares||0)*8;c.n++});
- return Object.values(m).sort((a,b)=>b.s-a.s||b.n-a.n);
+ return Object.values(m).sort((a,b)=>(featured.has(b.uid)?1:0)-(featured.has(a.uid)?1:0)||b.s-a.s||b.n-a.n);
 }
 const cell=(r,pv2)=>'<div class="rp-cell"'+(pv2?' data-v="'+esc(r.videoUrl)+'"':'')+' onclick="goToReel(\''+r.id+'\')">'+tmb(r)+(isTrend(r)?'<b class="cell-vir">📈 Trending</b>':isViral(r)?'<b class="cell-vir">🔥 Viral</b>':'')+'<span>▶ '+num(r.views)+'</span></div>';
 const accRow=c=>{const me=cust();return '<div class="acc" onclick="openReelProfile(\''+esc(c.uid)+'\')"><div class="cmt-av uav" data-u="'+esc(c.uid)+'">'+ini(c.name)+'</div><div><b>'+esc(c.name)+'</b><p>'+(c.n?c.n+' reels':'Account')+'</p></div>'+(me&&me.phone===c.uid?'':'<button class="chat-btn" onclick="event.stopPropagation();chatOpen(\''+esc(c.uid)+'\')">💬</button>')+'</div>'};
