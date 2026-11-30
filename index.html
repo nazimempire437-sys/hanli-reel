@@ -139,12 +139,41 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 .reel-shop{margin-top:8px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5);padding:6px 12px;border-radius:18px;font-size:12px;font-weight:700}
 .shop-card{text-align:center;padding:40px 20px}.shop-logo{font-size:64px}.shop-card p{color:#6B7280;margin:6px 0 12px}
 #toast{display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:10020;white-space:nowrap}
+.ver{text-align:center;font-size:10px;color:#9CA3AF;padding:14px 0 70px}
+#camModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:10015;color:#fff}#camModal.show{display:block}
+#camLive,#camReview{position:absolute;top:0;left:0;width:100%;height:100%;background:#000}#camLive{object-fit:cover}#camReview{object-fit:contain;display:none}
+.cam-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 12px;z-index:3;background:linear-gradient(#0009,transparent)}
+.cam-top span{font-weight:700;font-size:15px;text-shadow:0 1px 3px #000}.cam-b{background:rgba(0,0,0,.45);color:#fff;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px}
+#camMsg{position:absolute;left:0;right:0;bottom:150px;text-align:center;font-size:13px;padding:0 20px;text-shadow:0 1px 3px #000;z-index:3}
+.cam-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:14px;padding:20px 14px calc(env(safe-area-inset-bottom,0px) + 30px);z-index:3;background:linear-gradient(transparent,#0009)}
+.cam-rec{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
+.cam-rec i{display:block;width:58px;height:58px;border-radius:50%;background:#E11D48;transition:all .2s}.cam-rec.on i{width:30px;height:30px;border-radius:8px}
+.cam-t{background:rgba(255,255,255,.2);color:#fff;padding:14px 22px;border-radius:26px;font-size:15px;font-weight:700;cursor:pointer;display:inline-block}.cam-t.ok{background:#0B7A3E}
+#camNative{position:absolute;top:0;left:0;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;z-index:2;background:#111}
+.nav-plus span{display:flex;width:46px;height:32px;border-radius:11px;background:linear-gradient(135deg,#0B3D2E,#C9A227);color:#fff;font-size:26px;line-height:30px;align-items:center;justify-content:center;font-weight:700}
+#nav button.nav-plus,#nav.dark button.nav-plus{color:#fff}
 </style></head><body>
+<div id="errbar" style="display:none;position:fixed;top:0;left:0;right:0;background:#B91C1C;color:#fff;font:12px/1.4 Arial,sans-serif;padding:8px 10px;z-index:99999;white-space:pre-wrap;word-break:break-word"></div>
+<script>
+(function(){
+ var seen=[];
+ function show(m){var b=document.getElementById('errbar');if(!b||seen.indexOf(m)>-1)return;seen.push(m);b.style.display='block';b.textContent='⚠️ Code me gadbad hai - is laal patti ka screenshot bhejo:\n'+seen.slice(-3).join('\n')}
+ window.addEventListener('error',function(e){
+  var t=e.target;
+  if(t&&t!==window&&t.tagName&&(t.tagName==='SCRIPT'||t.tagName==='LINK')){show('Load nahi hua: '+(t.src||t.href));return}
+  show((e.message||'error')+(e.lineno?' (line '+e.lineno+')':''));
+ },true);
+ window.__ok=false;
+ setTimeout(function(){if(!window.__ok)show('App start nahi hua (code poora nahi chala)')},7000);
+})();
+</script>
+
 <section id="pgHome" class="pg active">
 <div class="top"><div class="logo">Hanli Reel</div><div class="top-r"><button class="inb-btn" onclick="inboxOpen()">💬<span id="inbBadge" class="inb-badge"></span></button><button onclick="reelOpenUp()">➕ Reel</button><a href="https://nazimempire437-sys.github.io/hanli-bzr2/">🛍️ Bazaar</a></div></div>
 <div id="creators" class="stories"></div>
 <h3 class="sec">🔥 Aapke Liye</h3>
 <div id="homeGrid" class="rp-grid hgrid"></div>
+<div class="ver">Hanli Reel v17</div>
 </section>
 <section id="pgSearch" class="pg">
 <div class="sbar"><input id="qIn" placeholder="🔍 Naam ya reel search karo..." oninput="doSearch()"></div>
@@ -159,7 +188,7 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 <div id="profBody"></div>
 </section>
 <div id="reelUpModal"><div class="addr-box"><h3>🎬 Apni Reel Daalo</h3>
-<input id="reelFile" type="file" accept="video/*"><input id="reelCap" maxlength="150" placeholder="Reel ka caption likho">
+<input id="reelFile" type="file" accept="video/*"><p id="reelCamNote" style="display:none;font-size:13px;color:#0B7A3E;font-weight:700;margin:4px 0">🎥 Camera se bani video taiyar hai ✅ Caption likho aur Post karo</p><input id="reelCap" maxlength="150" placeholder="Reel ka caption likho">
 <p id="reelProg" style="font-size:13px;margin-top:6px"></p>
 <button id="reelPostBtn" class="mainbtn green" onclick="reelPost()">✅ Reel Post Karo</button>
 <button class="mainbtn" style="background:#F3F4F6;color:#111" onclick="reelCloseUp()">✖ Band Karo</button></div></div>
@@ -200,9 +229,21 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 <p id="edMsg" style="font-size:13px;color:#B91C1C;min-height:4px"></p>
 <button id="edSaveBtn" class="mainbtn green" onclick="edSave()">💾 Save Karo</button>
 <button class="mainbtn" style="background:#F3F4F6;color:#111" onclick="edClose()">✖ Band Karo</button></div></div>
+<div id="camModal">
+<video id="camLive" autoplay playsinline muted></video>
+<video id="camReview" playsinline loop controls></video>
+<div class="cam-top"><button class="cam-b" onclick="camClose()">✕</button><span id="camTime">00:00</span><button id="camFlipB" class="cam-b" onclick="camFlip()">🔄</button></div>
+<div id="camMsg"></div>
+<div id="camLiveBar" class="cam-bar"><button id="camRecB" class="cam-rec" onclick="camRecord()" aria-label="Record"><i></i></button></div>
+<div id="camRevBar" class="cam-bar" style="display:none"><button class="cam-t" onclick="camRetake()">🔁 Dobara</button><button class="cam-t ok" onclick="camUse()">✅ Use Karo</button></div>
+<div id="camNative" style="display:none"><p id="camNativeMsg">Is phone/browser me in-app camera nahi chal sakta. Phone ka camera kholo:</p>
+<label class="cam-t ok">📷 Back Camera<input type="file" accept="video/*" capture="environment" hidden onchange="camNativePick(this)"></label>
+<label class="cam-t ok">🤳 Front Camera<input type="file" accept="video/*" capture="user" hidden onchange="camNativePick(this)"></label></div>
+</div>
 <nav id="nav">
 <button id="nv-home" class="on" onclick="showTab('home')" aria-label="Home"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></button>
 <button id="nv-search" onclick="showTab('search')" aria-label="Search"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></button>
+<button id="nv-cam" class="nav-plus" onclick="camOpen()" aria-label="Camera"><span>＋</span></button>
 <button id="nv-reels" onclick="showTab('reels')" aria-label="Reels"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M3 8.5h18M8.5 3l3 5.5M14.5 3l3 5.5"/><path d="M10.5 12.5l4.5 2.8-4.5 2.8z" fill="currentColor"/></svg></button>
 <button id="nv-prof" onclick="showTab('prof')" aria-label="Profile"><svg id="navProfIc" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="navAv" class="nav-av"></span></button>
 </nav>
@@ -232,7 +273,7 @@ function pv(u){
  u=String(u||"");
  if(!u.includes("/video/upload/")||/\/video\/upload\/[^/]*(w_|br_|q_)/.test(u))return u;
  const c=navigator.connection,t=c&&c.effectiveType,slow=(c&&c.saveData)||t==="2g"||t==="slow-2g"||t==="3g";
- return u.replace("/video/upload/","/video/upload/"+(slow?"c_limit,w_360,br_500k,vc_h264,ac_aac":"c_limit,w_540,br_1000k,vc_h264,ac_aac")+"/");
+ return u.replace("/video/upload/","/video/upload/"+(slow?"c_limit,w_360,br_500k,vc_h264,ac_aac":"c_limit,w_540,br_1000k,vc_h264,ac_aac")+"/").replace(/\.(webm|mov|mkv|avi|3gp|m4v)(\?.*)?$/i,".mp4");
 }
 function loadV(v){
  const o=v&&v.dataset.src;if(!o||v.getAttribute("src"))return;
@@ -242,7 +283,7 @@ function unloadV(v){
  if(!v||!v.getAttribute("src"))return;
  v.pause();v.removeAttribute("src");v.load();
 }
-function pvPrev(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,du_3,c_limit,w_270,br_300k,vc_h264,ac_none/"):""}
+function pvPrev(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,du_3,c_limit,w_270,br_300k,vc_h264,ac_none/").replace(/\.(webm|mov|mkv|avi|3gp|m4v)(\?.*)?$/i,".mp4"):""}
 function pvOg(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,w_1200,h_630,c_pad,b_black,q_auto,f_jpg/").replace(/\.[a-z0-9]+(\?.*)?$/i,".jpg"):""}
 function warmVideo(u){const og=pvOg(u);if(og)fetch(og,{mode:"no-cors"}).catch(()=>{});const w=pv(u);if(w!==u)fetch(w,{headers:{Range:"bytes=0-1"}}).catch(()=>{});const p=pvPrev(u);if(p)fetch(p,{headers:{Range:"bytes=0-1"}}).catch(()=>{})}
 
@@ -760,7 +801,7 @@ window.reelCloseUp=()=>$("reelUpModal").classList.remove("show");
 let reelPend=null;
 window.reelPost=async()=>{
  if(guardBan())return;
- const c=cust(),f=$("reelFile").files[0],cap=$("reelCap").value.trim();
+ const c=cust(),f=$("reelFile").files[0]||camFile,cap=$("reelCap").value.trim();
  if(!c){alert("Pehle Login karo!");return}
  if(!f){alert("Pehle video chuno!");return}
  if(!f.type.startsWith("video/")){alert("Sirf video file chuno.");return}
@@ -770,7 +811,7 @@ window.reelPost=async()=>{
   const key=f.name+"|"+f.size;let url=(reelPend&&reelPend.key===key)?reelPend.url:null;
   if(url)$("reelProg").textContent="✅ Video pehle hi upload ho chuki hai, ab save ho rahi hai...";
   else{url=await uploadReelToCloudinary(f,p=>{$("reelProg").textContent="⏳ Upload: "+p+"%"});warmVideo(url);reelPend={key:key,url:url}}
-  await addDoc(collection(db,"reels"),{uid:c.phone,name:c.name,videoUrl:url,caption:cap,likes:0,views:0,shares:0,comments:0,createdAt:serverTimestamp()});reelPend=null;
+  await addDoc(collection(db,"reels"),{uid:c.phone,name:c.name,videoUrl:url,caption:cap,likes:0,views:0,shares:0,comments:0,createdAt:serverTimestamp()});reelPend=null;camFile=null;$("reelCamNote").style.display="none";
   try{await setDoc(doc(db,"reelUsers",c.phone),{name:c.name,phone:c.phone,nameLower:c.name.toLowerCase()},{merge:true})}catch(e2){}
   $("reelFile").value="";$("reelCap").value="";reelCloseUp();allAt=0;showTab(curTab);
  }catch(e){$("reelProg").textContent="";const perm=!!e&&(e.code==="permission-denied"||/permission/i.test(e.message||""));
@@ -1264,7 +1305,7 @@ window.addEventListener("popstate",()=>{
 });
 {const _st=window.showTab;
  window.showTab=t=>{_st(t);if(t!=="home")navOpen("tab",()=>_st("home"));else navClosed("tab")}}
-{const LAYERS={chatModal:"chatClose",inboxModal:"inboxClose",rpModal:"closeRP",cmtModal:"reelCmtClose",shareSheet:"shClose",editModal:"edClose",storyView:"storyClose",storyUpModal:"storyCloseUp",reelUpModal:"reelCloseUp",svSheet:"svSheetClose"};
+{const LAYERS={chatModal:"chatClose",inboxModal:"inboxClose",rpModal:"closeRP",cmtModal:"reelCmtClose",shareSheet:"shClose",editModal:"edClose",storyView:"storyClose",storyUpModal:"storyCloseUp",reelUpModal:"reelCloseUp",svSheet:"svSheetClose",camModal:"camClose"};
  Object.keys(LAYERS).forEach(id=>{
   const el=$(id);if(!el)return;
   let was=el.classList.contains("show");
@@ -1273,11 +1314,96 @@ window.addEventListener("popstate",()=>{
    if(now)navOpen(id,()=>window[LAYERS[id]]());else navClosed(id);
   }).observe(el,{attributes:true,attributeFilter:["class"]});
  });}
+/* ===== CAMERA (+): simple camera - back / front, record, use ===== */
+let camStream=null,camRec=null,camChunks=[],camFacing="user",camT=null,camSec=0,camFile=null,camBlobUrl="",camMime="",camCancel=false;
+const CAM_MAX=60;
+const camSupport=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+function camState(st){
+ $("camLive").style.display=st==="live"?"block":"none";
+ $("camReview").style.display=st==="review"?"block":"none";
+ $("camLiveBar").style.display=st==="live"?"flex":"none";
+ $("camRevBar").style.display=st==="review"?"flex":"none";
+ $("camNative").style.display=st==="native"?"flex":"none";
+ $("camFlipB").style.visibility=st==="live"?"visible":"hidden";
+ $("camTime").style.visibility=st==="native"?"hidden":"visible";
+}
+function camStopAll(){
+ clearInterval(camT);camT=null;
+ if(camRec&&camRec.state!=="inactive"){camCancel=true;try{camRec.stop()}catch(e){}}
+ camRec=null;
+ if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}
+ const v=$("camLive");v.srcObject=null;
+ const r=$("camReview");r.pause();r.removeAttribute("src");
+ if(camBlobUrl){URL.revokeObjectURL(camBlobUrl);camBlobUrl=""}
+}
+window.camOpen=async()=>{
+ if(!cust()){alert("Reel banane ke liye pehle Login karo!");showTab("prof");return}
+ if(guardBan())return;
+ document.querySelectorAll("#reelFeed video").forEach(v=>v.pause());
+ $("camModal").classList.add("show");
+ if(!camSupport()){camState("native");return}
+ camState("live");await camStart();
+};
+async function camStart(){
+ camStopAll();$("camMsg").textContent="";$("camTime").textContent="00:00";$("camRecB").classList.remove("on");
+ const want={video:{facingMode:{ideal:camFacing},width:{ideal:720},height:{ideal:1280}},audio:true};
+ try{camStream=await navigator.mediaDevices.getUserMedia(want)}
+ catch(e){
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing}},audio:false});$("camMsg").textContent="Mic ki permission nahi mili - awaaz record nahi hogi."}
+  catch(e2){camState("native");$("camNativeMsg").textContent="Camera ki permission nahi mili. Phone ki Settings me Browser ko Camera allow karo, ya neeche se phone ka camera kholo.";return}
+ }
+ if(!$("camModal").classList.contains("show")){camStopAll();return}
+ const v=$("camLive");v.srcObject=camStream;v.style.transform=camFacing==="user"?"scaleX(-1)":"none";v.play().catch(()=>{});
+}
+window.camFlip=async()=>{if(camRec&&camRec.state==="recording")return;camFacing=camFacing==="user"?"environment":"user";await camStart()};
+window.camRecord=()=>{
+ if(camRec&&camRec.state==="recording"){camRec.stop();return}
+ if(!camStream)return;
+ camChunks=[];camCancel=false;
+ let mt="";for(const t of ["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]){try{if(MediaRecorder.isTypeSupported(t)){mt=t;break}}catch(e){}}
+ try{camRec=new MediaRecorder(camStream,mt?{mimeType:mt,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000})}
+ catch(e){try{camRec=new MediaRecorder(camStream)}catch(e2){$("camMsg").textContent="Is phone me camera record nahi ho paa raha.";return}}
+ camMime=camRec.mimeType||mt||"video/webm";
+ camRec.ondataavailable=e=>{if(e.data&&e.data.size)camChunks.push(e.data)};
+ camRec.onstop=camDone;
+ camRec.start(1000);
+ camSec=0;$("camRecB").classList.add("on");$("camFlipB").style.visibility="hidden";$("camMsg").textContent="";
+ camT=setInterval(()=>{camSec++;$("camTime").textContent="🔴 "+String(Math.floor(camSec/60)).padStart(2,"0")+":"+String(camSec%60).padStart(2,"0");if(camSec>=CAM_MAX&&camRec&&camRec.state==="recording")camRec.stop()},1000);
+};
+function camDone(){
+ clearInterval(camT);camT=null;$("camRecB").classList.remove("on");
+ if(camCancel){camCancel=false;return}
+ if(camSec<1||!camChunks.length){$("camMsg").textContent="Video bahut chhoti thi, dobara record karo.";$("camTime").textContent="00:00";$("camFlipB").style.visibility="visible";return}
+ const blob=new Blob(camChunks,{type:camMime||"video/webm"});
+ if(blob.size>60*1024*1024){$("camMsg").textContent="Video bahut badi hai (60MB se zyada). Chhoti record karo.";$("camFlipB").style.visibility="visible";return}
+ const ext=/mp4/i.test(camMime)?"mp4":"webm";
+ camFile=new File([blob],"hanli-reel-"+Date.now()+"."+ext,{type:(camMime||"video/webm").split(";")[0]});
+ if(camBlobUrl)URL.revokeObjectURL(camBlobUrl);
+ camBlobUrl=URL.createObjectURL(blob);
+ if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}
+ const r=$("camReview");r.src=camBlobUrl;r.play().catch(()=>{});
+ camState("review");
+}
+window.camRetake=async()=>{camFile=null;camState("live");await camStart()};
+window.camUse=()=>{
+ if(!camFile)return;
+ const f=camFile;
+ $("camModal").classList.remove("show");camStopAll();camFile=f;
+ reelOpenUp();$("reelCamNote").style.display="block";
+};
+window.camClose=()=>{$("camModal").classList.remove("show");camStopAll()};
+window.camNativePick=input=>{
+ const f=input.files&&input.files[0];if(!f)return;
+ $("camModal").classList.remove("show");camStopAll();camFile=f;input.value="";
+ reelOpenUp();$("reelCamNote").style.display="block";
+};
+$("reelFile").addEventListener("change",()=>{camFile=null;$("reelCamNote").style.display="none"});
 /* ===== START + DEEP LINK: ?reel=ID ya ?user=PHONE ===== */
 {const qs=new URLSearchParams(location.search);
  if(qs.get("reel")){pendingReel=qs.get("reel");shareBy=(qs.get("s")||"").slice(0,30);countLink(pendingReel);showTab("reels")}
  else if(qs.get("user")){showTab("home");openReelProfile(qs.get("user"))}
  else showTab("home")}
 
+window.__ok=true;
 </script>
 </body></html>
