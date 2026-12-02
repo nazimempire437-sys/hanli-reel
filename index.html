@@ -125,6 +125,14 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #E5E7EB;border-radiu
 .sh-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px}.sh-grid button{background:#F9FAFB;padding:10px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#374151}
 .sh-grid button i{font-style:normal;font-size:26px}.sh-grid .sh-hi{background:#0B3D2E;color:#fff;grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;font-size:13px}.sh-grid .sh-hi i{font-size:22px}
 .sh-msg{padding:0 14px 14px;font-size:13px;color:#0B7A3E;text-align:center;min-height:6px}
+/* ===== PROFILE LINK + QR ===== */
+#pqModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:10014;align-items:flex-end}#pqModal.show{display:flex}
+.pq-box{background:#fff;width:100%;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.pq-qr{display:block;width:min(62vw,250px);height:auto;aspect-ratio:1/1;margin:14px auto 8px;border:1px solid #E5E7EB;border-radius:12px}
+.pq-name{text-align:center;font-weight:800;font-size:16px;padding:0 14px;word-break:break-word}
+.pq-hint{text-align:center;font-size:12px;color:#6B7280;padding:2px 18px 8px}
+.pq-link{margin:4px 14px 6px;padding:10px 12px;background:#F3F4F6;border-radius:10px;font-size:12px;word-break:break-all;color:#374151;user-select:all;-webkit-user-select:all}
+.pq-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 14px}.pq-btns button{background:#F3F4F6;color:#0B3D2E;padding:12px 6px;font-size:13px}.pq-btns .pq-hi{background:#0B3D2E;color:#fff}
 .sh-flist{max-height:40vh;overflow-y:auto}.sh-flist label.acc{cursor:pointer}
 #shBy{display:none;position:fixed;top:58px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:70;white-space:nowrap}
 .reel-spin{display:none;position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:rspin .8s linear infinite;z-index:3;pointer-events:none}
@@ -152,6 +160,13 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 #camNative{position:absolute;top:0;left:0;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;z-index:2;background:#111}
 .nav-plus span{display:flex;width:46px;height:32px;border-radius:11px;background:linear-gradient(135deg,#0B3D2E,#C9A227);color:#fff;font-size:26px;line-height:30px;align-items:center;justify-content:center;font-weight:700}
 #nav button.nav-plus,#nav.dark button.nav-plus{color:#fff}
+.cam-mus{position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;z-index:3;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#musSheet{display:none;position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:6;align-items:flex-end}#musSheet.show{display:flex}
+.mus-box{background:#1f2937;color:#fff;width:100%;max-height:85%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.mus-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mus-h button{background:#374151;color:#fff;padding:6px 12px}
+.mus-name{font-size:13px;margin:10px 0;color:#E8D9A0;word-break:break-word}.mus-r{display:flex;justify-content:space-between;font-size:13px;margin-top:10px}
+.mus-box input[type=range]{width:100%;padding:0;margin:6px 0;border:0}.mus-d{display:flex;gap:8px;margin:6px 0}.mus-d button{flex:1;background:#374151;color:#fff;padding:10px}.mus-d button.on{background:#0B7A3E}
+.mus-n{font-size:11px;color:#9CA3AF;margin:8px 0}
 </style></head><body>
 <div id="errbar" style="display:none;position:fixed;top:0;left:0;right:0;background:#B91C1C;color:#fff;font:12px/1.4 Arial,sans-serif;padding:8px 10px;z-index:99999;white-space:pre-wrap;word-break:break-word"></div>
 <script>
@@ -173,7 +188,7 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 <div id="creators" class="stories"></div>
 <h3 class="sec">🔥 Aapke Liye</h3>
 <div id="homeGrid" class="rp-grid hgrid"></div>
-<div class="ver">Hanli Reel v17</div>
+<div class="ver">Hanli Reel v19</div>
 </section>
 <section id="pgSearch" class="pg">
 <div class="sbar"><input id="qIn" placeholder="🔍 Naam ya reel search karo..." oninput="doSearch()"></div>
@@ -188,7 +203,7 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 <div id="profBody"></div>
 </section>
 <div id="reelUpModal"><div class="addr-box"><h3>🎬 Apni Reel Daalo</h3>
-<input id="reelFile" type="file" accept="video/*"><p id="reelCamNote" style="display:none;font-size:13px;color:#0B7A3E;font-weight:700;margin:4px 0">🎥 Camera se bani video taiyar hai ✅ Caption likho aur Post karo</p><input id="reelCap" maxlength="150" placeholder="Reel ka caption likho">
+<input id="reelFile" type="file" accept="video/*"><p id="reelCamNote" style="display:none;font-size:13px;color:#0B7A3E;font-weight:700;margin:4px 0">🎥 Camera se bani video taiyar hai ✅ Caption likho aur Post karo</p><input id="reelCap" maxlength="150" placeholder="Reel ka caption likho"><input id="reelShop" placeholder="🛍️ Is reel ke product ki link (optional)">
 <p id="reelProg" style="font-size:13px;margin-top:6px"></p>
 <button id="reelPostBtn" class="mainbtn green" onclick="reelPost()">✅ Reel Post Karo</button>
 <button class="mainbtn" style="background:#F3F4F6;color:#111" onclick="reelCloseUp()">✖ Band Karo</button></div></div>
@@ -220,10 +235,18 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 </div>
 <div id="shFriends" style="display:none"><div id="shFList" class="sh-flist"></div><div style="display:flex;gap:8px;padding:8px 12px 14px"><button class="green" style="flex:1" onclick="shSendFriends()">➤ Bhejo</button><button style="flex:1;background:#F3F4F6" onclick="shBack()">← Wapas</button></div></div>
 <p id="shMsg" class="sh-msg"></p></div></div>
+<div id="pqModal" onclick="if(event.target===this)pqClose()"><div class="pq-box"><div class="cmt-head"><span>↗ Profile Share Karo</span><button onclick="pqClose()" style="background:#F3F4F6;padding:6px 12px">✖</button></div>
+<canvas id="pqCanvas" class="pq-qr" width="520" height="520"></canvas>
+<div class="pq-name" id="pqName"></div><p class="pq-hint">QR scan karte hi ye profile seedha khulegi</p>
+<div class="pq-link" id="pqLink"></div>
+<div class="pq-btns"><button class="pq-hi" onclick="pqShareLink()">🔗 Link Share</button><button class="pq-hi" onclick="pqShareQR()">🔳 QR Share</button><button onclick="pqCopy()">📋 Link Copy</button><button onclick="pqSave()">⬇️ QR Save</button></div>
+<p id="pqMsg" class="sh-msg"></p></div></div>
 <div id="toast"></div>
 <div id="editModal"><div class="addr-box" style="max-height:90vh;overflow-y:auto"><h3>✏️ Profile Edit</h3>
 <label class="fl">Naam / Username</label><input id="edName" maxlength="30" placeholder="Apna naam">
 <label class="fl">Bio</label><textarea id="edBio" maxlength="150" rows="3" placeholder="Apne baare me likho..."></textarea>
+<label class="fl">🛍️ Meri Shop / Product link (reel ke neeche "Shop" button yahi kholega)</label>
+<input id="edShop" placeholder="Meesho, Amazon, Flipkart, Hanli Bazaar ki link...">
 <label class="fl">🔗 Links (YouTube, Meesho, Amazon, Flipkart, Facebook...) - 5 tak</label>
 <input class="edLink" placeholder="https://youtube.com/..."><input class="edLink" placeholder="https://..."><input class="edLink" placeholder="https://..."><input class="edLink" placeholder="https://..."><input class="edLink" placeholder="https://...">
 <p id="edMsg" style="font-size:13px;color:#B91C1C;min-height:4px"></p>
@@ -233,9 +256,25 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 <video id="camLive" autoplay playsinline muted></video>
 <video id="camReview" playsinline loop controls></video>
 <div class="cam-top"><button class="cam-b" onclick="camClose()">✕</button><span id="camTime">00:00</span><button id="camFlipB" class="cam-b" onclick="camFlip()">🔄</button></div>
+<button id="camMusB" class="cam-mus" onclick="musOpen()">🎵 <span id="camMusT">Music</span></button>
 <div id="camMsg"></div>
 <div id="camLiveBar" class="cam-bar"><button id="camRecB" class="cam-rec" onclick="camRecord()" aria-label="Record"><i></i></button></div>
 <div id="camRevBar" class="cam-bar" style="display:none"><button class="cam-t" onclick="camRetake()">🔁 Dobara</button><button class="cam-t ok" onclick="camUse()">✅ Use Karo</button></div>
+<div id="musSheet"><div class="mus-box">
+<div class="mus-h"><b>🎵 Music lagao</b><button onclick="musClose()">✖</button></div>
+<label class="cam-t ok" style="display:block;text-align:center">📂 Phone se gaana chuno<input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden onchange="musPick(this)"></label>
+<p id="musName" class="mus-name">Koi gaana nahi chuna</p>
+<div id="musCtl" style="display:none">
+<div class="mus-r"><span>Gaana kahan se shuru ho</span><b id="musStartT">0:00</b></div><input type="range" id="musStart" min="0" max="100" step="1" value="0" oninput="musSet()">
+<div class="mus-r"><span>Reel kitne second ki</span></div>
+<div class="mus-d"><button data-d="15" onclick="musDur(15)">15 sec</button><button data-d="30" onclick="musDur(30)" class="on">30 sec</button><button data-d="60" onclick="musDur(60)">60 sec</button></div>
+<div class="mus-r"><span>🎵 Gaane ki awaaz</span><b id="musMvT">80%</b></div><input type="range" id="musMv" min="0" max="100" value="80" oninput="musSet()">
+<div class="mus-r"><span>🎤 Meri awaaz (mic)</span><b id="musVvT">0%</b></div><input type="range" id="musVv" min="0" max="100" value="0" oninput="musSet()">
+<p class="mus-n">Gaana speaker se chalega. Apni awaaz bhi chahiye to earphone lagao, warna gaana mic me gunjega.</p>
+<div style="display:flex;gap:8px;margin-top:6px"><button id="musPrevB" class="cam-t" style="flex:1;text-align:center" onclick="musPreview()">▶ Sunao</button><button class="cam-t" style="flex:1;text-align:center" onclick="musRemove()">🗑️ Hatao</button></div>
+</div>
+<p class="mus-n">⚠️ Sirf wahi gaana lagao jiska istemal karne ka haq aapke paas ho.</p>
+<button class="cam-t ok" style="width:100%;margin-top:8px" onclick="musClose()">✅ Done</button></div></div>
 <div id="camNative" style="display:none"><p id="camNativeMsg">Is phone/browser me in-app camera nahi chal sakta. Phone ka camera kholo:</p>
 <label class="cam-t ok">📷 Back Camera<input type="file" accept="video/*" capture="environment" hidden onchange="camNativePick(this)"></label>
 <label class="cam-t ok">🤳 Front Camera<input type="file" accept="video/*" capture="user" hidden onchange="camNativePick(this)"></label></div>
@@ -248,6 +287,1256 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 <button id="nv-prof" onclick="showTab('prof')" aria-label="Profile"><svg id="navProfIc" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="navAv" class="nav-av"></span></button>
 </nav>
 
+<script>
+/* QR encoder (Kazuhiko Arase, MIT licence) - offline, koi CDN nahi chahiye */
+(function(){var M={},C={};function req(n){n=n.replace('./','');if(C[n])return C[n].exports;var m={exports:{}};C[n]=m;M[n](m,m.exports,req);return m.exports}
+M['QRMode']=function(module,exports,require){module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+M['QR8bitByte']=function(module,exports,require){var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+M['QRMath']=function(module,exports,require){var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+M['QRPolynomial']=function(module,exports,require){var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+M['QRErrorCorrectLevel']=function(module,exports,require){module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+M['QRRSBlock']=function(module,exports,require){var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+M['QRMaskPattern']=function(module,exports,require){module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+M['QRUtil']=function(module,exports,require){var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+M['QRBitBuffer']=function(module,exports,require){function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+M['index']=function(module,exports,require){//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+window.HQR=req('index');})();
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import {getFirestore,collection,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limit,serverTimestamp,increment,onSnapshot,getAggregateFromServer,count} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
@@ -360,8 +1649,12 @@ function rankReels(list){
 const uCache={};
 async function getUser(uid){if(uCache[uid])return uCache[uid];let u={};try{const g=await getDoc(doc(db,"reelUsers",uid));if(g.exists())u=g.data()}catch(e){}uCache[uid]=u;return u}
 function hydrateAv(root){
- const ids=[...new Set([...root.querySelectorAll(".uav[data-u]")].map(e=>e.dataset.u))];
- ids.forEach(uid=>getUser(uid).then(u=>{if(!u.photo)return;root.querySelectorAll('.uav[data-u="'+uid+'"]').forEach(e=>{e.style.backgroundImage='url("'+u.photo+'")';e.textContent=""})}));
+ const ids=[...new Set([...root.querySelectorAll(".uav[data-u],.reel-shop[data-u]")].map(e=>e.dataset.u))];
+ ids.forEach(uid=>getUser(uid).then(u=>{
+  if(u.photo)root.querySelectorAll('.uav[data-u="'+uid+'"]').forEach(e=>{e.style.backgroundImage='url("'+u.photo+'")';e.textContent=""});
+  const su=normLink(u.shopUrl);
+  if(su)root.querySelectorAll('.reel-shop[data-u="'+uid+'"]').forEach(e=>{e.style.display="inline-block";e.textContent=shopText(su)});
+ }));
 }
 
 function thumb(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,w_360,h_560,c_fill,q_auto,f_jpg/").replace(/\.[a-z0-9]+(\?.*)?$/i,".jpg"):""}
@@ -402,7 +1695,7 @@ function reelHTML(r,i,lk,fl,me){
 <div class="rv">👁️</div><small id="rvc-${r.id}">${r.views||0}</small>
 <button onclick="reelShare('${r.id}')">↗</button><small id="rsc-${r.id}">${r.shares||0}</small>
 <button class="reel-mute" onclick="reelMute()">${muted?"🔇":"🔊"}</button></div>
-<div class="reel-info"><div class="reel-userrow"><span class="reel-av uav" data-u="${esc(r.uid)}" onclick="openReelProfile('${esc(r.uid)}')">${ini(r.name)}</span><b class="reel-user" onclick="openReelProfile('${esc(r.uid)}')">@${esc(r.name)}${featured.has(r.uid)?" ⭐":""}</b> ${own?"":`<button class="follow-mini ${f?"following":""}" data-u="${esc(r.uid)}" onclick="reelFollow('${esc(r.uid)}')">${f?"Following":"Follow"}</button>`}</div><p>${esc(r.caption)}</p><button class="reel-shop" onclick="shopOpen()">🛍️ Shop</button></div></div>`;
+<div class="reel-info"><div class="reel-userrow"><span class="reel-av uav" data-u="${esc(r.uid)}" onclick="openReelProfile('${esc(r.uid)}')">${ini(r.name)}</span><b class="reel-user" onclick="openReelProfile('${esc(r.uid)}')">@${esc(r.name)}${featured.has(r.uid)?" ⭐":""}</b> ${own?"":`<button class="follow-mini ${f?"following":""}" data-u="${esc(r.uid)}" onclick="reelFollow('${esc(r.uid)}')">${f?"Following":"Follow"}</button>`}</div><p>${esc(r.caption)}</p>${shopPill(r)}</div></div>`;
 }
 function makeObservers(feed){
  if(io)io.disconnect();if(lazyIO)lazyIO.disconnect();if(unIO)unIO.disconnect();
@@ -658,16 +1951,68 @@ window.openReelProfile=async(uid,inline)=>{
  try{const s=await getDocs(query(collection(db,"products"),where("sellerMobile","==",uid)));s.forEach(d=>{if(d.data().approved)posts++})}catch(e){}
  const nm=(list[0]&&list[0].name)||u.name||(me&&me.phone===uid?me.name:"User");
  uCache[uid]=u;
- P={uid:uid,name:nm,bio:u.bio||"",links:Array.isArray(u.links)?u.links.slice(0,5):[],photo:u.photo||"",inline:!!inline,paid:Number(u.paid||0),followers:Math.max(0,Number(u.followers||0)),following:Math.max(0,Number(u.following||0)),reels:list,posts:posts,tab:"reels"};
+ P={uid:uid,name:nm,bio:u.bio||"",shopUrl:u.shopUrl||"",links:Array.isArray(u.links)?u.links.slice(0,5):[],photo:u.photo||"",inline:!!inline,paid:Number(u.paid||0),followers:Math.max(0,Number(u.followers||0)),following:Math.max(0,Number(u.following||0)),reels:list,posts:posts,tab:"reels"};
  renderProfile();
 };
 window.closeRP=()=>{$("rpModal").classList.remove("show");P=null;if(curTab==="prof")refreshProfTab()};
 window.rpTab=t=>{if(P){P.tab=t;renderProfile()}};
 window.goToReel=id=>{$("rpModal").classList.remove("show");pendingReel=id;showTab("reels")};
-window.rpShare=async()=>{
+/* ===== PROFILE LINK + QR: link kholte hi ?user=UID se seedha profile khulti hai (neeche START wala hissa) ===== */
+const profLink=uid=>REEL_SITE+"?user="+encodeURIComponent(uid);
+let pqUrl="",pqNm="";
+function pqDraw(cv,text,size){
+ const q=new window.HQR(-1,0);q.addData(text);q.make();
+ const n=q.getModuleCount(),quiet=4,cell=Math.max(2,Math.floor(size/(n+quiet*2))),w=cell*(n+quiet*2);
+ cv.width=w;cv.height=w;
+ const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,w);g.fillStyle="#0B3D2E";
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))g.fillRect((c+quiet)*cell,(r+quiet)*cell,cell,cell);
+ return w;
+}
+function pqCard(){
+ const W=640,H=800,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ const g=cv.getContext("2d");g.fillStyle="#0B3D2E";g.fillRect(0,0,W,H);
+ const x=40,y=40,s=560,r=28;
+ g.fillStyle="#fff";g.beginPath();g.moveTo(x+r,y);g.arcTo(x+s,y,x+s,y+s,r);g.arcTo(x+s,y+s,x,y+s,r);g.arcTo(x,y+s,x,y,r);g.arcTo(x,y,x+s,y,r);g.closePath();g.fill();
+ const qc=document.createElement("canvas"),w=pqDraw(qc,pqUrl,520);
+ g.drawImage(qc,x+(s-w)/2,y+(s-w)/2);
+ g.textAlign="center";g.textBaseline="alphabetic";
+ let nm="@"+pqNm,fs=40;
+ g.fillStyle="#fff";
+ do{g.font="bold "+fs+"px Arial,sans-serif";fs-=2}while(g.measureText(nm).width>W-80&&fs>16);
+ g.fillText(nm,W/2,690);
+ g.fillStyle="#C9A227";g.font="bold 24px Arial,sans-serif";g.fillText("Hanli Bzr Reels - scan karo, profile khulegi",W/2,740);
+ return cv;
+}
+const pqText=()=>"👤 @"+pqNm+" - Hanli Bzr Reels Profile\n👇 Profile yahan dekho:\n"+pqUrl;
+const pqBlob=()=>new Promise(res=>pqCard().toBlob(b=>res(b),"image/png"));
+function pqDownload(b){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="hanli-profile-qr.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+window.rpShare=()=>{
  if(!P)return;
- const text="👤 @"+P.name+" - Hanli Bzr Reels Profile\n👇 Profile yahan dekho:\n"+REEL_SITE+"?user="+P.uid;
- try{if(navigator.share)await navigator.share({title:"Hanli Bzr - @"+P.name,text:text});else window.open("https://wa.me/?text="+encodeURIComponent(text))}catch(e){}
+ pqUrl=profLink(P.uid);pqNm=P.name||"User";
+ $("pqMsg").textContent="";$("pqName").textContent="@"+pqNm;$("pqLink").textContent=pqUrl;
+ try{pqDraw($("pqCanvas"),pqUrl,520)}catch(e){$("pqMsg").textContent="QR nahi ban paya, link share karo."}
+ $("pqModal").classList.add("show");
+};
+window.pqClose=()=>$("pqModal").classList.remove("show");
+window.pqShareLink=async()=>{
+ const t=pqText();
+ try{if(navigator.share)await navigator.share({title:"Hanli Bzr - @"+pqNm,text:t});else window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}catch(e){}
+};
+window.pqCopy=async()=>{
+ try{await navigator.clipboard.writeText(pqUrl);$("pqMsg").textContent="✅ Link copy ho gaya!"}catch(e){prompt("Link copy karo:",pqUrl)}
+};
+window.pqShareQR=async()=>{
+ const m=$("pqMsg");m.textContent="";
+ try{
+  const b=await pqBlob();if(!b)throw new Error("blob");
+  const f=new File([b],"hanli-profile-qr.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Hanli Bzr - @"+pqNm,text:pqText()});return}
+  pqDownload(b);m.textContent="Is phone me seedha share nahi hota, isliye QR photo save ho gayi. Use gallery se share karo."
+ }catch(e){if(e&&e.name==="AbortError")return;m.textContent="QR share nahi ho paya."}
+};
+window.pqSave=async()=>{
+ try{const b=await pqBlob();if(!b)throw new Error("blob");pqDownload(b);$("pqMsg").textContent="✅ QR photo save ho gayi!"}
+ catch(e){$("pqMsg").textContent="QR save nahi ho paya."}
 };
 window.rpPhotoPick=()=>{const me=cust();if(!P||!me||me.phone!==P.uid)return;$("rpPhotoFile").value="";$("rpPhotoFile").click()};
 $("rpPhotoFile").addEventListener("change",e=>{
@@ -702,14 +2047,15 @@ function normLink(u){
  try{const x=new URL(u);if(!/^https?:$/.test(x.protocol)||!x.hostname.includes("."))return null;return x.href.slice(0,300)}catch(e){return null}
 }
 function linkInfo(u){
+ if(/hanli-bzr|hanlibzr|hanli_bzr/i.test(u))return{i:"🛍️",l:"Hanli Bazaar"};
  let h="";try{h=new URL(u).hostname.replace(/^(www|m)\./,"")}catch(e){}
- const M=[["youtube.com","▶️","YouTube"],["youtu.be","▶️","YouTube"],["instagram.com","📸","Instagram"],["facebook.com","📘","Facebook"],["fb.com","📘","Facebook"],["fb.watch","📘","Facebook"],["amazon.","🛒","Amazon"],["amzn.","🛒","Amazon"],["flipkart.com","🛍️","Flipkart"],["fkrt.","🛍️","Flipkart"],["meesho.com","🛍️","Meesho"],["wa.me","💬","WhatsApp"],["whatsapp.com","💬","WhatsApp"],["t.me","✈️","Telegram"],["twitter.com","🐦","X"],["x.com","🐦","X"],["linkedin.com","💼","LinkedIn"],["snapchat.com","👻","Snapchat"]];
+ const M=[["youtube.com","▶️","YouTube"],["youtu.be","▶️","YouTube"],["instagram.com","📸","Instagram"],["facebook.com","📘","Facebook"],["fb.com","📘","Facebook"],["fb.watch","📘","Facebook"],["amazon.","🛒","Amazon"],["amzn.","🛒","Amazon"],["flipkart.com","🛍️","Flipkart"],["fkrt.","🛍️","Flipkart"],["meesho.com","🛍️","Meesho"],["myntra.com","🛍️","Myntra"],["ajio.com","🛍️","Ajio"],["snapdeal.com","🛍️","Snapdeal"],["nykaa.com","🛍️","Nykaa"],["jiomart.com","🛍️","JioMart"],["shopsy.in","🛍️","Shopsy"],["wa.me","💬","WhatsApp"],["whatsapp.com","💬","WhatsApp"],["t.me","✈️","Telegram"],["twitter.com","🐦","X"],["x.com","🐦","X"],["linkedin.com","💼","LinkedIn"],["snapchat.com","👻","Snapchat"]];
  for(const m of M){const k=m[0];if(h===k||h.endsWith("."+k)||(k.endsWith(".")&&h.includes(k)))return{i:m[1],l:m[2]}}
  return{i:"🔗",l:h||"Link"};
 }
 window.rpEditBio=()=>{
  const me=cust();if(!P||!me||me.phone!==P.uid)return;
- $("edName").value=P.name||"";$("edBio").value=P.bio||"";$("edMsg").textContent="";
+ $("edName").value=P.name||"";$("edBio").value=P.bio||"";$("edShop").value=P.shopUrl||"";$("edMsg").textContent="";
  const ins=document.querySelectorAll(".edLink");ins.forEach((el,i)=>{el.value=(P.links&&P.links[i])||""});
  $("editModal").classList.add("show");
 };
@@ -737,11 +2083,13 @@ window.edSave=async()=>{
   if(!n){msg.textContent="Ye link sahi nahi hai: "+raw.slice(0,40);return}
   if(!links.includes(n))links.push(n);
  }
+ let shop="";const rawShop=$("edShop").value.trim();
+ if(rawShop){shop=normLink(rawShop);if(!shop){msg.textContent="Shop link sahi nahi hai: "+rawShop.slice(0,40);return}}
  const btn=$("edSaveBtn");btn.disabled=true;
- try{await setDoc(doc(db,"reelUsers",P.uid),{name:name,nameLower:name.toLowerCase(),bio:bio,links:links},{merge:true})}
+ try{await setDoc(doc(db,"reelUsers",P.uid),{name:name,nameLower:name.toLowerCase(),bio:bio,links:links,shopUrl:shop},{merge:true})}
  catch(e){msg.textContent="Save nahi hua: "+e.message;btn.disabled=false;return}
  const changed=name!==me.name;
- P.name=name;P.bio=bio;P.links=links;
+ P.name=name;P.bio=bio;P.links=links;P.shopUrl=shop;uCache[P.uid]=Object.assign({},uCache[P.uid]||{},{shopUrl:shop});
  if(changed){
   me.name=name;jset("hanliCustomer",me);
   const sv=jget("hanliSavedLogin",null);if(sv){sv.name=name;jset("hanliSavedLogin",sv)}
@@ -750,10 +2098,31 @@ window.edSave=async()=>{
  }
  btn.disabled=false;edClose();renderProfile();
 };
-/* ===== SHOP (abhi sirf logo, link baad me) ===== */
-const SHOP_URL="";   /* Hanli Shop ka link yahan lagana (abhi khali hai) */
+/* ===== SHOP: har creator apni dukaan / product ki link lagaye (Meesho, Amazon, Flipkart, Hanli Bazaar...) ===== */
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>{t.style.display="none"},2200)}
-window.shopOpen=()=>{if(SHOP_URL)window.open(SHOP_URL,"_blank");else toast("🛍️ Hanli Shop jaldi aa raha hai!")};
+const TRUSTED=["meesho.com","amazon.in","amazon.com","amzn.in","amzn.to","a.co","flipkart.com","fkrt.it","fkrt.cc","myntra.com","ajio.com","snapdeal.com","nykaa.com","jiomart.com","tatacliq.com","shopsy.in","youtube.com","youtu.be","facebook.com","fb.com","fb.watch","instagram.com","wa.me","whatsapp.com","nazimempire437-sys.github.io"];
+function hostOf(u){try{return new URL(u).hostname.replace(/^(www|m)\./,"")}catch(e){return ""}}
+const trusted=h=>TRUSTED.some(t=>h===t||h.endsWith("."+t));
+function shopText(u){const f=linkInfo(u);return f.i==="🔗"?"🛍️ Shop":"🛍️ "+f.l+" pe dekho"}
+function shopPill(r){
+ const ru=normLink(r.shopUrl);
+ return '<button class="reel-shop" data-u="'+esc(r.uid)+'" data-r="'+esc(r.id)+'" onclick="shopTap(this)" style="display:'+(ru?"inline-block":"none")+'">'+(ru?esc(shopText(ru)):"🛍️ Shop")+'</button>';
+}
+window.openShopLink=u=>{
+ u=normLink(u);if(!u)return;
+ const h=hostOf(u);
+ if(!trusted(h)&&!confirm("⚠️ Ye link bahar ki website kholega:\n"+h+"\n\nSirf bharosemand website par hi paisa ya jaankari daalna. Kholna hai?"))return;
+ window.open(u,"_blank","noopener,noreferrer");
+};
+window.shopTap=async el=>{
+ const rid=el.dataset.r,uid=el.dataset.u;
+ const r=reels.find(x=>x.id===rid)||allReels.find(x=>x.id===rid);
+ let u=(r&&normLink(r.shopUrl))||"";
+ if(!u){const us=await getUser(uid);u=normLink(us.shopUrl)||""}
+ if(!u){toast("Is creator ne abhi shop link nahi lagayi");return}
+ updateDoc(doc(db,"reels",rid),{shopClicks:increment(1)}).catch(()=>{});
+ openShopLink(u);
+};
 window.rpDelReel=async id=>{
  const me=cust();if(!P||!me||me.phone!==P.uid)return;
  if(!confirm("Ye reel pakka delete karni hai?"))return;
@@ -766,21 +2135,23 @@ window.rpDelReel=async id=>{
 function renderProfile(){
  if(!P)return;
  const me=cust(),own=!!(me&&me.phone===P.uid),fl=jget("hanliReelFollowed",[]).includes(P.uid);
- let tv=0,tl=0,ts=0,tc=0,tw=0,tp=0,tcp=0,tlo=0,best=null;
- P.reels.forEach(r=>{tv+=r.views||0;tl+=r.likes||0;ts+=r.shares||0;tc+=r.comments||0;tw+=r.watchMs||0;tp+=r.plays||0;tcp+=r.completes||0;tlo+=r.linkOpens||0;if(!best||(r.views||0)>(best.views||0))best=r});
+ let tv=0,tl=0,ts=0,tc=0,tw=0,tp=0,tcp=0,tlo=0,tsc=0,best=null;
+ P.reels.forEach(r=>{tv+=r.views||0;tl+=r.likes||0;ts+=r.shares||0;tc+=r.comments||0;tw+=r.watchMs||0;tp+=r.plays||0;tcp+=r.completes||0;tlo+=r.linkOpens||0;tsc+=r.shopClicks||0;if(!best||(r.views||0)>(best.views||0))best=r});
  const st=(n,l)=>'<div class="rp-st"><b>'+num(n)+'</b><span>'+l+'</span></div>';
  const bx=(i,l,n)=>'<div class="rp-box"><div>'+i+'</div><b>'+num(n)+'</b><span>'+l+'</span></div>';
  let h=(own&&banActive(myBan)?'<div class="ban-bar">🚫 '+esc(banText(myBan))+(myBan.reason?'<br>Wajah: '+esc(myBan.reason):'')+'</div>':'')+'<div class="rp-head"><div class="rp-av'+(own?' rp-own':'')+'"'+(own?' onclick="rpPhotoPick()"':'')+(P.photo?' style="background-image:url(\''+P.photo+'\');background-size:cover;background-position:center"':'')+'>'+(P.photo?'':ini(P.name))+'</div><div class="rp-stats">'+st(P.posts,"Posts")+st(P.reels.length,"Reels")+st(P.followers,"Followers")+st(P.following,"Following")+'</div></div>';
  h+='<div class="rp-name">'+esc(P.name)+(P.followers>=MONETIZE_FOLLOWERS?' <span class="mz-badge">💰</span>':'')+'</div>';
  h+=P.bio?'<p class="rp-bio">'+esc(P.bio)+'</p>':(own?'<p class="rp-bio" style="color:#9CA3AF">Bio add karo...</p>':'');
  {const lk=(P.links||[]).map(normLink).filter(Boolean).slice(0,5).map(u=>{const f=linkInfo(u);return '<a class="rp-link" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+f.i+' '+esc(f.l)+'</a>'}).join("");if(lk)h+='<div class="rp-links">'+lk+'</div>'}
- if(own)h+='<div class="rp-btns"><button onclick="rpEditBio()">✏️ Edit</button><button onclick="rpPhotoPick()">📷 Photo</button><button onclick="rpShare()">↗ Share</button></div>'+(P.inline?'<div class="rp-btns"><button class="rp-follow" onclick="reelOpenUp()">➕ Reel</button><button class="rp-follow" onclick="storyOpenUp()">📸 Story</button><button onclick="appLogout()">🚪 Logout</button></div>':'')+(P.photo?'<p style="text-align:center;font-size:12px"><span style="color:#B91C1C;cursor:pointer" onclick="rpPhotoDel()">🗑️ Profile photo hatao</span></p>':'');
- else h+='<div class="rp-btns"><button class="'+(fl?'rp-on':'rp-follow')+'" onclick="reelFollow(\''+esc(P.uid)+'\')">'+(fl?'Following':'+ Follow')+'</button><button onclick="chatOpen(\''+esc(P.uid)+'\')">💬 Message</button><button onclick="rpShare()">↗ Share</button></div>';
+ if(own)h+='<div class="rp-btns"><button onclick="rpEditBio()">✏️ Edit</button><button onclick="rpPhotoPick()">📷 Photo</button><button onclick="rpShare()">↗ Share/QR</button></div>'+(P.inline?'<div class="rp-btns"><button class="rp-follow" onclick="reelOpenUp()">➕ Reel</button><button class="rp-follow" onclick="storyOpenUp()">📸 Story</button><button onclick="appLogout()">🚪 Logout</button></div>':'')+(P.photo?'<p style="text-align:center;font-size:12px"><span style="color:#B91C1C;cursor:pointer" onclick="rpPhotoDel()">🗑️ Profile photo hatao</span></p>':'');
+ else h+='<div class="rp-btns"><button class="'+(fl?'rp-on':'rp-follow')+'" onclick="reelFollow(\''+esc(P.uid)+'\')">'+(fl?'Following':'+ Follow')+'</button><button onclick="chatOpen(\''+esc(P.uid)+'\')">💬 Message</button><button onclick="rpShare()">↗ Share/QR</button></div>';
  h+='<div class="rp-tabs"><button class="'+(P.tab==="reels"?"on":"")+'" onclick="rpTab(\'reels\')">🎬 Reels</button><button class="'+(P.tab==="shop"?"on":"")+'" onclick="rpTab(\'shop\')">🛍️ Shop</button>'+(own?'<button class="'+(P.tab==="dash"?"on":"")+'" onclick="rpTab(\'dash\')">📊 Dashboard</button>':'')+'</div>';
  if(P.tab==="shop"){
-  h+='<div class="shop-card"><div class="shop-logo">🛍️</div><h3>Hanli Shop</h3><p>Jaldi aa raha hai!</p>'+(SHOP_URL?'<button class="mainbtn green" onclick="shopOpen()">Shop Kholo</button>':'')+'</div>';
+  const su=normLink(P.shopUrl);
+  if(su){const f=linkInfo(su);h+='<div class="shop-card"><div class="shop-logo">🛍️</div><h3>'+esc(P.name)+' ki Dukaan</h3><p>'+esc(f.l)+' • '+esc(hostOf(su))+'</p><button class="mainbtn green" data-u="'+esc(su)+'" onclick="openShopLink(this.dataset.u)">🛍️ '+(f.i==="🔗"?"Shop":esc(f.l))+' par kholo</button></div>'}
+  else h+='<div class="shop-card"><div class="shop-logo">🛍️</div><h3>Shop</h3><p>'+(own?"Apni dukaan ya product ki link yahan lagao (Meesho, Amazon, Flipkart, Hanli Bazaar...).":"Is creator ne abhi shop link nahi lagayi.")+'</p>'+(own?'<button class="mainbtn green" onclick="rpEditBio()">➕ Shop link lagao</button>':'')+'</div>';
  }else if(P.tab==="dash"&&own){
-  h+='<div class="rp-dash">'+bx("👁️","Total Views",tv)+bx("❤️","Total Likes",tl)+bx("💬","Comments",tc)+bx("↗","Shares",ts)+bx("👥","Followers",P.followers)+bx("➕","Following",P.following)+bx("🎬","Total Reels",P.reels.length)+bx("📦","Total Posts",P.posts)+bx("⏱️","Watch Time (min)",Math.round(tw/60000))+bx("✅","Poori Dekhi %",tp?Math.round(tcp/tp*100):0)+bx("🔗","Link Se Aaye",tlo)+'</div>';
+  h+='<div class="rp-dash">'+bx("👁️","Total Views",tv)+bx("❤️","Total Likes",tl)+bx("💬","Comments",tc)+bx("↗","Shares",ts)+bx("👥","Followers",P.followers)+bx("➕","Following",P.following)+bx("🎬","Total Reels",P.reels.length)+bx("📦","Total Posts",P.posts)+bx("⏱️","Watch Time (min)",Math.round(tw/60000))+bx("✅","Poori Dekhi %",tp?Math.round(tcp/tp*100):0)+bx("🔗","Link Se Aaye",tlo)+bx("🛍️","Shop Clicks",tsc)+'</div>';
   if(best&&P.reels.length)h+='<div class="rp-best">🏆 Sabse Hit Reel: <b>'+esc(best.caption||"Reel")+'</b><br>👁️ '+num(best.views)+' • ❤️ '+num(best.likes)+'</div>';
   h+=monetizeHTML()+'<h4 class="rp-h4">👁️ Story Viewers (24 ghante)</h4><div id="svAll"><p class="cmt-empty">Load ho raha hai...</p></div>';
   h+='<h4 class="rp-h4">Meri Reels</h4>'+(P.reels.length?P.reels.map(r=>'<div class="rp-row"><div class="rp-th" onclick="goToReel(\''+r.id+'\')">'+tmb(r)+'</div><div style="flex:1;min-width:0"><b class="rp-cap">'+esc(r.caption||"Reel")+'</b><p>👁️ '+num(r.views)+' ❤️ '+num(r.likes)+' 💬 '+num(r.comments)+' ↗ '+num(r.shares)+'</p></div><button class="cmt-del" onclick="rpDelReel(\''+r.id+'\')">🗑️</button></div>').join(""):'<p class="cmt-empty">Abhi koi reel nahi hai.</p>');
@@ -806,12 +2177,13 @@ window.reelPost=async()=>{
  if(!f){alert("Pehle video chuno!");return}
  if(!f.type.startsWith("video/")){alert("Sirf video file chuno.");return}
  if(f.size>60*1024*1024){alert("Video 60MB se chhoti rakho.");return}
+ let shop="";const rsh=$("reelShop").value.trim();if(rsh){shop=normLink(rsh);if(!shop){alert("Product link sahi nahi hai. https:// wali link daalo.");return}}
  const btn=$("reelPostBtn");btn.disabled=true;
  try{
   const key=f.name+"|"+f.size;let url=(reelPend&&reelPend.key===key)?reelPend.url:null;
   if(url)$("reelProg").textContent="✅ Video pehle hi upload ho chuki hai, ab save ho rahi hai...";
   else{url=await uploadReelToCloudinary(f,p=>{$("reelProg").textContent="⏳ Upload: "+p+"%"});warmVideo(url);reelPend={key:key,url:url}}
-  await addDoc(collection(db,"reels"),{uid:c.phone,name:c.name,videoUrl:url,caption:cap,likes:0,views:0,shares:0,comments:0,createdAt:serverTimestamp()});reelPend=null;camFile=null;$("reelCamNote").style.display="none";
+  await addDoc(collection(db,"reels"),{uid:c.phone,name:c.name,videoUrl:url,caption:cap,likes:0,views:0,shares:0,comments:0,createdAt:serverTimestamp(),...(shop?{shopUrl:shop}:{})});reelPend=null;$("reelShop").value="";camFile=null;$("reelCamNote").style.display="none";
   try{await setDoc(doc(db,"reelUsers",c.phone),{name:c.name,phone:c.phone,nameLower:c.name.toLowerCase()},{merge:true})}catch(e2){}
   $("reelFile").value="";$("reelCap").value="";reelCloseUp();allAt=0;showTab(curTab);
  }catch(e){$("reelProg").textContent="";const perm=!!e&&(e.code==="permission-denied"||/permission/i.test(e.message||""));
@@ -1314,6 +2686,55 @@ window.addEventListener("popstate",()=>{
    if(now)navOpen(id,()=>window[LAYERS[id]]());else navClosed(id);
   }).observe(el,{attributes:true,attributeFilter:["class"]});
  });}
+/* ===== MUSIC (camera me): gaana chuno, kahan se shuru, kitni der, awaaz - recording ke saath mix ===== */
+let AC=null,mus={buf:null,name:"",start:0,dur:30,mv:.8,vv:0},musPrevSrc=null,musRecSrc=null;
+function acx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C()}if(AC.state==="suspended")AC.resume();return AC}
+const camLim=()=>mus.buf?mus.dur:CAM_MAX;
+const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function musRender(){
+ const has=!!mus.buf;
+ $("musName").textContent=has?"🎵 "+mus.name+" ("+mmss(mus.buf.duration)+")":"Koi gaana nahi chuna";
+ $("musCtl").style.display=has?"block":"none";
+ $("camMusT").textContent=has?mus.name.slice(0,18):"Music";
+ if(has){
+  mus.dur=Math.min(mus.dur,Math.max(3,Math.floor(mus.buf.duration)));
+  const mx=Math.max(0,Math.floor(mus.buf.duration-mus.dur));
+  mus.start=Math.min(mus.start,mx);
+  const s=$("musStart");s.max=mx;s.value=mus.start;
+  $("musStartT").textContent=mmss(mus.start);
+  $("musMvT").textContent=Math.round(mus.mv*100)+"%";$("musVvT").textContent=Math.round(mus.vv*100)+"%";
+  document.querySelectorAll(".mus-d button").forEach(b=>b.classList.toggle("on",Number(b.dataset.d)===mus.dur));
+ }
+}
+window.musOpen=()=>{acx();musRender();$("musSheet").classList.add("show")};
+window.musClose=()=>{musStopPrev();$("musSheet").classList.remove("show")};
+function musStopPrev(){if(musPrevSrc){try{musPrevSrc.stop()}catch(e){}musPrevSrc=null}$("musPrevB").textContent="▶ Sunao"}
+window.musPick=async input=>{
+ const f=input.files&&input.files[0];if(!f)return;input.value="";
+ if(f.size>25*1024*1024){alert("Gaana 25MB se chhota chuno.");return}
+ $("musName").textContent="⏳ Gaana taiyar ho raha hai...";
+ try{
+  const ab=await f.arrayBuffer();
+  const buf=await new Promise((ok,no)=>{const p=acx().decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)});
+  if(buf.duration<3){alert("Gaana bahut chhota hai.");musRender();return}
+  mus.buf=buf;mus.name=f.name.replace(/\.[^.]+$/,"").slice(0,40);mus.start=0;
+ }catch(e){mus.buf=null;$("musName").textContent="Ye gaana khul nahi paya. MP3 ya M4A chuno.";$("musCtl").style.display="none";return}
+ musRender();
+};
+window.musSet=()=>{
+ mus.start=Number($("musStart").value);mus.mv=Number($("musMv").value)/100;mus.vv=Number($("musVv").value)/100;
+ $("musStartT").textContent=mmss(mus.start);$("musMvT").textContent=Math.round(mus.mv*100)+"%";$("musVvT").textContent=Math.round(mus.vv*100)+"%";
+};
+window.musDur=n=>{mus.dur=n;musRender()};
+window.musPreview=()=>{
+ if(musPrevSrc){musStopPrev();return}
+ if(!mus.buf)return;
+ const ctx=acx(),src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=mus.buf;g.gain.value=mus.mv;src.connect(g);g.connect(ctx.destination);
+ src.onended=()=>{if(musPrevSrc===src){musPrevSrc=null;$("musPrevB").textContent="▶ Sunao"}};
+ src.start(0,mus.start,Math.min(mus.dur,12));musPrevSrc=src;$("musPrevB").textContent="⏹ Roko";
+};
+window.musRemove=()=>{musStopPrev();mus.buf=null;mus.name="";musRender()};
+function musStopRec(){if(musRecSrc){try{musRecSrc.stop()}catch(e){}musRecSrc=null}}
 /* ===== CAMERA (+): simple camera - back / front, record, use ===== */
 let camStream=null,camRec=null,camChunks=[],camFacing="user",camT=null,camSec=0,camFile=null,camBlobUrl="",camMime="",camCancel=false;
 const CAM_MAX=60;
@@ -1324,11 +2745,11 @@ function camState(st){
  $("camLiveBar").style.display=st==="live"?"flex":"none";
  $("camRevBar").style.display=st==="review"?"flex":"none";
  $("camNative").style.display=st==="native"?"flex":"none";
- $("camFlipB").style.visibility=st==="live"?"visible":"hidden";
+ $("camFlipB").style.visibility=st==="live"?"visible":"hidden";$("camMusB").style.display=st==="live"?"block":"none";
  $("camTime").style.visibility=st==="native"?"hidden":"visible";
 }
 function camStopAll(){
- clearInterval(camT);camT=null;
+ clearInterval(camT);camT=null;musStopRec();musStopPrev();
  if(camRec&&camRec.state!=="inactive"){camCancel=true;try{camRec.stop()}catch(e){}}
  camRec=null;
  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}
@@ -1346,7 +2767,7 @@ window.camOpen=async()=>{
 };
 async function camStart(){
  camStopAll();$("camMsg").textContent="";$("camTime").textContent="00:00";$("camRecB").classList.remove("on");
- const want={video:{facingMode:{ideal:camFacing},width:{ideal:720},height:{ideal:1280}},audio:true};
+ const want={video:{facingMode:{ideal:camFacing},width:{ideal:1080},height:{ideal:1920},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}};
  try{camStream=await navigator.mediaDevices.getUserMedia(want)}
  catch(e){
   try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing}},audio:false});$("camMsg").textContent="Mic ki permission nahi mili - awaaz record nahi hogi."}
@@ -1354,24 +2775,43 @@ async function camStart(){
  }
  if(!$("camModal").classList.contains("show")){camStopAll();return}
  const v=$("camLive");v.srcObject=camStream;v.style.transform=camFacing==="user"?"scaleX(-1)":"none";v.play().catch(()=>{});
+ try{ /* zoom/dhundhlapan hataane ke liye: tasveer ko kaato nahi, jaisi aa rahi hai waisi dikhao (portrait ho to poori screen) */
+  const st=camStream.getVideoTracks()[0].getSettings(),w=st.width||0,h=st.height||0;
+  v.style.objectFit=(h>=w)?"cover":"contain";
+  $("camMsg").textContent=$("camMsg").textContent||((Math.min(w,h)&&Math.min(w,h)<540)?"Is phone ka camera kam quality de raha hai.":"");
+ }catch(e){}
 }
 window.camFlip=async()=>{if(camRec&&camRec.state==="recording")return;camFacing=camFacing==="user"?"environment":"user";await camStart()};
 window.camRecord=()=>{
  if(camRec&&camRec.state==="recording"){camRec.stop();return}
  if(!camStream)return;
  camChunks=[];camCancel=false;
+ musStopPrev();musStopRec();
+ let recStream=camStream;
+ if(mus.buf){
+  try{
+   const ctx=acx(),dest=ctx.createMediaStreamDestination(),src=ctx.createBufferSource(),gm=ctx.createGain();
+   src.buffer=mus.buf;gm.gain.value=mus.mv;src.connect(gm);gm.connect(dest);gm.connect(ctx.destination);
+   const at=camStream.getAudioTracks()[0];
+   if(at&&mus.vv>0){const vs=ctx.createMediaStreamSource(new MediaStream([at])),gv=ctx.createGain();gv.gain.value=mus.vv;vs.connect(gv);gv.connect(dest)}
+   recStream=new MediaStream([...camStream.getVideoTracks(),...dest.stream.getAudioTracks()]);
+   src.onended=()=>{if(camRec&&camRec.state==="recording")camRec.stop()};
+   musRecSrc=src;
+  }catch(e){recStream=camStream;musRecSrc=null}
+ }
  let mt="";for(const t of ["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]){try{if(MediaRecorder.isTypeSupported(t)){mt=t;break}}catch(e){}}
- try{camRec=new MediaRecorder(camStream,mt?{mimeType:mt,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000})}
- catch(e){try{camRec=new MediaRecorder(camStream)}catch(e2){$("camMsg").textContent="Is phone me camera record nahi ho paa raha.";return}}
+ try{camRec=new MediaRecorder(recStream,mt?{mimeType:mt,videoBitsPerSecond:3500000}:{videoBitsPerSecond:3500000})}
+ catch(e){try{camRec=new MediaRecorder(recStream)}catch(e2){$("camMsg").textContent="Is phone me camera record nahi ho paa raha.";return}}
  camMime=camRec.mimeType||mt||"video/webm";
  camRec.ondataavailable=e=>{if(e.data&&e.data.size)camChunks.push(e.data)};
  camRec.onstop=camDone;
  camRec.start(1000);
- camSec=0;$("camRecB").classList.add("on");$("camFlipB").style.visibility="hidden";$("camMsg").textContent="";
- camT=setInterval(()=>{camSec++;$("camTime").textContent="🔴 "+String(Math.floor(camSec/60)).padStart(2,"0")+":"+String(camSec%60).padStart(2,"0");if(camSec>=CAM_MAX&&camRec&&camRec.state==="recording")camRec.stop()},1000);
+ if(musRecSrc){try{musRecSrc.start(0,mus.start,mus.dur)}catch(e){}}
+ camSec=0;$("camRecB").classList.add("on");$("camFlipB").style.visibility="hidden";$("camMusB").style.visibility="hidden";$("camMsg").textContent="";
+ camT=setInterval(()=>{camSec++;$("camTime").textContent="🔴 "+String(Math.floor(camSec/60)).padStart(2,"0")+":"+String(camSec%60).padStart(2,"0");if(camSec>=camLim()&&camRec&&camRec.state==="recording")camRec.stop()},1000);
 };
 function camDone(){
- clearInterval(camT);camT=null;$("camRecB").classList.remove("on");
+ clearInterval(camT);camT=null;$("camRecB").classList.remove("on");musStopRec();$("camMusB").style.visibility="visible";
  if(camCancel){camCancel=false;return}
  if(camSec<1||!camChunks.length){$("camMsg").textContent="Video bahut chhoti thi, dobara record karo.";$("camTime").textContent="00:00";$("camFlipB").style.visibility="visible";return}
  const blob=new Blob(camChunks,{type:camMime||"video/webm"});
@@ -1391,7 +2831,7 @@ window.camUse=()=>{
  $("camModal").classList.remove("show");camStopAll();camFile=f;
  reelOpenUp();$("reelCamNote").style.display="block";
 };
-window.camClose=()=>{$("camModal").classList.remove("show");camStopAll()};
+window.camClose=()=>{$("musSheet").classList.remove("show");$("camModal").classList.remove("show");camStopAll()};
 window.camNativePick=input=>{
  const f=input.files&&input.files[0];if(!f)return;
  $("camModal").classList.remove("show");camStopAll();camFile=f;input.value="";
