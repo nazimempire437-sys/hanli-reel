@@ -2758,7 +2758,7 @@ window.musPreview=()=>{
 window.musRemove=()=>{musStopPrev();mus.buf=null;mus.name="";musRender()};
 function musStopRec(){if(musRecSrc){try{musRecSrc.stop()}catch(e){}musRecSrc=null}}
 /* ===== CAMERA (+): simple camera - back / front, record, use ===== */
-let camStream=null,camRec=null,camChunks=[],camFacing="user",camT=null,camSec=0,camFile=null,camBlobUrl="",camMime="",camCancel=false,camZ=1,camMaxZ=4,camHw=null,camCv=null,camRaf=0;
+let camStream=null,camRec=null,camChunks=[],camFacing="user",camT=null,camSec=0,camFile=null,camBlobUrl="",camMime="",camCancel=false,camZ=1,camMaxZ=4,camHw=null,camCv=null,camRaf=0,camCrop=false;
 const CAM_MAX=60;
 const camSupport=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 function camState(st){
@@ -2792,7 +2792,7 @@ window.camOpen=async()=>{
 };
 async function camStart(){
  camStopAll();$("camMsg").textContent="";$("camTime").textContent="00:00";$("camRecB").classList.remove("on");
- const want={video:{facingMode:{ideal:camFacing},width:{ideal:1080},height:{ideal:1920},aspectRatio:{ideal:9/16},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}};
+ const want={video:{facingMode:{ideal:camFacing},width:{ideal:1080},height:{ideal:1920},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}};
  try{camStream=await navigator.mediaDevices.getUserMedia(want)}
  catch(e){
   try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing}},audio:false});$("camMsg").textContent="Mic ki permission nahi mili - awaaz record nahi hogi."}
@@ -2804,9 +2804,16 @@ async function camStart(){
  try{const tr=camStream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};
   if(cp.zoom&&typeof cp.zoom.max==="number"&&cp.zoom.max>cp.zoom.min){camHw={tr:tr,min:cp.zoom.min,max:cp.zoom.max};camMaxZ=Math.min(8,cp.zoom.max/cp.zoom.min)}}catch(e){}
  camApplyZoom(1); /* camera hamesha 1x (normal) se shuru */
- try{ /* portrait stream ho to poori screen (cover), landscape ho to kaato nahi (contain) - auto zoom nahi */
-  const st=camStream.getVideoTracks()[0].getSettings(),w=st.width||0,h=st.height||0;
-  v.style.objectFit=(h>=w)?"cover":"contain";
+ camCrop=false;
+ try{ /* kuch Android phone chaudi (landscape) frame dete hain: pehle portrait maango, nahi mili to beech se kaat ke poori screen bharo */
+  const tr=camStream.getVideoTracks()[0],portraitScr=innerHeight>innerWidth;
+  let st=tr.getSettings();
+  if(portraitScr&&(st.width||0)>(st.height||0)){
+   try{await tr.applyConstraints({width:{ideal:720},height:{ideal:1280},aspectRatio:{ideal:9/16}});st=tr.getSettings()}catch(e){}
+  }
+  const w=st.width||0,h=st.height||0;
+  camCrop=portraitScr&&w>h;
+  v.style.objectFit="cover"; /* hamesha poori screen */
   $("camMsg").textContent=$("camMsg").textContent||((Math.min(w,h)&&Math.min(w,h)<540)?"Is phone ka camera kam quality de raha hai.":"");
  }catch(e){}
 }
@@ -2837,11 +2844,14 @@ window.camRecord=()=>{
  musStopPrev();musStopRec();
  let recStream=camStream,vT=camStream.getVideoTracks();
  camStopDraw();
- if(!camHw){try{ /* hardware zoom nahi (iPhone): canvas se record karo taaki zoom video me bhi aaye */
+ if(!camHw||camCrop){try{ /* hardware zoom nahi (iPhone) ya chaudi frame (Android): canvas se record karo taaki zoom video me bhi aaye */
   const lv=$("camLive"),vw=lv.videoWidth,vh=lv.videoHeight;
   if(vw&&vh&&HTMLCanvasElement.prototype.captureStream){
-   const cv=document.createElement("canvas");cv.width=vw;cv.height=vh;const cx=cv.getContext("2d");
-   const draw=()=>{const z=camZ,sw=vw/z,sh=vh/z;cx.drawImage(lv,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,vw,vh);camRaf=requestAnimationFrame(draw)};
+   const ta=camCrop?(innerWidth/innerHeight):(vw/vh); /* jo screen par dikh raha hai wahi record ho */
+   let bw,bh;if(vw/vh>ta){bh=vh;bw=vh*ta}else{bw=vw;bh=vw/ta}
+   const oh=Math.min(Math.round(bh),1280)&~1,ow=Math.round(oh*ta)&~1;
+   const cv=document.createElement("canvas");cv.width=ow;cv.height=oh;const cx=cv.getContext("2d");
+   const draw=()=>{const z=camHw?1:camZ,sw=bw/z,sh=bh/z;cx.drawImage(lv,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,ow,oh);camRaf=requestAnimationFrame(draw)};
    draw();camCv=cv;vT=cv.captureStream(30).getVideoTracks();
   }}catch(e){camStopDraw();vT=camStream.getVideoTracks()}}
  if(mus.buf){
