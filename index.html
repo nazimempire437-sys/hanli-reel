@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0B3D2E"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://res.cloudinary.com" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js"><title>Hanli Reel</title><meta property="og:title" content="Hanli Reel"><meta property="og:description" content="Reels, stories aur chat - Hanli Reel par dekho"><meta property="og:type" content="website">
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0B3D2E"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://res.cloudinary.com" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js"><title>Hanli Reel</title><meta property="og:title" content="Hanli Reel"><meta property="og:description" content="Reels, stories aur chat - Hanli Reel par dekho"><meta property="og:type" content="website">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:Arial,sans-serif;background:#fff;color:#1A1A1A;padding-bottom:64px}
@@ -36,7 +36,7 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #E5E7EB;border-radiu
 #reels.active{position:fixed;top:0;left:0;right:0;bottom:58px;z-index:50;background:#000}
 #reelTop{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;color:#fff;background:linear-gradient(#000b,transparent)}
 #reelTop b{font-size:18px}#reelTop button{background:#C9A227;color:#0B3D2E;font-weight:800;font-size:13px;padding:9px 12px}
-#reelFeed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+#reelFeed{height:100%;overflow-anchor:none;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
 .reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden}
 .reel video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 .reel-side{position:absolute;right:10px;bottom:90px;display:flex;flex-direction:column;gap:6px;align-items:center;color:#fff}
@@ -148,8 +148,8 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 .shop-card{text-align:center;padding:40px 20px}.shop-logo{font-size:64px}.shop-card p{color:#6B7280;margin:6px 0 12px}
 #toast{display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:10020;white-space:nowrap}
 .ver{text-align:center;font-size:10px;color:#9CA3AF;padding:14px 0 70px}
-#camModal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;background:#000;z-index:10015;color:#fff;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}#camLive{transform-origin:center center}#camZoom{display:none;position:absolute;left:50%;bottom:190px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;border-radius:18px;padding:8px 16px;font-weight:800;font-size:15px;z-index:4}#flModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:10020;align-items:flex-end}#flModal.show{display:flex}.fl-box{background:#fff;width:100%;max-height:78vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden}#flBody{overflow-y:auto;padding-bottom:24px}#camModal.show{display:block}
-#camLive,#camReview{position:absolute;top:0;left:0;width:100%;height:100%;background:#000}#camLive{object-fit:cover}#camReview{object-fit:contain;display:none}
+#camModal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;height:var(--camH,100dvh);background:#000;z-index:10015;color:#fff;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}#camLive{transform-origin:center center}#camZoom{display:none;position:absolute;left:50%;bottom:190px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;border-radius:18px;padding:8px 16px;font-weight:800;font-size:15px;z-index:4}#flModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:10020;align-items:flex-end}#flModal.show{display:flex}.fl-box{background:#fff;width:100%;max-height:78vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden}#flBody{overflow-y:auto;padding-bottom:24px}#camModal.show{display:block}
+#camLive,#camReview{position:absolute;top:0;left:0;width:100%;height:100%;background:#000}#camLive{object-fit:cover!important;min-width:100%;min-height:100%;touch-action:none}#camReview{object-fit:cover;display:none}
 .cam-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 12px;z-index:3;background:linear-gradient(#0009,transparent)}
 .cam-top span{font-weight:700;font-size:15px;text-shadow:0 1px 3px #000}.cam-b{background:rgba(0,0,0,.45);color:#fff;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px}
 #camMsg{position:absolute;left:0;right:0;bottom:150px;text-align:center;font-size:13px;padding:0 20px;text-shadow:0 1px 3px #000;z-index:3}
@@ -219,8 +219,9 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 <div id="inboxModal"><div class="rp-top"><button onclick="inboxClose()">←</button><b>💬 Messages</b></div><div class="rp-tabs"><button id="inbT-chats" class="on" onclick="inbTabSet('chats')">Chats</button><button id="inbT-req" onclick="inbTabSet('req')">Requests</button></div><div id="inbList"></div></div>
 <div id="chatModal"><div class="rp-top"><button onclick="chatClose()">←</button><div class="cmt-av uav" id="chatAv" style="width:34px;height:34px;background-color:#C9A227;color:#0B3D2E"></div><b id="chatName"></b></div><div id="chatBanner" class="chat-banner"></div><div id="chatMsgs"></div><div id="chatBar" class="chat-bar"><input id="chatInput" maxlength="500" placeholder="Message likho..."><button class="green" onclick="chatSend()">➤</button></div></div>
 <div id="shBy"></div>
-<div id="shareSheet"><div class="cmt-box"><div class="cmt-head"><span>↗ Share Karo</span><button onclick="shClose()" style="background:#F3F4F6;padding:6px 12px">✖</button></div>
+<div id="shareSheet"><div class="cmt-box"><div class="cmt-head"><span>↗️ Share Karo</span><button onclick="shClose()" style="background:#F3F4F6;padding:6px 12px">✖</button></div>
 <div id="shGrid" class="sh-grid">
+<button class="sh-hi" onclick="reelToStory()"><i>📲</i><span>Meri Story me lagao</span></button>
 <button class="sh-hi" onclick="shGo('video')"><i>🎞️</i><span>Video + Link</span></button>
 <button onclick="shGo('friends')"><i>👥</i><span>Friends</span></button>
 <button onclick="shGo('wa')"><i>💬</i><span>WhatsApp</span></button>
@@ -235,7 +236,7 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 </div>
 <div id="shFriends" style="display:none"><div id="shFList" class="sh-flist"></div><div style="display:flex;gap:8px;padding:8px 12px 14px"><button class="green" style="flex:1" onclick="shSendFriends()">➤ Bhejo</button><button style="flex:1;background:#F3F4F6" onclick="shBack()">← Wapas</button></div></div>
 <p id="shMsg" class="sh-msg"></p></div></div>
-<div id="pqModal" onclick="if(event.target===this)pqClose()"><div class="pq-box"><div class="cmt-head"><span>↗ Profile Share Karo</span><button onclick="pqClose()" style="background:#F3F4F6;padding:6px 12px">✖</button></div>
+<div id="pqModal" onclick="if(event.target===this)pqClose()"><div class="pq-box"><div class="cmt-head"><span>↗️ Profile Share Karo</span><button onclick="pqClose()" style="background:#F3F4F6;padding:6px 12px">✖</button></div>
 <canvas id="pqCanvas" class="pq-qr" width="520" height="520"></canvas>
 <div class="pq-name" id="pqName"></div><p class="pq-hint">QR scan karte hi ye profile seedha khulegi</p>
 <div class="pq-link" id="pqLink"></div>
@@ -255,7 +256,7 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 <div id="flModal" onclick="if(event.target===this)flClose()"><div class="fl-box"><div class="cmt-head"><span id="flTitle">Followers</span><button onclick="flClose()" style="background:#F3F4F6;padding:6px 12px">✖</button></div><div id="flBody"></div></div></div>
 <div id="camModal">
 <video id="camLive" autoplay playsinline muted></video>
-<video id="camReview" playsinline loop controls></video>
+<video id="camReview" playsinline loop autoplay onclick="this.paused?this.play():this.pause()"></video>
 <div class="cam-top"><button class="cam-b" onclick="camClose()">✕</button><span id="camTime">00:00</span><button id="camFlipB" class="cam-b" onclick="camFlip()">🔄</button></div>
 <button id="camMusB" class="cam-mus" onclick="musOpen()">🎵 <span id="camMusT">Music</span></button>
 <div id="camMsg"></div><button id="camZoom" onclick="camZoomReset()">1.0x</button>
@@ -272,7 +273,7 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 <div class="mus-r"><span>🎵 Gaane ki awaaz</span><b id="musMvT">80%</b></div><input type="range" id="musMv" min="0" max="100" value="80" oninput="musSet()">
 <div class="mus-r"><span>🎤 Meri awaaz (mic)</span><b id="musVvT">0%</b></div><input type="range" id="musVv" min="0" max="100" value="0" oninput="musSet()">
 <p class="mus-n">Gaana speaker se chalega. Apni awaaz bhi chahiye to earphone lagao, warna gaana mic me gunjega.</p>
-<div style="display:flex;gap:8px;margin-top:6px"><button id="musPrevB" class="cam-t" style="flex:1;text-align:center" onclick="musPreview()">▶ Sunao</button><button class="cam-t" style="flex:1;text-align:center" onclick="musRemove()">🗑️ Hatao</button></div>
+<div style="display:flex;gap:8px;margin-top:6px"><button id="musPrevB" class="cam-t" style="flex:1;text-align:center" onclick="musPreview()">▶️ Sunao</button><button class="cam-t" style="flex:1;text-align:center" onclick="musRemove()">🗑️ Hatao</button></div>
 </div>
 <p class="mus-n">⚠️ Sirf wahi gaana lagao jiska istemal karne ka haq aapke paas ho.</p>
 <button class="cam-t ok" style="width:100%;margin-top:8px" onclick="musClose()">✅ Done</button></div></div>
@@ -733,8 +734,7 @@ QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
 	case QRErrorCorrectLevel.L :
 		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
 	case QRErrorCorrectLevel.M :
-		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
-	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];case QRErrorCorrectLevel.Q :
 		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
 	case QRErrorCorrectLevel.H :
 		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
@@ -1470,9 +1470,7 @@ QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
 
 QRCode.createBytes = function(buffer, rsBlocks) {
 
-	var offset = 0;
-	
-	var maxDcCount = 0;
+	var offset = 0;var maxDcCount = 0;
 	var maxEcCount = 0;
 	
 	var dcdata = new Array(rsBlocks.length);
@@ -1671,7 +1669,7 @@ async function loadReels(){
   if(!first){try{const g=await getDoc(doc(db,"reels",pid));if(g.exists())first={id:g.id,...g.data()}}catch(e){}}
   if(my!==loadSeq)return;
   pendingReel=null;
-  if(first){reels=[first];renderReels();if(shareBy){showShBy(shareBy);shareBy=""}}
+  if(first){reels=[first];renderReels();feed.scrollTop=0;if(shareBy){showShBy(shareBy);shareBy=""}}
  }else feed.innerHTML='<p class="reel-load">Reels load ho rahi hain...</p>';
  let all=[];
  try{all=await fetchAll(false)}catch(e){if(!first){feed.innerHTML='<p class="reel-load">'+esc(e.message)+'</p>'}return}
@@ -1694,7 +1692,7 @@ function reelHTML(r,i,lk,fl,me){
 <button class="reel-like" onclick="reelLike('${r.id}')">${lk.includes(r.id)?"❤️":"🤍"}</button><small id="rlc-${r.id}">${r.likes||0}</small>
 <button onclick="reelComments('${r.id}')">💬</button><small id="rcc-${r.id}">${r.comments||0}</small>
 <div class="rv">👁️</div><small id="rvc-${r.id}">${r.views||0}</small>
-<button onclick="reelShare('${r.id}')">↗</button><small id="rsc-${r.id}">${r.shares||0}</small>
+<button onclick="reelShare('${r.id}')">↗️</button><small id="rsc-${r.id}">${r.shares||0}</small>
 <button class="reel-mute" onclick="reelMute()">${muted?"🔇":"🔊"}</button></div>
 <div class="reel-info"><div class="reel-userrow"><span class="reel-av uav" data-u="${esc(r.uid)}" onclick="openReelProfile('${esc(r.uid)}')">${ini(r.name)}</span><b class="reel-user" onclick="openReelProfile('${esc(r.uid)}')">@${esc(r.name)}${featured.has(r.uid)?" ⭐":""}</b> ${own?"":`<button class="follow-mini ${f?"following":""}" data-u="${esc(r.uid)}" onclick="reelFollow('${esc(r.uid)}')">${f?"Following":"Follow"}</button>`}</div><p>${esc(r.caption)}</p>${shopPill(r)}</div></div>`;
 }
@@ -1727,11 +1725,12 @@ function renderReels(){
 }
 function appendReels(list){
  if(!list.length)return;
- const feed=$("reelFeed"),lk=jget("hanliReelLiked",[]),fl=jget("hanliReelFollowed",[]),me=cust();
+ const feed=$("reelFeed"),lk=jget("hanliReelLiked",[]),fl=jget("hanliReelFollowed",[]),me=cust(),keepTop=feed.scrollTop;
  if(!io)makeObservers(feed);
  const n=feed.children.length;
  feed.insertAdjacentHTML("beforeend",list.map((r,i)=>reelHTML(r,n+i,lk,fl,me)).join(""));
  [...feed.children].slice(n).forEach(el=>{io.observe(el);lazyIO.observe(el);unIO.observe(el);tapBind(el)});
+ feed.scrollTop=keepTop; /* neeche reels judne par screen apni jagah rahe */
  hydrateAv(feed);
 }
 function tapBind(el){
@@ -2165,20 +2164,20 @@ function renderProfile(){
  h+='<div class="rp-name">'+esc(P.name)+(P.followers>=MONETIZE_FOLLOWERS?' <span class="mz-badge">💰</span>':'')+'</div>';
  h+=P.bio?'<p class="rp-bio">'+esc(P.bio)+'</p>':(own?'<p class="rp-bio" style="color:#9CA3AF">Bio add karo...</p>':'');
  {const lk=(P.links||[]).map(normLink).filter(Boolean).slice(0,5).map(u=>{const f=linkInfo(u);return '<a class="rp-link" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+f.i+' '+esc(f.l)+'</a>'}).join("");if(lk)h+='<div class="rp-links">'+lk+'</div>'}
- if(own)h+='<div class="rp-btns"><button onclick="rpEditBio()">✏️ Edit</button><button onclick="rpPhotoPick()">📷 Photo</button><button onclick="rpShare()">↗ Share/QR</button></div>'+(P.inline?'<div class="rp-btns"><button class="rp-follow" onclick="reelOpenUp()">➕ Reel</button><button class="rp-follow" onclick="storyOpenUp()">📸 Story</button><button onclick="appLogout()">🚪 Logout</button></div>':'')+(P.photo?'<p style="text-align:center;font-size:12px"><span style="color:#B91C1C;cursor:pointer" onclick="rpPhotoDel()">🗑️ Profile photo hatao</span></p>':'');
- else h+='<div class="rp-btns"><button class="'+(fl?'rp-on':'rp-follow')+'" onclick="reelFollow(\''+esc(P.uid)+'\')">'+(fl?'Following':'+ Follow')+'</button><button onclick="chatOpen(\''+esc(P.uid)+'\')">💬 Message</button><button onclick="rpShare()">↗ Share/QR</button></div>';
+ if(own)h+='<div class="rp-btns"><button onclick="rpEditBio()">✏️ Edit</button><button onclick="rpPhotoPick()">📷 Photo</button><button onclick="rpShare()">↗️ Share/QR</button></div>'+(P.inline?'<div class="rp-btns"><button class="rp-follow" onclick="reelOpenUp()">➕ Reel</button><button class="rp-follow" onclick="storyOpenUp()">📸 Story</button><button onclick="appLogout()">🚪 Logout</button></div>':'')+(P.photo?'<p style="text-align:center;font-size:12px"><span style="color:#B91C1C;cursor:pointer" onclick="rpPhotoDel()">🗑️ Profile photo hatao</span></p>':'');
+ else h+='<div class="rp-btns"><button class="'+(fl?'rp-on':'rp-follow')+'" onclick="reelFollow(\''+esc(P.uid)+'\')">'+(fl?'Following':'+ Follow')+'</button><button onclick="chatOpen(\''+esc(P.uid)+'\')">💬 Message</button><button onclick="rpShare()">↗️ Share/QR</button></div>';
  h+='<div class="rp-tabs"><button class="'+(P.tab==="reels"?"on":"")+'" onclick="rpTab(\'reels\')">🎬 Reels</button><button class="'+(P.tab==="shop"?"on":"")+'" onclick="rpTab(\'shop\')">🛍️ Shop</button>'+(own?'<button class="'+(P.tab==="dash"?"on":"")+'" onclick="rpTab(\'dash\')">📊 Dashboard</button>':'')+'</div>';
  if(P.tab==="shop"){
   const su=normLink(P.shopUrl);
   if(su){const f=linkInfo(su);h+='<div class="shop-card"><div class="shop-logo">🛍️</div><h3>'+esc(P.name)+' ki Dukaan</h3><p>'+esc(f.l)+' • '+esc(hostOf(su))+'</p><button class="mainbtn green" data-u="'+esc(su)+'" onclick="openShopLink(this.dataset.u)">🛍️ '+(f.i==="🔗"?"Shop":esc(f.l))+' par kholo</button></div>'}
   else h+='<div class="shop-card"><div class="shop-logo">🛍️</div><h3>Shop</h3><p>'+(own?"Apni dukaan ya product ki link yahan lagao (Meesho, Amazon, Flipkart, Hanli Bazaar...).":"Is creator ne abhi shop link nahi lagayi.")+'</p>'+(own?'<button class="mainbtn green" onclick="rpEditBio()">➕ Shop link lagao</button>':'')+'</div>';
  }else if(P.tab==="dash"&&own){
-  h+='<div class="rp-dash">'+bx("👁️","Total Views",tv)+bx("❤️","Total Likes",tl)+bx("💬","Comments",tc)+bx("↗","Shares",ts)+bx("👥","Followers",P.followers)+bx("➕","Following",P.following)+bx("🎬","Total Reels",P.reels.length)+bx("📦","Total Posts",P.posts)+bx("⏱️","Watch Time (min)",Math.round(tw/60000))+bx("✅","Poori Dekhi %",tp?Math.round(tcp/tp*100):0)+bx("🔗","Link Se Aaye",tlo)+bx("🛍️","Shop Clicks",tsc)+'</div>';
+  h+='<div class="rp-dash">'+bx("👁️","Total Views",tv)+bx("❤️","Total Likes",tl)+bx("💬","Comments",tc)+bx("↗️","Shares",ts)+bx("👥","Followers",P.followers)+bx("➕","Following",P.following)+bx("🎬","Total Reels",P.reels.length)+bx("📦","Total Posts",P.posts)+bx("⏱️","Watch Time (min)",Math.round(tw/60000))+bx("✅","Poori Dekhi %",tp?Math.round(tcp/tp*100):0)+bx("🔗","Link Se Aaye",tlo)+bx("🛍️","Shop Clicks",tsc)+'</div>';
   if(best&&P.reels.length)h+='<div class="rp-best">🏆 Sabse Hit Reel: <b>'+esc(best.caption||"Reel")+'</b><br>👁️ '+num(best.views)+' • ❤️ '+num(best.likes)+'</div>';
   h+=monetizeHTML()+'<h4 class="rp-h4">👁️ Story Viewers (24 ghante)</h4><div id="svAll"><p class="cmt-empty">Load ho raha hai...</p></div>';
-  h+='<h4 class="rp-h4">Meri Reels</h4>'+(P.reels.length?P.reels.map(r=>'<div class="rp-row"><div class="rp-th" onclick="goToReel(\''+r.id+'\')">'+tmb(r)+'</div><div style="flex:1;min-width:0"><b class="rp-cap">'+esc(r.caption||"Reel")+'</b><p>👁️ '+num(r.views)+' ❤️ '+num(r.likes)+' 💬 '+num(r.comments)+' ↗ '+num(r.shares)+'</p></div><button class="cmt-del" onclick="rpDelReel(\''+r.id+'\')">🗑️</button></div>').join(""):'<p class="cmt-empty">Abhi koi reel nahi hai.</p>');
+  h+='<h4 class="rp-h4">Meri Reels</h4>'+(P.reels.length?P.reels.map(r=>'<div class="rp-row"><div class="rp-th" onclick="goToReel(\''+r.id+'\')">'+tmb(r)+'</div><div style="flex:1;min-width:0"><b class="rp-cap">'+esc(r.caption||"Reel")+'</b><p>👁️ '+num(r.views)+' ❤️ '+num(r.likes)+' 💬 '+num(r.comments)+' ↗️ '+num(r.shares)+'</p></div><button class="cmt-del" onclick="rpDelReel(\''+r.id+'\')">🗑️</button></div>').join(""):'<p class="cmt-empty">Abhi koi reel nahi hai.</p>');
  }else{
-  h+=P.reels.length?'<div class="rp-grid">'+P.reels.map(r=>'<div class="rp-cell" onclick="goToReel(\''+r.id+'\')">'+tmb(r)+'<span>▶ '+num(r.views)+'</span></div>').join("")+'</div>':'<p class="cmt-empty">Abhi koi reel nahi hai.</p>';
+  h+=P.reels.length?'<div class="rp-grid">'+P.reels.map(r=>'<div class="rp-cell" onclick="goToReel(\''+r.id+'\')">'+tmb(r)+'<span>▶️ '+num(r.views)+'</span></div>').join("")+'</div>':'<p class="cmt-empty">Abhi koi reel nahi hai.</p>';
  }
  (P.inline?$("profBody"):$("rpBody")).innerHTML=h;
  if(own&&P.tab==="dash")fillSvAll();
@@ -2206,8 +2205,7 @@ window.reelPost=async()=>{
   if(url)$("reelProg").textContent="✅ Video pehle hi upload ho chuki hai, ab save ho rahi hai...";
   else{url=await uploadReelToCloudinary(f,p=>{$("reelProg").textContent="⏳ Upload: "+p+"%"});warmVideo(url);reelPend={key:key,url:url}}
   await addDoc(collection(db,"reels"),{uid:c.phone,name:c.name,videoUrl:url,caption:cap,likes:0,views:0,shares:0,comments:0,createdAt:serverTimestamp(),...(shop?{shopUrl:shop}:{})});reelPend=null;$("reelShop").value="";camFile=null;$("reelCamNote").style.display="none";
-  try{await setDoc(doc(db,"reelUsers",c.phone),{name:c.name,phone:c.phone,nameLower:c.name.toLowerCase()},{merge:true})}catch(e2){}
-  $("reelFile").value="";$("reelCap").value="";reelCloseUp();allAt=0;showTab(curTab);
+  try{await setDoc(doc(db,"reelUsers",c.phone),{name:c.name,phone:c.phone,nameLower:c.name.toLowerCase()},{merge:true})}catch(e2){}$("reelFile").value="";$("reelCap").value="";reelCloseUp();allAt=0;showTab(curTab);
  }catch(e){$("reelProg").textContent="";const perm=!!e&&(e.code==="permission-denied"||/permission/i.test(e.message||""));
   alert(perm?"Reel save nahi hui: Firebase ne likhne ki permission nahi di.\n\nFirebase → Firestore Database → Rules me reels ke liye write allow karo.\n(Video upload ho chuki hai, dobara dabane par dobara upload nahi hogi.)":"Upload nahi hua: "+e.message+"\n\nCloudinary me upload preset Unsigned hona chahiye.")}
  btn.disabled=false;
@@ -2231,7 +2229,10 @@ function creatorsList(list){
  list.forEach(r=>{uNames[r.uid]=r.name;const c=m[r.uid]||(m[r.uid]={uid:r.uid,name:r.name,s:0,n:0});c.s+=(r.views||0)+(r.likes||0)*3+(r.comments||0)*5+(r.shares||0)*8;c.n++});
  return Object.values(m).sort((a,b)=>(featured.has(b.uid)?1:0)-(featured.has(a.uid)?1:0)||b.s-a.s||b.n-a.n);
 }
-const cell=(r,pv2)=>'<div class="rp-cell"'+(pv2?' data-v="'+esc(r.videoUrl)+'"':'')+' onclick="goToReel(\''+r.id+'\')">'+tmb(r)+(isTrend(r)?'<b class="cell-vir">📈 Trending</b>':isViral(r)?'<b class="cell-vir">🔥 Viral</b>':'')+'<span>▶ '+num(r.views)+'</span></div>';
+let cellDown={id:"",t:0};
+document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(".rp-cell[data-id]");cellDown=c?{id:c.dataset.id,t:Date.now()}:{id:"",t:0}},true);
+window.cellGo=(e,id)=>{if(cellDown.id&&Date.now()-cellDown.t<2000)id=cellDown.id;cellDown={id:"",t:0};goToReel(id)};
+const cell=(r,pv2)=>'<div class="rp-cell" data-id="'+r.id+'"'+(pv2?' data-v="'+esc(r.videoUrl)+'"':'')+' onclick="cellGo(event,\''+r.id+'\')">'+tmb(r)+(isTrend(r)?'<b class="cell-vir">📈 Trending</b>':isViral(r)?'<b class="cell-vir">🔥 Viral</b>':'')+'<span>▶️ '+num(r.views)+'</span></div>';
 const accRow=c=>{const me=cust();return '<div class="acc" onclick="openReelProfile(\''+esc(c.uid)+'\')"><div class="cmt-av uav" data-u="'+esc(c.uid)+'">'+ini(c.name)+'</div><div><b>'+esc(c.name)+'</b><p>'+(c.n?c.n+' reels':'Account')+'</p></div>'+(me&&me.phone===c.uid?'':'<button class="chat-btn" onclick="event.stopPropagation();chatOpen(\''+esc(c.uid)+'\')">💬</button>')+'</div>'};
 function bub(uid,nm,label,cls,click,plus){return '<div class="st" onclick="'+click+'"><div class="st-ring '+cls+'"><div class="st-av uav" data-u="'+esc(uid)+'">'+ini(nm)+'</div>'+(plus?'<b class="st-plus" onclick="event.stopPropagation();storyOpenUp()">+</b>':'')+'</div><span>'+esc(label)+'</span></div>'}
 function storyBar(list){
@@ -2245,6 +2246,10 @@ function paintHome(list){
  $("creators").innerHTML=storyBar(list);
  hydrateAv($("creators"));
  const g=rankReels(list).slice(0,30);
+ const sig=g.map(r=>r.id).join(",");
+ if(sig&&sig===window._homeSig&&$("homeGrid").children.length)return; /* wahi list hai to grid dobara mat banao (tap ke beech me badal jata tha) */
+ if(Date.now()-cellDown.t<900){setTimeout(()=>paintHome(list),950);return}
+ window._homeSig=sig;
  $("homeGrid").innerHTML=g.length?g.map(r=>cell(r,true)).join(""):'<p class="cmt-empty" style="grid-column:1/-1">Abhi koi reel nahi hai.<br>Pehli reel tum daalo!</p>';
  observeCells($("homeGrid"));
 }
@@ -2395,6 +2400,19 @@ window.storyPost=async()=>{
  }catch(e){$("stProg").textContent="";alert("Story nahi lagi: "+e.message+"\n\nFirebase Rules me stories allow karo.")}
  btn.disabled=false;
 };
+window.reelToStory=async()=>{
+ const r=shR,c=cust();if(!r)return;
+ if(!c){alert("Story lagane ke liye pehle Login karo!");shClose();showTab("prof");return}
+ if(guardBan())return;
+ if(!confirm("Ye reel apni Story me lagani hai? (24 ghante tak rahegi)"))return;
+ shClose();
+ try{
+  const now=Date.now();
+  await addDoc(collection(db,"stories"),{uid:c.phone,name:c.name,type:"video",mediaUrl:r.videoUrl,caption:"",at:now,expiresAt:now+DAY,views:0,fromReel:r.id,fromName:r.name||"",fromUid:r.uid||""});
+  await loadStories();if(curTab==="home")paintHome(allReels);
+  alert("✅ Reel aapki Story me lag gayi!");
+ }catch(e){alert("Story nahi lagi: "+e.message+"\n\nFirebase Rules me stories allow karo.")}
+};
 window.openStory=uid=>{
  const list=storyMap[uid];if(!list||!list.length)return;
  const sn=seenSt();let i=list.findIndex(x=>!sn.includes(x.id));if(i<0)i=0;
@@ -2409,7 +2427,7 @@ function showStory(){
  $("svBars").innerHTML=SV.list.map((x,k)=>'<div class="sv-bar"><i id="svb'+k+'" style="width:'+(k<SV.i?"100%":"0")+'"></i></div>').join("");
  $("svName").textContent=s.name;$("svTime").textContent=ago(s.at);
  const av=$("svAv");av.dataset.u=s.uid;av.style.backgroundImage="";av.innerHTML=ini(s.name);
- $("svCap").textContent=s.caption||"";
+ $("svCap").textContent=(s.caption||"")+(s.fromName?((s.caption?"  ":"")+"🔁 Reel: @"+s.fromName):"");
  const bar=$("svb"+SV.i),m=$("svMedia");
  const go=ms=>{svTimer=setTimeout(storyNext,ms)};
  if(s.type==="video"){
@@ -2427,6 +2445,7 @@ function showStory(){
  }
  if(own)$("svFoot").innerHTML='<button onclick="svViewers(\''+s.id+'\')">👁️ '+num(s.views||0)+' Viewers</button><button onclick="svDelete(\''+s.id+'\')">🗑️ Delete</button>';
  else{$("svFoot").innerHTML="";recordStoryView(s)}
+ if(s.fromReel)$("svFoot").insertAdjacentHTML("beforeend",'<button onclick="storyClose();goToReel(\''+esc(s.fromReel)+'\')">▶️ Poori Reel</button>');
  hydrateAv($("storyView"));
 }
 async function recordStoryView(s){
@@ -2730,7 +2749,7 @@ function musRender(){
 }
 window.musOpen=()=>{acx();musRender();$("musSheet").classList.add("show")};
 window.musClose=()=>{musStopPrev();$("musSheet").classList.remove("show")};
-function musStopPrev(){if(musPrevSrc){try{musPrevSrc.stop()}catch(e){}musPrevSrc=null}$("musPrevB").textContent="▶ Sunao"}
+function musStopPrev(){if(musPrevSrc){try{musPrevSrc.stop()}catch(e){}musPrevSrc=null}$("musPrevB").textContent="▶️ Sunao"}
 window.musPick=async input=>{
  const f=input.files&&input.files[0];if(!f)return;input.value="";
  if(f.size>25*1024*1024){alert("Gaana 25MB se chhota chuno.");return}
@@ -2752,7 +2771,7 @@ window.musPreview=()=>{
  if(musPrevSrc){musStopPrev();return}
  if(!mus.buf)return;
  const ctx=acx(),src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=mus.buf;g.gain.value=mus.mv;src.connect(g);g.connect(ctx.destination);
- src.onended=()=>{if(musPrevSrc===src){musPrevSrc=null;$("musPrevB").textContent="▶ Sunao"}};
+ src.onended=()=>{if(musPrevSrc===src){musPrevSrc=null;$("musPrevB").textContent="▶️ Sunao"}};
  src.start(0,mus.start,Math.min(mus.dur,12));musPrevSrc=src;$("musPrevB").textContent="⏹ Roko";
 };
 window.musRemove=()=>{musStopPrev();mus.buf=null;mus.name="";musRender()};
@@ -2781,18 +2800,21 @@ function camStopAll(){
  const r=$("camReview");r.pause();r.removeAttribute("src");
  if(camBlobUrl){URL.revokeObjectURL(camBlobUrl);camBlobUrl=""}
 }
+function camFit(){try{$("camModal").style.setProperty("--camH",window.innerHeight+"px")}catch(e){}}
+["resize","orientationchange"].forEach(ev=>window.addEventListener(ev,()=>{if($("camModal").classList.contains("show"))camFit()}));
 window.camOpen=async()=>{
  if(!cust()){alert("Reel banane ke liye pehle Login karo!");showTab("prof");return}
  if(guardBan())return;
  document.querySelectorAll("#reelFeed video").forEach(v=>v.pause());
- $("camModal").classList.add("show");document.body.style.overflow="hidden";
+ camFit();$("camModal").classList.add("show");document.body.style.overflow="hidden";try{window.scrollTo(0,1)}catch(e){}
  try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:"hide"}).catch(()=>{})}catch(e){}
  if(!camSupport()){camState("native");return}
  camState("live");await camStart();
 };
 async function camStart(){
  camStopAll();$("camMsg").textContent="";$("camTime").textContent="00:00";$("camRecB").classList.remove("on");
- const want={video:{facingMode:{ideal:camFacing},width:{ideal:1080},height:{ideal:1920},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}};
+ camFit();const por=innerHeight>innerWidth;
+ const want={video:{facingMode:{ideal:camFacing},width:{ideal:por?1080:1920},height:{ideal:por?1920:1080},aspectRatio:{ideal:por?9/16:16/9},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}};
  try{camStream=await navigator.mediaDevices.getUserMedia(want)}
  catch(e){
   try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing}},audio:false});$("camMsg").textContent="Mic ki permission nahi mili - awaaz record nahi hogi."}
@@ -2844,10 +2866,10 @@ window.camRecord=()=>{
  musStopPrev();musStopRec();
  let recStream=camStream,vT=camStream.getVideoTracks();
  camStopDraw();
- if(!camHw||camCrop){try{ /* hardware zoom nahi (iPhone) ya chaudi frame (Android): canvas se record karo taaki zoom video me bhi aaye */
+ {try{ /* hamesha canvas se record: jo screen par dikhe wahi (poori screen, portrait) record ho, zoom bhi saath me */
   const lv=$("camLive"),vw=lv.videoWidth,vh=lv.videoHeight;
   if(vw&&vh&&HTMLCanvasElement.prototype.captureStream){
-   const ta=camCrop?(innerWidth/innerHeight):(vw/vh); /* jo screen par dikh raha hai wahi record ho */
+   const ta=(innerHeight>innerWidth)?(innerWidth/innerHeight):(vw/vh); /* jo screen par dikh raha hai wahi record ho */
    let bw,bh;if(vw/vh>ta){bh=vh;bw=vh*ta}else{bw=vw;bh=vw/ta}
    const oh=Math.min(Math.round(bh),1280)&~1,ow=Math.round(oh*ta)&~1;
    const cv=document.createElement("canvas");cv.width=ow;cv.height=oh;const cx=cv.getContext("2d");
