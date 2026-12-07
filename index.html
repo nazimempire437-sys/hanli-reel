@@ -148,7 +148,7 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 .shop-card{text-align:center;padding:40px 20px}.shop-logo{font-size:64px}.shop-card p{color:#6B7280;margin:6px 0 12px}
 #toast{display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:10020;white-space:nowrap}
 .ver{text-align:center;font-size:10px;color:#9CA3AF;padding:14px 0 70px}
-#camModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:10015;color:#fff}#camModal.show{display:block}
+#camModal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;background:#000;z-index:10015;color:#fff;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}#camLive{transform-origin:center center}#camZoom{display:none;position:absolute;left:50%;bottom:190px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;border-radius:18px;padding:8px 16px;font-weight:800;font-size:15px;z-index:4}#flModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:10020;align-items:flex-end}#flModal.show{display:flex}.fl-box{background:#fff;width:100%;max-height:78vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden}#flBody{overflow-y:auto;padding-bottom:24px}#camModal.show{display:block}
 #camLive,#camReview{position:absolute;top:0;left:0;width:100%;height:100%;background:#000}#camLive{object-fit:cover}#camReview{object-fit:contain;display:none}
 .cam-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 12px;z-index:3;background:linear-gradient(#0009,transparent)}
 .cam-top span{font-weight:700;font-size:15px;text-shadow:0 1px 3px #000}.cam-b{background:rgba(0,0,0,.45);color:#fff;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px}
@@ -252,12 +252,13 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 <p id="edMsg" style="font-size:13px;color:#B91C1C;min-height:4px"></p>
 <button id="edSaveBtn" class="mainbtn green" onclick="edSave()">💾 Save Karo</button>
 <button class="mainbtn" style="background:#F3F4F6;color:#111" onclick="edClose()">✖ Band Karo</button></div></div>
+<div id="flModal" onclick="if(event.target===this)flClose()"><div class="fl-box"><div class="cmt-head"><span id="flTitle">Followers</span><button onclick="flClose()" style="background:#F3F4F6;padding:6px 12px">✖</button></div><div id="flBody"></div></div></div>
 <div id="camModal">
 <video id="camLive" autoplay playsinline muted></video>
 <video id="camReview" playsinline loop controls></video>
 <div class="cam-top"><button class="cam-b" onclick="camClose()">✕</button><span id="camTime">00:00</span><button id="camFlipB" class="cam-b" onclick="camFlip()">🔄</button></div>
 <button id="camMusB" class="cam-mus" onclick="musOpen()">🎵 <span id="camMusT">Music</span></button>
-<div id="camMsg"></div>
+<div id="camMsg"></div><button id="camZoom" onclick="camZoomReset()">1.0x</button>
 <div id="camLiveBar" class="cam-bar"><button id="camRecB" class="cam-rec" onclick="camRecord()" aria-label="Record"><i></i></button></div>
 <div id="camRevBar" class="cam-bar" style="display:none"><button class="cam-t" onclick="camRetake()">🔁 Dobara</button><button class="cam-t ok" onclick="camUse()">✅ Use Karo</button></div>
 <div id="musSheet"><div class="mus-box">
@@ -1880,6 +1881,7 @@ window.reelFollow=async uid=>{
  document.querySelectorAll('.follow-mini[data-u="'+uid+'"]').forEach(b=>{b.textContent=has?"Follow":"Following";b.classList.toggle("following",!has)});
  if(P&&P.uid===uid){P.followers=Math.max(0,P.followers+(has?-1:1));renderProfile()}
  try{
+  try{const fid=me.phone+"_"+uid;if(has)await deleteDoc(doc(db,"reelFollows",fid));else await setDoc(doc(db,"reelFollows",fid),{from:me.phone,to:uid,at:Date.now()})}catch(e3){}
   await setDoc(doc(db,"reelUsers",uid),{followers:increment(has?-1:1)},{merge:true});
   await setDoc(doc(db,"reelUsers",me.phone),{following:increment(has?-1:1),name:me.name,phone:me.phone,nameLower:me.name.toLowerCase()},{merge:true});
  }catch(e){}
@@ -1956,9 +1958,27 @@ window.openReelProfile=async(uid,inline)=>{
 };
 window.closeRP=()=>{$("rpModal").classList.remove("show");P=null;if(curTab==="prof")refreshProfTab()};
 window.rpTab=t=>{if(P){P.tab=t;renderProfile()}};
+window.flClose=()=>$("flModal").classList.remove("show");
+window.rpFollowList=async kind=>{
+ if(!P)return;const uid=P.uid,me=cust(),isF=kind==="followers";
+ $("flTitle").textContent=isF?"👥 Followers":"➕ Following";
+ $("flBody").innerHTML='<p class="cmt-empty">Load ho raha hai...</p>';$("flModal").classList.add("show");
+ let ids=[];
+ try{const sn=await getDocs(query(collection(db,"reelFollows"),where(isF?"to":"from","==",uid)));ids=sn.docs.map(d=>d.data()[isF?"from":"to"])}catch(e){}
+ if(!isF&&me&&me.phone===uid){jget("hanliReelFollowed",[]).forEach(x=>{if(!ids.includes(x)){ids.push(x);try{setDoc(doc(db,"reelFollows",uid+"_"+x),{from:uid,to:x,at:Date.now()}).catch(()=>{})}catch(e){}}})}
+ ids=[...new Set(ids.filter(Boolean))].slice(0,200);
+ const us=await Promise.all(ids.map(async x=>({uid:x,u:await getUser(x)})));
+ $("flBody").innerHTML=us.length?us.map(o=>'<div class="acc" onclick="flClose();openReelProfile(\''+esc(o.uid)+'\')"><div class="cmt-av uav" data-u="'+esc(o.uid)+'">'+ini(o.u.name)+'</div><div><b>'+esc(o.u.name||"User")+'</b></div></div>').join(""):'<p class="cmt-empty">Abhi yahan koi nahi hai.</p>';
+ try{hydrateAv($("flBody"))}catch(e){}
+};
 window.goToReel=id=>{$("rpModal").classList.remove("show");pendingReel=id;showTab("reels")};
 /* ===== PROFILE LINK + QR: link kholte hi ?user=UID se seedha profile khulti hai (neeche START wala hissa) ===== */
-const profLink=uid=>REEL_SITE+"?user="+encodeURIComponent(uid);
+const randPid=()=>{const a=new Uint8Array(10);crypto.getRandomValues(a);return [...a].map(x=>x.toString(36).padStart(2,"0")).join("").slice(0,16)};
+async function profLink(uid){ /* link me mobile number nahi: har user ki random public id (pubId) banti hai */
+ let pid="";
+ try{const g=await getDoc(doc(db,"reelUsers",uid));if(g.exists())pid=g.data().pubId||""}catch(e){}
+ if(!pid){pid=randPid();try{await setDoc(doc(db,"reelUsers",uid),{pubId:pid},{merge:true})}catch(e){}}
+ return REEL_SITE+"?u="+pid}
 let pqUrl="",pqNm="";
 function pqDraw(cv,text,size){
  const q=new window.HQR(-1,0);q.addData(text);q.make();
@@ -1986,9 +2006,11 @@ function pqCard(){
 const pqText=()=>"👤 @"+pqNm+" - Hanli Bzr Reels Profile\n👇 Profile yahan dekho:\n"+pqUrl;
 const pqBlob=()=>new Promise(res=>pqCard().toBlob(b=>res(b),"image/png"));
 function pqDownload(b){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="hanli-profile-qr.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-window.rpShare=()=>{
+window.rpShare=async()=>{
  if(!P)return;
- pqUrl=profLink(P.uid);pqNm=P.name||"User";
+ pqNm=P.name||"User";pqUrl="";
+ $("pqMsg").textContent="⏳ Link ban rahi hai...";$("pqName").textContent="@"+pqNm;$("pqLink").textContent="";$("pqModal").classList.add("show");
+ pqUrl=await profLink(P.uid);
  $("pqMsg").textContent="";$("pqName").textContent="@"+pqNm;$("pqLink").textContent=pqUrl;
  try{pqDraw($("pqCanvas"),pqUrl,520)}catch(e){$("pqMsg").textContent="QR nahi ban paya, link share karo."}
  $("pqModal").classList.add("show");
@@ -2137,9 +2159,9 @@ function renderProfile(){
  const me=cust(),own=!!(me&&me.phone===P.uid),fl=jget("hanliReelFollowed",[]).includes(P.uid);
  let tv=0,tl=0,ts=0,tc=0,tw=0,tp=0,tcp=0,tlo=0,tsc=0,best=null;
  P.reels.forEach(r=>{tv+=r.views||0;tl+=r.likes||0;ts+=r.shares||0;tc+=r.comments||0;tw+=r.watchMs||0;tp+=r.plays||0;tcp+=r.completes||0;tlo+=r.linkOpens||0;tsc+=r.shopClicks||0;if(!best||(r.views||0)>(best.views||0))best=r});
- const st=(n,l)=>'<div class="rp-st"><b>'+num(n)+'</b><span>'+l+'</span></div>';
+ const st=(n,l,k)=>'<div class="rp-st"'+(k?' onclick="rpFollowList(\''+k+'\')" style="cursor:pointer"':'')+'><b>'+num(n)+'</b><span>'+l+'</span></div>';
  const bx=(i,l,n)=>'<div class="rp-box"><div>'+i+'</div><b>'+num(n)+'</b><span>'+l+'</span></div>';
- let h=(own&&banActive(myBan)?'<div class="ban-bar">🚫 '+esc(banText(myBan))+(myBan.reason?'<br>Wajah: '+esc(myBan.reason):'')+'</div>':'')+'<div class="rp-head"><div class="rp-av'+(own?' rp-own':'')+'"'+(own?' onclick="rpPhotoPick()"':'')+(P.photo?' style="background-image:url(\''+P.photo+'\');background-size:cover;background-position:center"':'')+'>'+(P.photo?'':ini(P.name))+'</div><div class="rp-stats">'+st(P.posts,"Posts")+st(P.reels.length,"Reels")+st(P.followers,"Followers")+st(P.following,"Following")+'</div></div>';
+ let h=(own&&banActive(myBan)?'<div class="ban-bar">🚫 '+esc(banText(myBan))+(myBan.reason?'<br>Wajah: '+esc(myBan.reason):'')+'</div>':'')+'<div class="rp-head"><div class="rp-av'+(own?' rp-own':'')+'"'+(own?' onclick="rpPhotoPick()"':'')+(P.photo?' style="background-image:url(\''+P.photo+'\');background-size:cover;background-position:center"':'')+'>'+(P.photo?'':ini(P.name))+'</div><div class="rp-stats">'+st(P.posts,"Posts")+st(P.reels.length,"Reels")+st(P.followers,"Followers","followers")+st(P.following,"Following","following")+'</div></div>';
  h+='<div class="rp-name">'+esc(P.name)+(P.followers>=MONETIZE_FOLLOWERS?' <span class="mz-badge">💰</span>':'')+'</div>';
  h+=P.bio?'<p class="rp-bio">'+esc(P.bio)+'</p>':(own?'<p class="rp-bio" style="color:#9CA3AF">Bio add karo...</p>':'');
  {const lk=(P.links||[]).map(normLink).filter(Boolean).slice(0,5).map(u=>{const f=linkInfo(u);return '<a class="rp-link" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+f.i+' '+esc(f.l)+'</a>'}).join("");if(lk)h+='<div class="rp-links">'+lk+'</div>'}
@@ -2286,7 +2308,7 @@ window.appLogin=async()=>{
   jset("hanliSavedLogin",{name:name,phone:phone,email:email});
   try{localStorage.setItem("myPhone",phone)}catch(e){}
   try{
-   await setDoc(doc(db,"reelUsers",phone),{name:name,phone:phone,nameLower:name.toLowerCase(),emailHash:eh},{merge:true});
+   await setDoc(doc(db,"reelUsers",phone),{name:name,phone:phone,nameLower:name.toLowerCase(),emailHash:eh,...((ex&&ex.pubId)?{}:{pubId:randPid()})},{merge:true});
    await setDoc(doc(db,"userPrivate",phone),{name:name,phone:phone,email:email,lastLogin:Date.now()},{merge:true});
   }catch(e){}
   uCache[phone]=undefined;delete uCache[phone];myBan=null;
@@ -2677,7 +2699,7 @@ window.addEventListener("popstate",()=>{
 });
 {const _st=window.showTab;
  window.showTab=t=>{_st(t);if(t!=="home")navOpen("tab",()=>_st("home"));else navClosed("tab")}}
-{const LAYERS={chatModal:"chatClose",inboxModal:"inboxClose",rpModal:"closeRP",cmtModal:"reelCmtClose",shareSheet:"shClose",editModal:"edClose",storyView:"storyClose",storyUpModal:"storyCloseUp",reelUpModal:"reelCloseUp",svSheet:"svSheetClose",camModal:"camClose"};
+{const LAYERS={flModal:"flClose",chatModal:"chatClose",inboxModal:"inboxClose",rpModal:"closeRP",cmtModal:"reelCmtClose",shareSheet:"shClose",editModal:"edClose",storyView:"storyClose",storyUpModal:"storyCloseUp",reelUpModal:"reelCloseUp",svSheet:"svSheetClose",camModal:"camClose"};
  Object.keys(LAYERS).forEach(id=>{
   const el=$(id);if(!el)return;
   let was=el.classList.contains("show");
@@ -2736,7 +2758,7 @@ window.musPreview=()=>{
 window.musRemove=()=>{musStopPrev();mus.buf=null;mus.name="";musRender()};
 function musStopRec(){if(musRecSrc){try{musRecSrc.stop()}catch(e){}musRecSrc=null}}
 /* ===== CAMERA (+): simple camera - back / front, record, use ===== */
-let camStream=null,camRec=null,camChunks=[],camFacing="user",camT=null,camSec=0,camFile=null,camBlobUrl="",camMime="",camCancel=false;
+let camStream=null,camRec=null,camChunks=[],camFacing="user",camT=null,camSec=0,camFile=null,camBlobUrl="",camMime="",camCancel=false,camZ=1,camMaxZ=4,camHw=null,camCv=null,camRaf=0;
 const CAM_MAX=60;
 const camSupport=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 function camState(st){
@@ -2748,8 +2770,10 @@ function camState(st){
  $("camFlipB").style.visibility=st==="live"?"visible":"hidden";$("camMusB").style.display=st==="live"?"block":"none";
  $("camTime").style.visibility=st==="native"?"hidden":"visible";
 }
+function camStopDraw(){if(camRaf){cancelAnimationFrame(camRaf);camRaf=0}camCv=null}
+function camLeaveFS(){try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}document.body.style.overflow=""}
 function camStopAll(){
- clearInterval(camT);camT=null;musStopRec();musStopPrev();
+ camStopDraw();clearInterval(camT);camT=null;musStopRec();musStopPrev();
  if(camRec&&camRec.state!=="inactive"){camCancel=true;try{camRec.stop()}catch(e){}}
  camRec=null;
  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}
@@ -2761,44 +2785,77 @@ window.camOpen=async()=>{
  if(!cust()){alert("Reel banane ke liye pehle Login karo!");showTab("prof");return}
  if(guardBan())return;
  document.querySelectorAll("#reelFeed video").forEach(v=>v.pause());
- $("camModal").classList.add("show");
+ $("camModal").classList.add("show");document.body.style.overflow="hidden";
+ try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:"hide"}).catch(()=>{})}catch(e){}
  if(!camSupport()){camState("native");return}
  camState("live");await camStart();
 };
 async function camStart(){
  camStopAll();$("camMsg").textContent="";$("camTime").textContent="00:00";$("camRecB").classList.remove("on");
- const want={video:{facingMode:{ideal:camFacing},width:{ideal:1080},height:{ideal:1920},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}};
+ const want={video:{facingMode:{ideal:camFacing},width:{ideal:1080},height:{ideal:1920},aspectRatio:{ideal:9/16},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}};
  try{camStream=await navigator.mediaDevices.getUserMedia(want)}
  catch(e){
   try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing}},audio:false});$("camMsg").textContent="Mic ki permission nahi mili - awaaz record nahi hogi."}
   catch(e2){camState("native");$("camNativeMsg").textContent="Camera ki permission nahi mili. Phone ki Settings me Browser ko Camera allow karo, ya neeche se phone ka camera kholo.";return}
  }
  if(!$("camModal").classList.contains("show")){camStopAll();return}
- const v=$("camLive");v.srcObject=camStream;v.style.transform=camFacing==="user"?"scaleX(-1)":"none";v.play().catch(()=>{});
- try{ /* zoom/dhundhlapan hataane ke liye: tasveer ko kaato nahi, jaisi aa rahi hai waisi dikhao (portrait ho to poori screen) */
+ const v=$("camLive");v.srcObject=camStream;v.play().catch(()=>{});
+ camHw=null;camMaxZ=4;
+ try{const tr=camStream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};
+  if(cp.zoom&&typeof cp.zoom.max==="number"&&cp.zoom.max>cp.zoom.min){camHw={tr:tr,min:cp.zoom.min,max:cp.zoom.max};camMaxZ=Math.min(8,cp.zoom.max/cp.zoom.min)}}catch(e){}
+ camApplyZoom(1); /* camera hamesha 1x (normal) se shuru */
+ try{ /* portrait stream ho to poori screen (cover), landscape ho to kaato nahi (contain) - auto zoom nahi */
   const st=camStream.getVideoTracks()[0].getSettings(),w=st.width||0,h=st.height||0;
   v.style.objectFit=(h>=w)?"cover":"contain";
   $("camMsg").textContent=$("camMsg").textContent||((Math.min(w,h)&&Math.min(w,h)<540)?"Is phone ka camera kam quality de raha hai.":"");
  }catch(e){}
 }
+/* ===== PINCH ZOOM: do ungli se zoom in/out, double tap ya 1x button se normal ===== */
+function camApplyZoom(z){
+ camZ=Math.max(1,Math.min(camMaxZ,z||1));
+ const v=$("camLive"),mir=camFacing==="user";
+ if(camHw){camHw.tr.applyConstraints({advanced:[{zoom:camHw.min*camZ}]}).catch(()=>{});v.style.transform=mir?"scaleX(-1)":"none"}
+ else v.style.transform="scale("+(mir?-camZ:camZ)+","+camZ+")";
+ const b=$("camZoom");b.textContent=camZ.toFixed(1)+"x";b.style.display=camZ>1.02?"block":"none";
+}
+window.camZoomReset=()=>camApplyZoom(1);
+{const m=$("camModal");let d0=0,z0=1,lastTap=0;
+ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ const live=()=>m.classList.contains("show")&&camStream&&$("camLive").style.display!=="none";
+ m.addEventListener("touchstart",e=>{if(!live())return;
+  if(e.touches.length===2){d0=dist(e.touches);z0=camZ;e.preventDefault()}
+  else if(e.touches.length===1&&!e.target.closest("button,label,input")){const n=Date.now();if(n-lastTap<300&&camZ>1)camApplyZoom(1);lastTap=n}
+ },{passive:false});
+ m.addEventListener("touchmove",e=>{if(live()&&e.touches.length===2&&d0){e.preventDefault();camApplyZoom(z0*dist(e.touches)/d0)}},{passive:false});
+ m.addEventListener("touchend",e=>{if(e.touches.length<2)d0=0});
+ ["gesturestart","gesturechange"].forEach(ev=>m.addEventListener(ev,e=>e.preventDefault()));}
 window.camFlip=async()=>{if(camRec&&camRec.state==="recording")return;camFacing=camFacing==="user"?"environment":"user";await camStart()};
 window.camRecord=()=>{
  if(camRec&&camRec.state==="recording"){camRec.stop();return}
  if(!camStream)return;
  camChunks=[];camCancel=false;
  musStopPrev();musStopRec();
- let recStream=camStream;
+ let recStream=camStream,vT=camStream.getVideoTracks();
+ camStopDraw();
+ if(!camHw){try{ /* hardware zoom nahi (iPhone): canvas se record karo taaki zoom video me bhi aaye */
+  const lv=$("camLive"),vw=lv.videoWidth,vh=lv.videoHeight;
+  if(vw&&vh&&HTMLCanvasElement.prototype.captureStream){
+   const cv=document.createElement("canvas");cv.width=vw;cv.height=vh;const cx=cv.getContext("2d");
+   const draw=()=>{const z=camZ,sw=vw/z,sh=vh/z;cx.drawImage(lv,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,vw,vh);camRaf=requestAnimationFrame(draw)};
+   draw();camCv=cv;vT=cv.captureStream(30).getVideoTracks();
+  }}catch(e){camStopDraw();vT=camStream.getVideoTracks()}}
  if(mus.buf){
   try{
    const ctx=acx(),dest=ctx.createMediaStreamDestination(),src=ctx.createBufferSource(),gm=ctx.createGain();
    src.buffer=mus.buf;gm.gain.value=mus.mv;src.connect(gm);gm.connect(dest);gm.connect(ctx.destination);
    const at=camStream.getAudioTracks()[0];
    if(at&&mus.vv>0){const vs=ctx.createMediaStreamSource(new MediaStream([at])),gv=ctx.createGain();gv.gain.value=mus.vv;vs.connect(gv);gv.connect(dest)}
-   recStream=new MediaStream([...camStream.getVideoTracks(),...dest.stream.getAudioTracks()]);
+   recStream=new MediaStream([...vT,...dest.stream.getAudioTracks()]);
    src.onended=()=>{if(camRec&&camRec.state==="recording")camRec.stop()};
    musRecSrc=src;
   }catch(e){recStream=camStream;musRecSrc=null}
  }
+if(recStream===camStream&&camCv)recStream=new MediaStream([...vT,...camStream.getAudioTracks()]);
  let mt="";for(const t of ["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]){try{if(MediaRecorder.isTypeSupported(t)){mt=t;break}}catch(e){}}
  try{camRec=new MediaRecorder(recStream,mt?{mimeType:mt,videoBitsPerSecond:3500000}:{videoBitsPerSecond:3500000})}
  catch(e){try{camRec=new MediaRecorder(recStream)}catch(e2){$("camMsg").textContent="Is phone me camera record nahi ho paa raha.";return}}
@@ -2811,7 +2868,7 @@ window.camRecord=()=>{
  camT=setInterval(()=>{camSec++;$("camTime").textContent="🔴 "+String(Math.floor(camSec/60)).padStart(2,"0")+":"+String(camSec%60).padStart(2,"0");if(camSec>=camLim()&&camRec&&camRec.state==="recording")camRec.stop()},1000);
 };
 function camDone(){
- clearInterval(camT);camT=null;$("camRecB").classList.remove("on");musStopRec();$("camMusB").style.visibility="visible";
+ camStopDraw();clearInterval(camT);camT=null;$("camRecB").classList.remove("on");musStopRec();$("camMusB").style.visibility="visible";
  if(camCancel){camCancel=false;return}
  if(camSec<1||!camChunks.length){$("camMsg").textContent="Video bahut chhoti thi, dobara record karo.";$("camTime").textContent="00:00";$("camFlipB").style.visibility="visible";return}
  const blob=new Blob(camChunks,{type:camMime||"video/webm"});
@@ -2828,19 +2885,20 @@ window.camRetake=async()=>{camFile=null;camState("live");await camStart()};
 window.camUse=()=>{
  if(!camFile)return;
  const f=camFile;
- $("camModal").classList.remove("show");camStopAll();camFile=f;
+ $("camModal").classList.remove("show");camStopAll();camLeaveFS();camFile=f;
  reelOpenUp();$("reelCamNote").style.display="block";
 };
-window.camClose=()=>{$("musSheet").classList.remove("show");$("camModal").classList.remove("show");camStopAll()};
+window.camClose=()=>{$("musSheet").classList.remove("show");$("camModal").classList.remove("show");camStopAll();camLeaveFS()};
 window.camNativePick=input=>{
  const f=input.files&&input.files[0];if(!f)return;
- $("camModal").classList.remove("show");camStopAll();camFile=f;input.value="";
+ $("camModal").classList.remove("show");camStopAll();camLeaveFS();camFile=f;input.value="";
  reelOpenUp();$("reelCamNote").style.display="block";
 };
 $("reelFile").addEventListener("change",()=>{camFile=null;$("reelCamNote").style.display="none"});
 /* ===== START + DEEP LINK: ?reel=ID ya ?user=PHONE ===== */
 {const qs=new URLSearchParams(location.search);
  if(qs.get("reel")){pendingReel=qs.get("reel");shareBy=(qs.get("s")||"").slice(0,30);countLink(pendingReel);showTab("reels")}
+ else if(qs.get("u")){showTab("home");(async()=>{try{const sn=await getDocs(query(collection(db,"reelUsers"),where("pubId","==",String(qs.get("u")).slice(0,40)),limit(1)));if(!sn.empty)openReelProfile(sn.docs[0].id);else alert("Ye profile nahi mili.")}catch(e){}})()}
  else if(qs.get("user")){showTab("home");openReelProfile(qs.get("user"))}
  else showTab("home")}
 
