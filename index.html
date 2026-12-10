@@ -2940,4 +2940,52 @@ window.__ok=true;
 #errbar{display:none!important}
 #camLive{object-fit:contain!important}
 </style>
+<script type="module">
+import {getApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,query,where} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+const db=getFirestore(getApp());
+const $=id=>document.getElementById(id);
+const me=()=>{try{return JSON.parse(localStorage.getItem("hanliCustomer")||"null")}catch(e){return null}};
+const TICK='<svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px;margin-left:3px;flex-shrink:0"><path fill="#1D9BF0" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-.9 3.1.9 3.1-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3L2.6 15.8l.9-3.1-.9-3.1 2.6-1.9 1-3 3.2.1z"/><path d="M8 12.3l2.8 2.8L16.3 9.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let V=new Set();try{V=new Set(JSON.parse(localStorage.getItem("hanliVer")||"[]"))}catch(e){}
+let vst=null;
+function addTick(el,uid){if(!el||!uid||!V.has(uid)||el.dataset.vt)return;el.dataset.vt="1";el.insertAdjacentHTML("beforeend",TICK)}
+function paint(r){
+ r.querySelectorAll(".reel-user").forEach(e=>{const a=e.parentElement.querySelector(".reel-av");addTick(e,a&&a.dataset.u)});
+ r.querySelectorAll(".cmt-name").forEach(e=>{const it=e.closest(".cmt-item"),a=it&&it.querySelector(".cmt-av");addTick(e,a&&a.dataset.u)});
+ r.querySelectorAll(".acc b").forEach(e=>{const it=e.closest(".acc"),a=it&&it.querySelector(".cmt-av");addTick(e,a&&a.dataset.u)});
+ r.querySelectorAll(".rp-name").forEach(e=>{
+  const c=e.closest("#profBody,#rpBody"),m=me();let u="";
+  if(c&&c.id==="profBody")u=m&&m.phone;
+  else if(c){const b=c.querySelector('button[onclick*="reelFollow("],button[onclick*="chatOpen("]'),x=b&&b.getAttribute("onclick").match(/\('([^']+)'\)/);u=x?x[1]:(m&&m.phone)}
+  addTick(e,u)});
+}
+function setBtn(){const b=$("vrBtn");if(!b)return;
+ b.textContent=vst==="pending"?"⏳ Blue Tick request pending":vst==="rejected"?"✅ Blue Tick dobara request karo":"✅ Blue Tick ke liye request karo";
+ b.disabled=vst==="pending";b.onclick=sendReq}
+async function sendReq(){
+ const m=me();if(!m)return;
+ const why=(prompt("Blue Tick kyun chahiye? (chhota sa likho)","")||"").trim();
+ if(why.length<5){alert("Kam se kam 5 akshar me wajah likho.");return}
+ try{await setDoc(doc(db,"verifyRequests",m.phone),{uid:m.phone,name:m.name,reason:why.slice(0,200),at:Date.now(),status:"pending"});vst="pending";setBtn();alert("✅ Request bhej di! Owner check karke batayega.")}
+ catch(e){alert("Request nahi gayi: "+e.message+"\n\nFirebase Rules me verifyRequests allow karo.")}
+}
+async function reqBtn(){
+ const m=me(),box=$("profBody");
+ if(!m||!box||box.querySelector("#vrBox")||!box.querySelector(".rp-av.rp-own")||V.has(m.phone))return;
+ const tabs=box.querySelector(".rp-tabs");if(!tabs)return;
+ const d=document.createElement("div");d.id="vrBox";d.className="rp-btns";d.innerHTML='<button id="vrBtn" class="rp-follow">...</button>';
+ tabs.parentNode.insertBefore(d,tabs);
+ if(vst===null){try{const g=await getDoc(doc(db,"verifyRequests",m.phone));vst=g.exists()?g.data().status:"none"}catch(e){vst="none"}}
+ setBtn();
+}
+let T=null;
+const run=()=>{paint(document.body);reqBtn()};
+new MutationObserver(()=>{clearTimeout(T);T=setTimeout(run,150)}).observe(document.body,{childList:true,subtree:true});
+async function loadV(){
+ try{const s=await getDocs(query(collection(db,"reelUsers"),where("verified","==",true)));
+  V=new Set(s.docs.map(d=>d.id));try{localStorage.setItem("hanliVer",JSON.stringify([...V]))}catch(e){}run()}catch(e){}
+}
+run();loadV();
+</script>
 </body></html>
