@@ -1,28 +1,86 @@
-/* ===== R2 UPLOAD: purana Cloudinary upload apne-aap Cloudflare R2 Worker par chala jata hai ===== */
+/* ===== UPLOAD DONO JAGAH: har video Cloudinary me bhi aur Cloudflare R2 me bhi save hoti hai (chalti Cloudinary wali hai, R2 backup) ===== */
 (function () {
   var R2_UPLOAD = "https://hanli-r2.nazimempire437.workers.dev/upload";
   var X = XMLHttpRequest.prototype, origOpen = X.open, origSend = X.send;
+
+  function note(msg) {
+    try {
+      var d = document.createElement("div");
+      d.textContent = msg;
+      d.style.cssText = "position:fixed;top:12px;left:12px;right:12px;z-index:99999;background:#111;color:#fff;padding:10px 12px;border-radius:12px;font:12px/1.4 Arial,sans-serif;word-break:break-word";
+      document.body.appendChild(d);
+      setTimeout(function () { d.remove(); }, 6000);
+    } catch (e) {}
+  }
+  function parse(t) { try { return JSON.parse(t) || {}; } catch (e) { return {}; } }
+
   X.open = function (method, url) {
     var a = [].slice.call(arguments);
+    this.__cu = null;
     try {
       var u = String(url);
       if (/api\.cloudinary\.com\/.+\/(video|image)\/upload/.test(u)) {
-        this.__r2 = /\/image\/upload/.test(u) ? "image" : "video";
-        a[1] = R2_UPLOAD;
+        this.__cu = u;
+        this.__kind = /\/image\/upload/.test(u) ? "image" : "video";
       }
     } catch (e) {}
     return origOpen.apply(this, a);
   };
+
   X.send = function (body) {
-    if (this.__r2 && typeof FormData !== "undefined" && body instanceof FormData) {
-      var f = body.get("file");
-      if (f) {
-        var t = (f.type || "").split(";")[0] || (this.__r2 === "image" ? "image/jpeg" : "video/mp4");
-        this.setRequestHeader("Content-Type", t);
-        return origSend.call(this, f);
+    var self = this;
+    if (!self.__cu || typeof FormData === "undefined" || !(body instanceof FormData)) return origSend.call(self, body);
+    var file = body.get("file");
+    if (!file) return origSend.call(self, body);
+    var type = (file.type || "").split(";")[0] || (self.__kind === "image" ? "image/jpeg" : "video/mp4");
+
+    var appLoad = self.onload, appErr = self.onerror;
+    var r2 = null, r2Done = false, cDone = false, cOk = false, cNet = false, finished = false, timer = null;
+
+    function finish() {
+      if (finished || !cDone) return;
+      if (!r2Done) {
+        if (cOk && !timer) timer = setTimeout(function () { r2Done = true; finish(); }, 15000);
+        return;
       }
+      finished = true;
+      clearTimeout(timer);
+      if (cOk) {
+        if (!r2) note("R2 backup nahi ban payi, par Cloudinary me video save hai.");
+        if (appLoad) appLoad.call(self, {});
+        return;
+      }
+      if (r2) {
+        note("Cloudinary me nahi gayi, R2 me save hui.");
+        Object.defineProperty(self, "status", { value: 200, configurable: true });
+        Object.defineProperty(self, "responseText", { value: r2, configurable: true });
+        if (appLoad) appLoad.call(self, {});
+        return;
+      }
+      if (cNet) { if (appErr) appErr.call(self, {}); }
+      else if (appLoad) appLoad.call(self, {});
     }
-    return origSend.call(this, body);
+
+    self.onload = function () {
+      cDone = true;
+      cOk = self.status >= 200 && self.status < 300 && !!parse(self.responseText).secure_url;
+      finish();
+    };
+    self.onerror = function () { cDone = true; cOk = false; cNet = true; finish(); };
+
+    try {
+      var r = new XMLHttpRequest();
+      r.open("POST", R2_UPLOAD);
+      r.setRequestHeader("Content-Type", type);
+      r.onload = function () {
+        if (r.status >= 200 && r.status < 300 && parse(r.responseText).secure_url) r2 = r.responseText;
+        r2Done = true; finish();
+      };
+      r.onerror = function () { r2Done = true; finish(); };
+      r.send(file);
+    } catch (e) { r2Done = true; }
+
+    origSend.call(self, body);
   };
 })();
 
