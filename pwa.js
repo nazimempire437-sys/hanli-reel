@@ -1,3 +1,31 @@
+/* ===== R2 UPLOAD: purana Cloudinary upload apne-aap Cloudflare R2 Worker par chala jata hai ===== */
+(function () {
+  var R2_UPLOAD = "https://hanli-r2.nazimempire437.workers.dev/upload";
+  var X = XMLHttpRequest.prototype, origOpen = X.open, origSend = X.send;
+  X.open = function (method, url) {
+    var a = [].slice.call(arguments);
+    try {
+      var u = String(url);
+      if (/api\.cloudinary\.com\/.+\/(video|image)\/upload/.test(u)) {
+        this.__r2 = /\/image\/upload/.test(u) ? "image" : "video";
+        a[1] = R2_UPLOAD;
+      }
+    } catch (e) {}
+    return origOpen.apply(this, a);
+  };
+  X.send = function (body) {
+    if (this.__r2 && typeof FormData !== "undefined" && body instanceof FormData) {
+      var f = body.get("file");
+      if (f) {
+        var t = (f.type || "").split(";")[0] || (this.__r2 === "image" ? "image/jpeg" : "video/mp4");
+        this.setRequestHeader("Content-Type", t);
+        return origSend.call(this, f);
+      }
+    }
+    return origSend.call(this, body);
+  };
+})();
+
 /* Hanli Reel PWA: manifest + service worker + Install button (Android) + guide (iPhone) */
 (function () {
   var head = document.head;
