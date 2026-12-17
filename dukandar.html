@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0B3D2E">
+<title>Hanli Reel - Dukandar</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial,sans-serif;background:#F3F4F6;color:#1A1A1A;padding-bottom:40px}
+.top{background:#0B3D2E;color:#fff;padding:16px 14px;text-align:center}.top h1{font-size:20px}.top p{font-size:12px;opacity:.85;margin-top:3px}
+.card{background:#fff;margin:12px;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+input{width:100%;padding:13px;margin:6px 0;border:1px solid #E5E7EB;border-radius:10px;font-size:15px;font-family:inherit}
+button{border:0;cursor:pointer;border-radius:10px;padding:12px;font-weight:700;font-family:inherit;font-size:14px}
+.go{width:100%;background:#0B3D2E;color:#fff;margin-top:8px}.gold{background:#C9A227;color:#0B3D2E}.lite{background:#F3F4F6;color:#0B3D2E}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1;background:#F3F4F6;color:#6B7280}.tabs button.on{background:#0B3D2E;color:#fff}
+.msg{font-size:13px;color:#B91C1C;min-height:18px;margin-top:6px}
+.code{font-size:44px;font-weight:800;letter-spacing:6px;color:#0B3D2E;text-align:center}
+.qr{display:flex;justify-content:center;margin:10px 0}.qr canvas,.qr img{max-width:100%;height:auto;border:1px solid #E5E7EB;border-radius:12px;padding:8px;background:#fff}
+.row2{display:flex;gap:8px}.row2 button{flex:1}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.box{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:12px;text-align:center}.box b{display:block;font-size:24px;color:#0B3D2E}.box span{font-size:12px;color:#6B7280}
+.money{text-align:center;font-size:38px;font-weight:800;color:#0B3D2E}
+.rules{font-size:12px;color:#4B5563;line-height:1.6;background:#FFFBEA;border:1px solid #E8D9A0;border-radius:12px;padding:10px;margin-top:10px}
+.it{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #f1f1f1;font-size:13px}.it small{display:block;color:#6B7280;margin-top:2px}.st{font-size:12px;font-weight:700;text-align:right;white-space:nowrap}
+h3{font-size:15px;margin-bottom:8px}
+</style></head><body>
+<div class="top"><h1>🏪 Hanli Reel - Dukandar</h1><p>Apna QR lagao, har asli ID par ₹10 kamao</p></div>
+
+<div id="auth"><div class="card">
+ <div class="tabs"><button id="tL" class="on" onclick="tab('L')">Login</button><button id="tR" onclick="tab('R')">Nayi Dukaan Jodo</button></div>
+ <div id="fL"><input id="lp" type="tel" maxlength="10" placeholder="Mobile number (10 ank)"><input id="lpin" type="password" inputmode="numeric" maxlength="4" placeholder="4 ank ka PIN"><button class="go" onclick="doLogin()">✅ Login Karo</button></div>
+ <div id="fR" style="display:none"><input id="rn" maxlength="40" placeholder="Dukaan / Canteen ka naam"><input id="rp" type="tel" maxlength="10" placeholder="Mobile number (10 ank)"><input id="rpin" type="password" inputmode="numeric" maxlength="4" placeholder="Apna 4 ank ka PIN banao (yaad rakhna)"><input id="rupi" maxlength="60" placeholder="Apni UPI ID (payment yahin aayega, jaise name@upi)"><button class="go" onclick="doReg()">🏪 Dukaan Jodo</button><p style="font-size:11px;color:#6B7280;margin-top:6px">UPI ID baad me badli nahi ja sakti. Dhyan se likho.</p></div>
+ <p class="msg" id="am"></p>
+</div></div>
+
+<div id="dash" style="display:none">
+ <div class="card"><h3 id="shName"></h3><p style="font-size:13px;color:#6B7280;text-align:center">Aapka Dukaan Code</p><div class="code" id="code"></div>
+  <div class="qr" id="qrBox"></div>
+  <p style="font-size:12px;color:#6B7280;text-align:center">Customer ye QR scan karke ऐप le. Ya ऐप me ye 4 ank ka code daale.</p>
+  <div class="row2" style="margin-top:10px"><button class="gold" onclick="savePoster()">🖼️ Banner Save</button><button class="lite" onclick="shareLink()">🔗 Link Share</button></div>
+  <p class="msg" id="pm" style="color:#0B7A3E"></p>
+ </div>
+ <div class="card"><h3>💰 Meri Kamai</h3><div class="money" id="avail">₹0</div><p style="text-align:center;font-size:12px;color:#6B7280">Abhi nikal sakte ho</p>
+  <button class="go" onclick="payReq()">💸 Payment Request Bhejo</button>
+  <p style="font-size:11px;color:#6B7280;margin-top:6px;text-align:center">Kam se kam ₹100 hone par request jaati hai.</p>
+  <div class="grid" style="margin-top:12px" id="stats"></div>
+  <div class="rules"><b>₹10 kab milega?</b><br>• Customer ne ID banayi aur 3 reel dekhi<br>• Aur 2 alag din ऐप kholi<br>• 24 ghante guzar gaye<br>• Hamari jaanch me ID asli nikli<br>Nakli ID, apni khud ki ID ya ek hi phone se dobara ID ki ginti nahi hoti. Ek din me 20 ID tak ginti hoti hai.</div>
+ </div>
+ <div class="card"><h3>👥 Meri Banayi Hui IDs</h3><div id="list"><p style="color:#9CA3AF;font-size:13px">Load ho raha hai...</p></div></div>
+ <div style="text-align:center"><button class="lite" onclick="logout()">🚪 Logout</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,query,where} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+const db=getFirestore(initializeApp({apiKey:"AIzaSyCmYTa25MrWmPVkWf4IgVJ7C7gvjjjZ5xQ",authDomain:"hanli-bazaar-371f5.firebaseapp.com",projectId:"hanli-bazaar-371f5",storageBucket:"hanli-bazaar-371f5.firebasestorage.app",messagingSenderId:"214125118916",appId:"1:214125118916:web:aafd9a50e58db92154d091"}));
+const $=id=>document.getElementById(id);
+const SITE="https://nazimempire437-sys.github.io/hanli-reel/";
+const RATE=10,MIN_PAYOUT=100,DAY_CAP=20,NEED_SEEN=3,NEED_DAYS=2,WAIT=864e5;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dayKey=ms=>new Date(ms+19800000).toISOString().slice(0,10);
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function uhash(p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p+"|hanli-ref"));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,24)}
+let S=null;try{S=JSON.parse(localStorage.getItem("hanliShop")||"null")}catch(e){}
+let AV=0,LINK="";
+
+function evalRefs(list,selfUh){
+ const seen=new Set(),cap={},now=Date.now();
+ return list.slice().sort((a,b)=>(a.at||0)-(b.at||0)).map(r=>{
+  let bad="";
+  if(r.id===selfUh)bad="khud ki ID";
+  else if(r.dev&&seen.has(r.dev))bad="same phone";
+  if(!bad){if(r.dev)seen.add(r.dev);const k=dayKey(r.at||0);cap[k]=(cap[k]||0)+1;if(cap[k]>DAY_CAP)bad="roz ki limit"}
+  const act=(r.seen||0)>=NEED_SEEN&&(r.days||[]).length>=NEED_DAYS&&now-(r.at||0)>=WAIT;
+  return Object.assign({},r,{bad:bad,eligible:!bad&&act&&r.status==="new"});
+ });
+}
+window.tab=t=>{$("fL").style.display=t==="L"?"block":"none";$("fR").style.display=t==="R"?"block":"none";$("tL").className=t==="L"?"on":"";$("tR").className=t==="R"?"on":"";$("am").textContent=""};
+function show(){$("auth").style.display=S?"none":"block";$("dash").style.display=S?"block":"none";if(S)load()}
+window.doReg=async()=>{
+ const name=$("rn").value.trim(),ph=$("rp").value.trim(),pin=$("rpin").value.trim(),upi=$("rupi").value.trim(),m=$("am");m.textContent="";
+ if(name.length<2){m.textContent="Dukaan ka naam likho.";return}
+ if(!/^\d{10}$/.test(ph)){m.textContent="10 ank ka mobile number daalo.";return}
+ if(!/^\d{4}$/.test(pin)){m.textContent="PIN 4 ank ka hona chahiye.";return}
+ if(!/^[\w.\-]{2,}@[\w]{2,}$/.test(upi)){m.textContent="Sahi UPI ID daalo, jaise name@upi";return}
+ try{
+  if((await getDoc(doc(db,"shopLogin",ph))).exists()){m.textContent="Is mobile se dukaan pehle se juda hai. Login karo.";return}
+  let code="";
+  for(let i=0;i<40;i++){const c=String(1000+Math.floor(Math.random()*9000));if(!(await getDoc(doc(db,"shops",c))).exists()){code=c;break}}
+  if(!code){m.textContent="Code nahi ban paya, dobara try karo.";return}
+  const at=Date.now();
+  await setDoc(doc(db,"shops",code),{name:name,ref:code,at:at});
+  await setDoc(doc(db,"shopLogin",ph),{pinHash:await sha(pin+"|"+ph+"|shop"),ref:code,name:name,at:at});
+  await setDoc(doc(db,"shopPrivate",code),{phone:ph,upi:upi,name:name,at:at});
+  S={ref:code,phone:ph,name:name};localStorage.setItem("hanliShop",JSON.stringify(S));show();
+ }catch(e){m.textContent="Nahi hua: "+e.message}
+};
+window.doLogin=async()=>{
+ const ph=$("lp").value.trim(),pin=$("lpin").value.trim(),m=$("am");m.textContent="";
+ if(!/^\d{10}$/.test(ph)||!/^\d{4}$/.test(pin)){m.textContent="Mobile (10 ank) aur PIN (4 ank) daalo.";return}
+ try{
+  const g=await getDoc(doc(db,"shopLogin",ph));
+  if(!g.exists()){m.textContent="Is mobile se koi dukaan nahi mili.";return}
+  const d=g.data();
+  if(d.pinHash!==await sha(pin+"|"+ph+"|shop")){m.textContent="PIN galat hai.";return}
+  S={ref:d.ref,phone:ph,name:d.name};localStorage.setItem("hanliShop",JSON.stringify(S));show();
+ }catch(e){m.textContent="Nahi hua: "+e.message}
+};
+window.logout=()=>{if(!confirm("Logout karna hai?"))return;S=null;try{localStorage.removeItem("hanliShop")}catch(e){}show()};
+
+function drawQR(){
+ const b=$("qrBox");b.innerHTML="";
+ try{new QRCode(b,{text:LINK,width:240,height:240,colorDark:"#0B3D2E",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}
+ catch(e){b.textContent="QR nahi ban paya"}
+}
+async function load(){
+ $("shName").textContent=S.name;$("code").textContent=S.ref;LINK=SITE+"?ref="+S.ref;drawQR();
+ try{
+  const [rs,ps]=await Promise.all([getDocs(query(collection(db,"refs"),where("ref","==",S.ref))),getDocs(query(collection(db,"shopPayouts"),where("shop","==",S.ref)))]);
+  const ev=evalRefs(rs.docs.map(d=>Object.assign({id:d.id},d.data())),await uhash(S.phone));
+  const appr=ev.filter(r=>r.status==="approved").length,elig=ev.filter(r=>r.eligible).length;
+  const bad=ev.filter(r=>r.bad).length,chk=ev.filter(r=>!r.bad&&!r.eligible&&r.status==="new").length;
+  const used=ps.docs.map(d=>d.data()).filter(p=>p.status!=="rejected").reduce((a,p)=>a+Number(p.status==="paid"&&p.paidAmount!=null?p.paidAmount:(p.amount||0)),0);
+  AV=Math.max(0,appr*RATE-used);$("avail").textContent="₹"+AV;
+  const bx=(n,l)=>'<div class="box"><b>'+n+'</b><span>'+l+'</span></div>';
+  $("stats").innerHTML=bx(ev.length,"Total IDs")+bx(appr,"Approved (₹"+appr*RATE+")")+bx(elig,"Approval ka intezaar")+bx(chk,"Jaanch chal rahi hai")+bx(bad,"Ginti me nahi");
+  $("list").innerHTML=ev.length?ev.slice().reverse().slice(0,60).map(r=>{
+   const st=r.status==="approved"?"✅ Approved":r.bad?"🚫 "+r.bad:r.eligible?"⏳ Approval":"🔄 Jaanch";
+   const nm=String(r.name||"User").split(" ")[0];
+   return '<div class="it"><div><b>'+esc(nm)+'</b> ******'+esc(String(r.p4||""))+'<small>Reel '+Math.min(r.seen||0,NEED_SEEN)+'/'+NEED_SEEN+' • Din '+Math.min((r.days||[]).length,NEED_DAYS)+'/'+NEED_DAYS+'</small></div><div class="st">'+st+'</div></div>'}).join(""):'<p style="color:#9CA3AF;font-size:13px">Abhi koi ID nahi bani. QR customer ko dikhao!</p>';
+ }catch(e){$("list").innerHTML='<p style="color:#B91C1C;font-size:13px">'+esc(e.message)+'</p>'}
+}
+window.payReq=async()=>{
+ if(AV<MIN_PAYOUT){alert("Kam se kam ₹"+MIN_PAYOUT+" hone par request jaati hai. Abhi aapke paas ₹"+AV+" hain.");return}
+ if(!confirm("₹"+AV+" ki payment request bhejni hai?\nPaisa aapki register ki hui UPI ID par aayega."))return;
+ try{await addDoc(collection(db,"shopPayouts"),{shop:S.ref,name:S.name,amount:AV,at:Date.now(),status:"pending"});alert("✅ Request chali gayi! Owner check karke payment karega.");load()}
+ catch(e){alert("Request nahi gayi: "+e.message)}
+};
+window.shareLink=async()=>{
+ const t="🎬 Hanli Reel ऐप download karo!\n"+S.name+" ke Dukaan Code: "+S.ref+"\n👇\n"+LINK;
+ try{if(navigator.share)await navigator.share({title:"Hanli Reel",text:t});else{await navigator.clipboard.writeText(t);$("pm").textContent="✅ Link copy ho gaya!"}}catch(e){}
+};
+function poster(){
+ const W=800,H=1100,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+ g.fillStyle="#0B3D2E";g.fillRect(0,0,W,H);
+ g.textAlign="center";g.fillStyle="#C9A227";g.font="bold 64px Arial,sans-serif";g.fillText("Hanli Reel",W/2,120);
+ g.fillStyle="#fff";g.font="bold 40px Arial,sans-serif";g.fillText("ऐप Download Karo",W/2,190);
+ g.font="30px Arial,sans-serif";g.fillText("QR scan karo aur ID banao",W/2,240);
+ const src=$("qrBox").querySelector("canvas"),qs=520,qx=(W-qs)/2,qy=290;
+ g.fillStyle="#fff";g.fillRect(qx-24,qy-24,qs+48,qs+48);
+ if(src)g.drawImage(src,qx,qy,qs,qs);
+ g.fillStyle="#C9A227";g.font="bold 34px Arial,sans-serif";g.fillText("Dukaan Code",W/2,890);
+ g.fillStyle="#fff";g.font="bold 110px Arial,sans-serif";g.fillText(S.ref,W/2,1000);
+ g.font="26px Arial,sans-serif";g.fillStyle="#E8D9A0";g.fillText(S.name,W/2,1060);
+ return cv;
+}
+window.savePoster=()=>{
+ poster().toBlob(async b=>{
+  if(!b){$("pm").textContent="Banner nahi ban paya.";return}
+  const f=new File([b],"hanli-reel-banner.png",{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Hanli Reel Banner"});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="hanli-reel-banner.png";document.body.appendChild(a);a.click();a.remove();
+  $("pm").textContent="✅ Banner save ho gaya! Ise print karwa lo.";
+ },"image/png");
+};
+show();
+</script></body></html>

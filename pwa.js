@@ -1,3 +1,12 @@
+/* ===== DUKANDAR REFERRAL system load karo ===== */
+(function () {
+  try {
+    var s = document.createElement("script");
+    s.type = "module"; s.src = "referral.js";
+    document.head.appendChild(s);
+  } catch (e) {}
+})();
+
 /* ===== UPLOAD DONO JAGAH: har video Cloudinary me bhi aur Cloudflare R2 me bhi save hoti hai (chalti Cloudinary wali hai, R2 backup) ===== */
 (function () {
   var R2_UPLOAD = "https://hanli-r2.nazimempire437.workers.dev/upload";
@@ -88,6 +97,7 @@
 (function () {
   var head = document.head;
 
+  /* manifest + iPhone icon */
   function addLink(rel, href) {
     if (document.querySelector('link[rel="' + rel + '"]')) return;
     var l = document.createElement("link");
@@ -100,6 +110,7 @@
     m.name = "apple-mobile-web-app-title"; m.content = "Hanli Reel"; head.appendChild(m);
   }
 
+  /* service worker */
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js").catch(function () {});
@@ -107,7 +118,7 @@
   }
 
   var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  if (standalone) return;
+  if (standalone) return; /* app already installed aur app ki tarah khula hai */
 
   var ua = navigator.userAgent || "";
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -145,6 +156,7 @@
     }
   }
 
+  /* Android / Chrome: seedha Install ka button */
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferred = e;
@@ -152,6 +164,7 @@
   });
   window.addEventListener("appinstalled", function () { deferred = null; if (bar) { bar.remove(); bar = null; } });
 
+  /* iPhone: apne-aap install nahi hota, isliye guide dikhao */
   if (isIOS) {
     setTimeout(function () {
       if (isSafari) show("<b>Hanli Reel ko ऐप banao</b>Neeche <b>Share ⬆️</b> dabao, phir <b>&quot;Add to Home Screen&quot;</b>", false);
