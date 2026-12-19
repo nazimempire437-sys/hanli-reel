@@ -1,9 +1,11 @@
-/* ===== DUKANDAR REFERRAL system load karo ===== */
+/* ===== DUKANDAR REFERRAL + NOTIFICATION system load karo ===== */
 (function () {
   try {
-    var s = document.createElement("script");
-    s.type = "module"; s.src = "referral.js";
-    document.head.appendChild(s);
+    ["referral.js", "notify.js"].forEach(function (f) {
+      var s = document.createElement("script");
+      s.type = "module"; s.src = f;
+      document.head.appendChild(s);
+    });
   } catch (e) {}
 })();
 
