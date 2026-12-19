@@ -32,9 +32,47 @@ async function ownerOf(reelId){
  try{if(!getDb())return null;const g=await getDoc(doc(db,"reels",reelId));return g.exists()?g.data().uid:null}catch(e){return null}
 }
 async function onLike(reelId){const me=cust();if(!me)return;const o=await ownerOf(reelId);if(o)push(o,"like","like_"+reelId+"_"+me.phone,{reelId:reelId})}
-async function onFollow(uid){const me=cust();if(!me)return;push(uid,"follow","follow_"+me.phone,{})}
+function reelOfFollow(uid){
+ try{
+  const pg=$("pgReels"),pm=$("rpModal");
+  if(!pg||!pg.classList.contains("active")||(pm&&pm.classList.contains("show")))return "";
+  let best="",bh=0;
+  document.querySelectorAll("#reelFeed .reel").forEach(el=>{
+   const av=el.querySelector(".reel-av");if(!av||av.dataset.u!==uid)return;
+   const r=el.getBoundingClientRect(),h=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);
+   if(h>bh){bh=h;best=el.dataset.id}
+  });
+  return best;
+ }catch(e){return ""}
+}
+async function onFollow(uid){const me=cust();if(!me)return;const rid=reelOfFollow(uid);push(uid,"follow","follow_"+me.phone,rid?{reelId:rid}:{})}
 async function onComment(reelId,text){const me=cust();if(!me)return;const o=await ownerOf(reelId);if(o)push(o,"comment","c_"+Date.now()+"_"+String(me.phone).slice(-4),{reelId:reelId,text:String(text).slice(0,100)})}
 async function onShare(reelId){const me=cust();if(!me)return;const o=await ownerOf(reelId);if(o)push(o,"share","share_"+reelId+"_"+me.phone,{reelId:reelId})}
+
+/* ===== VIEWS soochna: 100, 500, 1000, 2000 ... views poore hone par ===== */
+const MS=[100,500,1000,2000,3000,4000,5000,10000,25000,50000,100000,500000,1000000];
+const vdone=new Set();
+async function onViews(reelId,hit){
+ try{
+  if(!getDb())return;
+  const o=await ownerOf(reelId);if(!o)return;
+  const ref=doc(db,"notifications",o,"items","views_"+reelId+"_"+hit);
+  if((await getDoc(ref)).exists())return;
+  await setDoc(ref,{to:o,from:"hanli",fromName:"Hanli Reel",type:"views",at:Date.now(),seen:false,reelId:reelId,count:hit});
+ }catch(e){}
+}
+function viewsHook(){
+ const feed=$("reelFeed");if(!feed||feed._ntv)return;feed._ntv=1;
+ new MutationObserver(ms=>ms.forEach(m=>{
+  const t=m.target;if(!t||!t.id||t.id.indexOf("rvc-")!==0)return;
+  const v=parseInt(String(t.textContent).replace(/[^0-9]/g,""),10)||0;
+  let hit=0;for(const x of MS)if(v>=x)hit=x;
+  if(!hit||v>Math.ceil(hit*1.25))return;      /* sirf milestone ke aas-paas ki ginti par */
+  const rid=t.id.slice(4),key="views_"+rid+"_"+hit;
+  if(vdone.has(key))return;vdone.add(key);
+  onViews(rid,hit);
+ })).observe(feed,{childList:true,subtree:true,characterData:true});
+}
 
 /* ===== 2) Like aur Follow pakadna (ऐप ki saved list me naya naam judte hi) ===== */
 const _si=Storage.prototype.setItem;
@@ -82,13 +120,13 @@ const wt=setInterval(()=>{if(wrapAll())clearInterval(wt)},500);
 
 /* ===== 4) Ghanti (🔔) + soochna ki list ===== */
 let unsub=null,curPh="",items=[],isOpen=false,unseenAtOpen=new Set();
-const ICON={like:"❤️",comment:"💬",follow:"➕",share:"↗️"};
-const LINE=n=>n.type==="like"?"ne aapki reel like ki":n.type==="follow"?"ne aapko follow kiya":n.type==="share"?"ne aapki reel share ki":(n.text?"ne comment kiya: "+n.text:"ne comment kiya");
+const ICON={like:"❤️",comment:"💬",follow:"➕",share:"↗️",views:"👁️"};
+const LINE=n=>n.type==="views"?"aapki reel ke "+Number(n.count||0).toLocaleString("en-IN")+" views ho gaye 🎉":n.type==="like"?"ne aapki reel like ki":n.type==="follow"?(n.reelId?"ne aapko is reel se follow kiya":"ne aapko follow kiya"):n.type==="share"?"ne aapki reel share ki":(n.text?"ne comment kiya: "+n.text:"ne comment kiya");
 
 {const st=document.createElement("style");
  st.textContent=[
  /* soochna ki list */
- "#ntModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10011;flex-direction:column}#ntModal.show{display:flex}#ntList{flex:1;overflow-y:auto}#ntModal .acc{align-items:flex-start}.nt-dot{width:10px;height:10px;border-radius:50%;background:#FF3040;flex-shrink:0;margin-top:6px}.nt-ic{font-size:11px;margin-left:4px}",
+ "#ntModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10011;flex-direction:column}#ntModal.show{display:flex}#ntList{flex:1;overflow-y:auto}#ntModal .acc{align-items:flex-start}.nt-dot{width:10px;height:10px;border-radius:50%;background:#FF3040;flex-shrink:0;margin-top:6px}.nt-ic{font-size:11px;margin-left:4px}.nt-th{width:46px;height:60px;border-radius:8px;overflow:hidden;background:#111;flex-shrink:0}.nt-th img,.nt-th video{width:100%;height:100%;object-fit:cover;display:block}.nt-gone{font-size:9px;color:#fff;display:block;padding:4px}.nt-who{cursor:pointer}",
  /* dil (heart) wali patti: Hanli Bazaar ke neeche, story ke upar */
  "#ntRow{display:flex;justify-content:flex-end;align-items:center;padding:4px 12px 0}",
  "#ntBell{position:relative;background:none;border:0;padding:8px;margin:0;color:#1A1A1A;line-height:0;border-radius:50%;cursor:pointer}#ntBell:active{background:#F3F4F6}#ntBell svg{display:block}",
@@ -126,17 +164,39 @@ function ensureModal(){
   const r=e.target.closest("[data-nt]");if(!r)return;
   const n=items.find(x=>x.id===r.dataset.nt);if(!n)return;
   closeList();
+  if(n.type!=="views"&&e.target.closest(".nt-who")&&window.openReelProfile){window.openReelProfile(n.from);return}
   if(n.reelId&&window.goToReel)window.goToReel(n.reelId);
-  else if(window.openReelProfile)window.openReelProfile(n.from);
+  else if(n.type!=="views"&&window.openReelProfile)window.openReelProfile(n.from);
  });
 }
 function badge(){
  const d=$("ntDot");if(!d)return;
  d.style.display=items.some(x=>!x.seen)?"block":"none";
 }
+const RC={};
+async function reelInfo(id){
+ if(id in RC)return RC[id];
+ let r=null;
+ try{const g=await getDoc(doc(getDb(),"reels",id));r=g.exists()?g.data():false}catch(e){r=null}
+ RC[id]=r;return r;
+}
+function thUrl(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,w_120,h_160,c_fill,q_auto,f_jpg/").replace(/\.[a-z0-9]+(\?.*)?$/i,".jpg"):""}
+async function fillThumbs(){
+ const box=$("ntList");if(!box)return;
+ for(const el of box.querySelectorAll(".nt-th[data-r]")){
+  const r=await reelInfo(el.dataset.r);
+  if(!el.isConnected)continue;
+  if(!r){el.innerHTML='<span class="nt-gone">reel hat gayi</span>';continue}
+  const t=thUrl(r.videoUrl);
+  el.innerHTML=t?'<img src="'+esc(t)+'" alt="" onerror="this.style.display=\'none\'">':'<video src="'+esc(r.videoUrl)+'#t=0.1" muted playsinline preload="metadata"></video>';
+  const row=el.closest(".acc"),cap=row&&row.querySelector(".nt-cap");
+  if(cap&&r.caption)cap.textContent="🎬 "+String(r.caption).slice(0,40);
+ }
+}
 function list(){
  const box=$("ntList");if(!box)return;
- box.innerHTML=items.length?items.map(n=>'<div class="acc" data-nt="'+esc(n.id)+'"><div class="cmt-av">'+esc((String(n.fromName||"?").trim()[0]||"?").toUpperCase())+'</div><div style="flex:1;min-width:0"><b>'+esc(n.fromName||"User")+'</b><span class="nt-ic">'+(ICON[n.type]||"🔔")+'</span><p style="font-size:13px;color:#4B5563;word-break:break-word">'+esc(LINE(n))+'</p><p>'+ago(n.at)+' pehle</p></div>'+(unseenAtOpen.has(n.id)||!n.seen?'<i class="nt-dot"></i>':'')+'</div>').join(""):'<p class="cmt-empty">Abhi koi notification nahi hai.<br>Jab koi aapki reel like, comment ya share karega ya aapko follow karega, yahan dikhega.</p>';
+ box.innerHTML=items.length?items.map(n=>'<div class="acc" data-nt="'+esc(n.id)+'"><div class="cmt-av nt-who">'+esc((String(n.fromName||"?").trim()[0]||"?").toUpperCase())+'</div><div style="flex:1;min-width:0"><b class="nt-who">'+esc(n.fromName||"User")+'</b><span class="nt-ic">'+(ICON[n.type]||"🔔")+'</span><p style="font-size:13px;color:#4B5563;word-break:break-word">'+esc(LINE(n))+'</p>'+(n.reelId?'<p class="nt-cap" style="font-size:12px;color:#6B7280"></p>':'')+'<p>'+ago(n.at)+' pehle</p></div>'+(n.reelId?'<div class="nt-th" data-r="'+esc(n.reelId)+'"></div>':'')+(unseenAtOpen.has(n.id)||!n.seen?'<i class="nt-dot"></i>':'')+'</div>').join(""):'<p class="cmt-empty">Abhi koi notification nahi hai.<br>Jab koi aapki reel like, comment ya share karega ya aapko follow karega, yahan dikhega.</p>';
+ fillThumbs();
 }
 function openList(){
  if(!cust()){alert("Notification dekhne ke liye pehle Login karo!");if(window.showTab)window.showTab("prof");return}
@@ -149,7 +209,7 @@ function closeList(){isOpen=false;const m=$("ntModal");if(m)m.classList.remove("
 window.addEventListener("popstate",()=>{if(isOpen)closeList()});
 
 function tick(){
- ensureBell();
+ ensureBell();viewsHook();
  const me=cust(),ph=me&&me.phone?String(me.phone):"";
  if(ph===curPh)return;
  if(ph&&!getDb())return;
