@@ -1,4 +1,4 @@
-/* Hanli Reel: Notification system (🔔) - like, comment, follow, share ki soochna */
+/* Hanli Reel: Notification system (dil ♡) - like, comment, follow, share ki soochna */
 import {getApps,getApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import {getFirestore,collection,doc,getDoc,setDoc,updateDoc,query,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
@@ -86,22 +86,40 @@ const ICON={like:"❤️",comment:"💬",follow:"➕",share:"↗️"};
 const LINE=n=>n.type==="like"?"ne aapki reel like ki":n.type==="follow"?"ne aapko follow kiya":n.type==="share"?"ne aapki reel share ki":(n.text?"ne comment kiya: "+n.text:"ne comment kiya");
 
 {const st=document.createElement("style");
- st.textContent="#ntModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10011;flex-direction:column}#ntModal.show{display:flex}#ntList{flex:1;overflow-y:auto}#ntModal .acc{align-items:flex-start}.nt-dot{width:10px;height:10px;border-radius:50%;background:#0B7A3E;flex-shrink:0;margin-top:6px}.nt-ic{font-size:11px;margin-left:4px}";
+ st.textContent=[
+ /* soochna ki list */
+ "#ntModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10011;flex-direction:column}#ntModal.show{display:flex}#ntList{flex:1;overflow-y:auto}#ntModal .acc{align-items:flex-start}.nt-dot{width:10px;height:10px;border-radius:50%;background:#FF3040;flex-shrink:0;margin-top:6px}.nt-ic{font-size:11px;margin-left:4px}",
+ /* dil (heart) wali patti: Hanli Bazaar ke neeche, story ke upar */
+ "#ntRow{display:flex;justify-content:flex-end;align-items:center;padding:4px 12px 0}",
+ "#ntBell{position:relative;background:none;border:0;padding:8px;margin:0;color:#1A1A1A;line-height:0;border-radius:50%;cursor:pointer}#ntBell:active{background:#F3F4F6}#ntBell svg{display:block}",
+ "#ntDot{display:none;position:absolute;top:6px;right:5px;width:11px;height:11px;border-radius:50%;background:#FF3040;border:2px solid #fff;box-sizing:content-box}",
+ /* status bar (ghadi) logo ke upar na chadhe */
+ "#pgHome .top{padding-top:calc(10px + env(safe-area-inset-top,0px))}",
+ /* story ke gole bade: 3.5 gole dikhen, chautha aadha jhalke */
+ ":root{--sw:min(calc((100vw - 48px) / 3.5),118px)}",
+ "#pgHome #creators{padding:8px 12px 12px;gap:12px}",
+ "#pgHome .st{width:var(--sw)}",
+ "#pgHome .st-ring{width:calc(var(--sw) - 6px);height:calc(var(--sw) - 6px);padding:3px}",
+ "#pgHome .st-av{font-size:30px}",
+ "#pgHome .st span{font-size:12.5px;margin-top:6px}",
+ "#pgHome .st-plus{width:28px;height:28px;line-height:23px;font-size:20px}"
+ ].join("");
  document.head.appendChild(st);}
 
+const HEART='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>';
 function ensureBell(){
  if($("ntBell"))return;
- const bar=document.querySelector("#pgHome .top-r");if(!bar)return;
- const b=document.createElement("button");
- b.id="ntBell";b.className="inb-btn";b.innerHTML='🔔<span id="ntBadge" class="inb-badge"></span>';
- b.onclick=openList;
- bar.insertBefore(b,bar.firstChild);
+ const home=$("pgHome"),cr=$("creators");if(!home||!cr)return;
+ const row=document.createElement("div");row.id="ntRow";
+ row.innerHTML='<button id="ntBell" aria-label="Notifications">'+HEART+'<i id="ntDot"></i></button>';
+ home.insertBefore(row,cr);
+ $("ntBell").onclick=openList;
  badge();
 }
 function ensureModal(){
  if($("ntModal"))return;
  const m=document.createElement("div");m.id="ntModal";
- m.innerHTML='<div class="rp-top"><button id="ntBack">←</button><b>🔔 Notifications</b></div><div id="ntList"></div>';
+ m.innerHTML='<div class="rp-top"><button id="ntBack">←</button><b>♡ Notifications</b></div><div id="ntList"></div>';
  document.body.appendChild(m);
  $("ntBack").onclick=closeList;
  $("ntList").addEventListener("click",e=>{
@@ -113,9 +131,8 @@ function ensureModal(){
  });
 }
 function badge(){
- const b=$("ntBadge");if(!b)return;
- const c=items.filter(x=>!x.seen).length;
- b.textContent=c>9?"9+":String(c);b.style.display=c?"flex":"none";
+ const d=$("ntDot");if(!d)return;
+ d.style.display=items.some(x=>!x.seen)?"block":"none";
 }
 function list(){
  const box=$("ntList");if(!box)return;
