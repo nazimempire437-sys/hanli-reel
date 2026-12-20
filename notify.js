@@ -58,7 +58,7 @@ async function onViews(reelId,hit){
   const o=await ownerOf(reelId);if(!o)return;
   const ref=doc(db,"notifications",o,"items","views_"+reelId+"_"+hit);
   if((await getDoc(ref)).exists())return;
-  await setDoc(ref,{to:o,from:"hanli",fromName:"Hanli Reel",type:"views",at:Date.now(),seen:false,reelId:reelId,count:hit});
+  await setDoc(ref,{to:o,from:"hanli",fromName:"Hanli Reel",type:"views",at:Date.now(),seen:false,reelId:reelId,n:hit});
  }catch(e){}
 }
 function viewsHook(){
@@ -121,12 +121,12 @@ const wt=setInterval(()=>{if(wrapAll())clearInterval(wt)},500);
 /* ===== 4) Ghanti (🔔) + soochna ki list ===== */
 let unsub=null,curPh="",items=[],isOpen=false,unseenAtOpen=new Set();
 const ICON={like:"❤️",comment:"💬",follow:"➕",share:"↗️",views:"👁️"};
-const LINE=n=>n.type==="views"?"aapki reel ke "+Number(n.count||0).toLocaleString("en-IN")+" views ho gaye 🎉":n.type==="like"?"ne aapki reel like ki":n.type==="follow"?(n.reelId?"ne aapko is reel se follow kiya":"ne aapko follow kiya"):n.type==="share"?"ne aapki reel share ki":(n.text?"ne comment kiya: "+n.text:"ne comment kiya");
+const LINE=n=>n.type==="views"?"aapki reel ke "+Number(n.n||n.count||0).toLocaleString("en-IN")+" views ho gaye 🎉":n.type==="like"?"ne aapki reel like ki":n.type==="follow"?(n.reelId?"ne aapko is reel se follow kiya":"ne aapko follow kiya"):n.type==="share"?"ne aapki reel share ki":(n.text?"ne comment kiya: "+n.text:"ne comment kiya");
 
 {const st=document.createElement("style");
  st.textContent=[
  /* soochna ki list */
- "#ntModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10011;flex-direction:column}#ntModal.show{display:flex}#ntList{flex:1;overflow-y:auto}#ntModal .acc{align-items:flex-start}.nt-dot{width:10px;height:10px;border-radius:50%;background:#FF3040;flex-shrink:0;margin-top:6px}.nt-ic{font-size:11px;margin-left:4px}.nt-th{width:46px;height:60px;border-radius:8px;overflow:hidden;background:#111;flex-shrink:0}.nt-th img,.nt-th video{width:100%;height:100%;object-fit:cover;display:block}.nt-gone{font-size:9px;color:#fff;display:block;padding:4px}.nt-who{cursor:pointer}",
+ "#ntModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10011;flex-direction:column}#ntModal.show{display:flex}#ntModal .rp-top{padding-top:calc(10px + env(safe-area-inset-top,0px))}#ntList{flex:1;overflow-y:auto}#ntModal .acc{align-items:flex-start}.nt-dot{width:10px;height:10px;border-radius:50%;background:#FF3040;flex-shrink:0;margin-top:6px}.nt-ic{font-size:11px;margin-left:4px}.nt-th{width:46px;height:60px;border-radius:8px;overflow:hidden;background:#111;flex-shrink:0}.nt-th img,.nt-th video{width:100%;height:100%;object-fit:cover;display:block}.nt-gone{font-size:9px;color:#fff;display:block;padding:4px}.nt-who{cursor:pointer}",
  /* dil (heart) wali patti: Hanli Bazaar ke neeche, story ke upar */
  "#ntRow{display:flex;justify-content:flex-end;align-items:center;padding:4px 12px 0}",
  "#ntBell{position:relative;background:none;border:0;padding:8px;margin:0;color:#1A1A1A;line-height:0;border-radius:50%;cursor:pointer}#ntBell:active{background:#F3F4F6}#ntBell svg{display:block}",
