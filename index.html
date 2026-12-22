@@ -2988,4 +2988,215 @@ async function loadV(){
 }
 run();loadV();
 </script>
-<script src="pwa.js"></script></body></html>
+<script src="pwa.js"></script><script type="module">
+import {getApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {getFirestore,collection,doc,getDoc,getDocs,query,orderBy,limit,updateDoc,increment} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+const db=getFirestore(getApp());
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const me=()=>jget("hanliCustomer",null);
+const num=n=>{n=Number(n||0);return n>=1000000?(n/1000000).toFixed(1)+"M":n>=1000?(n/1000).toFixed(1)+"k":String(n)};
+const tms=x=>{try{return x&&x.toMillis?x.toMillis():0}catch(e){return 0}};
+const ini=n=>esc((String(n||"?").trim()[0]||"?").toUpperCase());
+const TICK='<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-3px;margin-left:3px"><path fill="#1D9BF0" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-.9 3.1.9 3.1-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3L2.6 15.8l.9-3.1-.9-3.1 2.6-1.9 1-3 3.2.1z"/><path d="M8 12.3l2.8 2.8L16.3 9.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* Cloudinary: halki (compressed) video aur thumbnail */
+function pv(u){u=String(u||"");if(!u.includes("/video/upload/")||/\/video\/upload\/[^/]*(w_|br_|q_)/.test(u))return u;const c=navigator.connection,t=c&&c.effectiveType,slow=(c&&c.saveData)||t==="2g"||t==="slow-2g"||t==="3g";return u.replace("/video/upload/","/video/upload/"+(slow?"c_limit,w_360,br_500k,vc_h264,ac_aac":"c_limit,w_540,br_1000k,vc_h264,ac_aac")+"/").replace(/\.(webm|mov|mkv|avi|3gp|m4v)(\?.*)?$/i,".mp4")}
+function thumb(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,w_360,h_560,c_fill,q_auto,f_jpg/").replace(/\.[a-z0-9]+(\?.*)?$/i,".jpg"):""}
+const SLOW=(()=>{const c=navigator.connection;return !!(c&&(c.saveData||["2g","slow-2g"].includes(c.effectiveType)))})();
+
+/* ===== CSS ===== */
+{const st=document.createElement("style");
+st.textContent=".hf{background:#fff;border-bottom:8px solid #F3F4F6}.hf-h{display:flex;align-items:center;gap:8px;padding:10px 12px}.hf-n{font-size:14px;cursor:pointer;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
++".hf-v{position:relative;width:100%;aspect-ratio:4/5;background:#000;overflow:hidden}.hf-v video{width:100%;height:100%;object-fit:cover;display:block}"
++".hf-mute{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;width:34px;height:34px;border-radius:50%;padding:0;font-size:15px;z-index:3}"
++".hf-a{display:flex;align-items:center;padding:6px 6px 0}.hf-a button{background:none;padding:6px 10px;font-size:22px;display:flex;align-items:center;gap:5px;color:#111}.hf-a span{font-size:14px;font-weight:700}.hf-a .hf-vw{margin-left:auto;font-size:13px;color:#6B7280;padding-right:8px}"
++".hf-c{padding:0 12px 12px;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}.hf-end{text-align:center;color:#6B7280;padding:24px 14px 30px;font-size:14px}.hf-end button{margin-top:10px;padding:10px 18px}";
+document.head.appendChild(st);}
+
+/* ===== Home ka purana 3-column grid ab Search me ===== */
+const home=$("pgHome"),grid=$("homeGrid"),search=$("pgSearch");
+if(home&&grid&&search&&!$("hFeed")){   /* pehle se laga ho to dobara nahi banega */
+ const wrap=document.createElement("div");wrap.id="srGrid";
+ const sec=grid.previousElementSibling;if(sec&&sec.tagName==="H3")wrap.appendChild(sec);
+ wrap.appendChild(grid);search.appendChild(wrap);
+ const qIn=$("qIn"),sRes=$("sRes");
+ const fixSearch=()=>{
+  const q=((qIn&&qIn.value)||"").trim();wrap.style.display=q?"none":"";
+  if(!q&&sRes){const hs=sRes.querySelectorAll("h3.sec");const h=hs[hs.length-1];
+   if(h&&/Trending/.test(h.textContent)){h.style.display="none";if(h.nextElementSibling)h.nextElementSibling.style.display="none"}}
+ };
+ if(qIn)qIn.addEventListener("input",fixSearch);
+ if(sRes)new MutationObserver(fixSearch).observe(sRes,{childList:true});
+ fixSearch();
+
+ /* ===== Home ki scroll wali feed ===== */
+ const feed=document.createElement("div");feed.id="hFeed";
+ const more=document.createElement("div");more.id="hMore";more.style.minHeight="40px";
+ const ver=home.querySelector(".ver");
+ if(ver){home.insertBefore(feed,ver);home.insertBefore(more,ver)}else{home.appendChild(feed);home.appendChild(more)}
+ let LIST=[],pos=0,at=0,busy=false,muted=true;const PAGE=6,R={},VS={},UC={};
+
+ function rank(list){
+  const now=Date.now(),sn=jget("hanliReelSeen",[]),fl=jget("hanliReelFollowed",[]);
+  const trendOn=c=>!!(c&&c.trending&&(!c.trendUntil||c.trendUntil>now));
+  const score=r=>{
+   const v=r.views||0,l=r.likes||0,c=r.comments||0,s=r.shares||0,hrs=Math.max(0,(now-(tms(r.createdAt)||now))/3600000);
+   const eng=(l*3+c*5+s*8)/(v+10),pop=Math.log10(v+l*3+c*5+s*8+1),fresh=(v<30&&hrs<72)?6:0,fol=fl.includes(r.uid)?4:0;
+   let x=(eng*10+pop+fresh+fol)/Math.pow(hrs/24+1,0.8);
+   const seenIt=sn.includes(r.id);if(seenIt)x*=0.15;
+   x*=(0.9+Math.random()*0.2);
+   const cc=r._c||{},bonus=(trendOn(cc)?30:0)+((cc.boostTarget>0&&v<cc.boostTarget)?25:0);
+   return x+(seenIt?bonus*0.05:bonus);
+  };
+  return list.map(r=>({r:r,x:score(r)})).sort((a,b)=>b.x-a.x).map(o=>o.r);
+ }
+ async function hydrate(root){
+  const ids=[...new Set([...root.querySelectorAll(".uav[data-u]")].map(e=>e.dataset.u))];
+  ids.forEach(async uid=>{
+   if(!UC[uid])UC[uid]=getDoc(doc(db,"reelUsers",uid)).then(g=>g.exists()?g.data():{}).catch(()=>({}));
+   const u=await UC[uid];
+   if(u.photo)root.querySelectorAll('.uav[data-u="'+uid+'"]').forEach(e=>{e.style.backgroundImage='url("'+u.photo+'")';e.textContent=""});
+  });
+ }
+ function card(r){
+  R[r.id]=r;
+  const lk=jget("hanliReelLiked",[]).includes(r.id),fl=jget("hanliReelFollowed",[]).includes(r.uid),m=me(),own=m&&m.phone===r.uid,ver=jget("hanliVer",[]).includes(r.uid),u=esc(r.uid),th=thumb(r.videoUrl);
+  return '<article class="hf" data-id="'+esc(r.id)+'"><div class="hf-h"><span class="cmt-av uav" data-u="'+u+'" onclick="openReelProfile(\''+u+'\')" style="cursor:pointer">'+ini(r.name)+'</span><b class="hf-n" onclick="openReelProfile(\''+u+'\')">@'+esc(r.name)+(ver?TICK:"")+'</b>'+(own?'':'<button class="follow-mini '+(fl?"following":"")+'" data-u="'+u+'" onclick="reelFollow(\''+u+'\')">'+(fl?"Following":"Follow")+'</button>')+'</div>'
+  +'<div class="hf-v" data-id="'+esc(r.id)+'"><video data-src="'+esc(r.videoUrl)+'" preload="none" loop muted playsinline'+(th?' poster="'+esc(th)+'"':'')+'></video><div class="reel-heart">❤️</div><button class="hf-mute">'+(muted?"🔇":"🔊")+'</button></div>'
+  +'<div class="hf-a"><button class="hf-like">'+(lk?"❤️":"🤍")+' <span>'+num(r.likes)+'</span></button><button class="hf-cm">💬 <span>'+num(r.comments)+'</span></button><button class="hf-sh">↗️ <span>'+num(r.shares)+'</span></button><span class="hf-vw">👁️ '+num(r.views)+'</span></div>'
+  +(r.caption?'<div class="hf-c"><b>@'+esc(r.name)+'</b> '+esc(r.caption)+'</div>':'')+'</article>';
+ }
+ function setSrc(v){if(!v||v.getAttribute("src"))return;v.dataset.try="";v.src=pv(v.dataset.src)}
+ function unload(v){if(v&&v.getAttribute("src")){v.pause();v.removeAttribute("src");v.load()}}
+ function countView(id){
+  if(VS[id])return;VS[id]=1;
+  let sn=jget("hanliReelSeen",[]);if(!sn.includes(id)){sn.push(id);if(sn.length>300)sn=sn.slice(-300);jset("hanliReelSeen",sn)}
+  updateDoc(doc(db,"reels",id),{views:increment(1)}).catch(()=>{});
+ }
+ const io=new IntersectionObserver(es=>es.forEach(e=>{
+  const box=e.target,v=box.querySelector("video");if(!v)return;
+  if(e.isIntersecting&&e.intersectionRatio>=.6){
+   setSrc(v);v.muted=muted;
+   if(!SLOW)v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
+   clearTimeout(box._vt);if(!SLOW)box._vt=setTimeout(()=>countView(box.dataset.id),2000);
+   const all=[...feed.querySelectorAll(".hf-v")],i=all.indexOf(box);
+   all.forEach((b,j)=>{if(Math.abs(j-i)>2)unload(b.querySelector("video"))});
+   if(all[i+1])setSrc(all[i+1].querySelector("video"));
+  }else{v.pause();clearTimeout(box._vt)}
+ }),{threshold:[0,.6]});
+ const mio=new IntersectionObserver(es=>{if(es[0].isIntersecting)renderMore()},{rootMargin:"700px"});
+ function renderMore(){
+  const part=LIST.slice(pos,pos+PAGE);pos+=part.length;
+  if(part.length)feed.insertAdjacentHTML("beforeend",part.map(card).join(""));
+  feed.querySelectorAll(".hf-v:not([data-o])").forEach(b=>{b.dataset.o="1";io.observe(b)});
+  hydrate(feed);
+  mio.unobserve(more);
+  if(pos<LIST.length){more.innerHTML="";mio.observe(more)}
+  else more.innerHTML=LIST.length?'<div class="hf-end">🎬 Itni hi reel abhi hain<br>Aur dekhne ke liye Reels tab kholo<br><button class="green" onclick="showTab(\'reels\')">▶️ Reels kholo</button></div>':"";
+ }
+ async function load(force){
+  if(busy)return;if(!force&&LIST.length&&Date.now()-at<120000)return;
+  busy=true;
+  if(!LIST.length)feed.innerHTML='<p class="cmt-empty">Feed load ho rahi hai...</p>';
+  try{
+   const rs=await Promise.all([getDocs(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(50))),getDocs(collection(db,"reelControl")).catch(()=>({docs:[]}))]);
+   const ctl={};rs[1].docs.forEach(d=>{ctl[d.id]=d.data()});
+   const list=rs[0].docs.map(d=>({id:d.id,...d.data(),_c:ctl[d.id]||null})).filter(r=>!(r._c&&r._c.hidden));
+   LIST=rank(list);at=Date.now();pos=0;feed.innerHTML="";
+   if(!LIST.length)feed.innerHTML='<p class="cmt-empty">Abhi koi reel nahi hai.<br>Pehli reel tum daalo!</p>';
+   renderMore();
+  }catch(e){if(!LIST.length)feed.innerHTML='<p class="cmt-empty">'+esc(e.message)+'</p>'}
+  busy=false;
+ }
+ function like(id){
+  const had=jget("hanliReelLiked",[]).includes(id);
+  if(window.reelLike)window.reelLike(id);
+  const has=jget("hanliReelLiked",[]).includes(id);if(has===had)return;
+  const r=R[id];if(r)r.likes=Math.max(0,(r.likes||0)+(has?1:-1));
+  const b=feed.querySelector('.hf[data-id="'+id+'"] .hf-like');if(b)b.innerHTML=(has?"❤️":"🤍")+" <span>"+num(r?r.likes:0)+"</span>";
+ }
+ let last=0,tm=null,lastId="";
+ feed.addEventListener("click",e=>{
+  const art=e.target.closest(".hf");if(!art)return;const id=art.dataset.id;
+  if(e.target.closest(".hf-mute")){muted=!muted;feed.querySelectorAll("video").forEach(v=>{v.muted=muted});feed.querySelectorAll(".hf-mute").forEach(b=>{b.textContent=muted?"🔇":"🔊"});return}
+  if(e.target.closest(".hf-like")){like(id);return}
+  if(e.target.closest(".hf-cm")){if(window.reelComments)window.reelComments(id);return}
+  if(e.target.closest(".hf-sh")){if(window.reelShare)window.reelShare(id);return}
+  if(e.target.closest(".hf-v")){
+   const now=Date.now();
+   if(now-last<320&&lastId===id){clearTimeout(tm);last=0;
+    const h=art.querySelector(".reel-heart");h.classList.remove("pop");void h.offsetWidth;h.classList.add("pop");
+    if(!jget("hanliReelLiked",[]).includes(id))like(id)}
+   else{last=now;lastId=id;tm=setTimeout(()=>{if(window.goToReel)window.goToReel(id)},320)}
+  }
+ });
+ feed.addEventListener("error",e=>{const v=e.target;if(v&&v.tagName==="VIDEO"&&v.dataset.src&&!v.dataset.try){v.dataset.try="1";v.src=v.dataset.src;v.play().catch(()=>{})}},true);
+ const act=()=>{if(home.classList.contains("active"))load(false)};
+ new MutationObserver(act).observe(home,{attributes:true,attributeFilter:["class"]});
+ act();
+}
+</script>
+
+<script type="module">
+import {getApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+const db=getFirestore(getApp());
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=n=>{n=Number(n||0);return n>=1000000?(n/1000000).toFixed(1)+"M":n>=1000?(n/1000).toFixed(1)+"k":String(n)};
+function thumb(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,w_300,h_460,c_fill,q_auto,f_jpg/").replace(/\.[a-z0-9]+(\?.*)?$/i,".jpg"):""}
+{const st=document.createElement("style");
+st.textContent=".hs{padding:12px 0 8px;background:#fff;border-bottom:8px solid #F3F4F6}.hs-h{display:flex;align-items:center;justify-content:space-between;padding:0 14px 10px}.hs-h b{font-size:16px}.hs-h a{font-size:13px;font-weight:700;color:#0B3D2E;cursor:pointer}"
++".hs-r{display:flex;gap:10px;overflow-x:auto;padding:0 14px 6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.hs-r::-webkit-scrollbar{display:none}"
++".hs-c{position:relative;flex:0 0 42%;max-width:190px;min-width:140px;aspect-ratio:9/14;border-radius:14px;overflow:hidden;background:#111;scroll-snap-align:start;cursor:pointer}.hs-c img,.hs-c video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}"
++".hs-i{position:absolute;left:0;right:0;bottom:0;padding:24px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:12px;font-weight:700}.hs-i span{display:block;font-weight:400;opacity:.9;margin-top:2px}"
++".hs-b{position:absolute;top:8px;left:8px;background:linear-gradient(90deg,#FF4D00,#FF9800);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px}";
+document.head.appendChild(st);}
+let ctl=null;
+async function loadCtl(){
+ if(ctl)return ctl;ctl={};
+ try{const s=await getDocs(collection(db,"reelControl"));s.docs.forEach(d=>{ctl[d.id]=d.data()})}catch(e){}
+ return ctl;
+}
+function cache(){try{return JSON.parse(localStorage.getItem("hanliRC")||"[]")}catch(e){return[]}}
+function pick(kind){
+ const now=Date.now();
+ const list=cache().filter(r=>r&&r.id&&r.videoUrl&&!(ctl[r.id]&&ctl[r.id].hidden));
+ if(kind==="new")return list.sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,10);
+ const on=r=>{const c=ctl[r.id];return !!(c&&c.trending&&(!c.trendUntil||c.trendUntil>now))};
+ const sc=r=>(on(r)?1e9:0)+(r.views||0)+(r.likes||0)*3+(r.comments||0)*5+(r.shares||0)*8;
+ return list.sort((a,b)=>sc(b)-sc(a)).slice(0,10);
+}
+const SH=[{key:"trend",after:3,title:"🔥 Trending Reels",kind:"trend"},{key:"new",after:9,title:"🆕 Nayi Reels",kind:"new"}];
+function build(s){
+ const items=pick(s.kind);if(items.length<3)return null;
+ const el=document.createElement("section");el.className="hs";el.dataset.shelf=s.key;
+ el.innerHTML='<div class="hs-h"><b>'+s.title+'</b><a data-go="reels">Sab dekho ▶</a></div><div class="hs-r">'+items.map(r=>{
+  const t=thumb(r.videoUrl);
+  return '<div class="hs-c" data-id="'+esc(r.id)+'">'+(t?'<img loading="lazy" src="'+esc(t)+'" alt="" onerror="this.style.display=\'none\'">':'<video src="'+esc(r.videoUrl)+'#t=0.1" muted playsinline preload="metadata"></video>')
+  +(s.kind==="trend"?'<span class="hs-b">🔥 Trending</span>':'')
+  +'<div class="hs-i">▶ '+num(r.views)+'<span>@'+esc(r.name)+'</span></div></div>'}).join("")+'</div>';
+ el.addEventListener("click",e=>{
+  if(e.target.closest("[data-go]")){if(window.showTab)window.showTab("reels");return}
+  const c=e.target.closest(".hs-c");if(c&&window.goToReel)window.goToReel(c.dataset.id);
+ });
+ return el;
+}
+function place(feed){
+ const arts=feed.querySelectorAll(":scope > .hf");
+ SH.forEach(s=>{
+  if(feed.querySelector('[data-shelf="'+s.key+'"]')||arts.length<s.after)return;
+  const el=build(s);if(el)arts[s.after-1].insertAdjacentElement("afterend",el);
+ });
+}
+async function start(feed){
+ await Promise.race([loadCtl(),new Promise(r=>setTimeout(r,1500))]);
+ let T=null;
+ new MutationObserver(()=>{clearTimeout(T);T=setTimeout(()=>place(feed),120)}).observe(feed,{childList:true});
+ place(feed);
+}
+let tries=0;const w=setInterval(()=>{const f=$("hFeed");if(f){clearInterval(w);start(f)}else if(++tries>40)clearInterval(w)},400);
+</script>
+</body></html>
