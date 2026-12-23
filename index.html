@@ -2997,7 +2997,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const me=()=>jget("hanliCustomer",null);
-const num=n=>{n=Number(n||0);return n>=1000000?(n/1000000).toFixed(1)+"M":n>=1000?(n/1000).toFixed(1)+"k":String(n)};
+const num=n=>{n=Number(n||0);return n>=1000000?(n/1000000).toFixed(1).replace(/\.0$/,"")+"M":n>=1000?(n/1000).toFixed(n>=100000?0:1).replace(/\.0$/,"")+"K":String(n)};
 const tms=x=>{try{return x&&x.toMillis?x.toMillis():0}catch(e){return 0}};
 const ini=n=>esc((String(n||"?").trim()[0]||"?").toUpperCase());
 const TICK='<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-3px;margin-left:3px"><path fill="#1D9BF0" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-.9 3.1.9 3.1-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3L2.6 15.8l.9-3.1-.9-3.1 2.6-1.9 1-3 3.2.1z"/><path d="M8 12.3l2.8 2.8L16.3 9.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -3006,6 +3006,20 @@ function pv(u){u=String(u||"");if(!u.includes("/video/upload/")||/\/video\/uploa
 function thumb(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,w_360,h_560,c_fill,q_auto,f_jpg/").replace(/\.[a-z0-9]+(\?.*)?$/i,".jpg"):""}
 const SLOW=(()=>{const c=navigator.connection;return !!(c&&(c.saveData||["2g","slow-2g"].includes(c.effectiveType)))})();
 
+/* ===== Line icons (Instagram jaise) ===== */
+const IC={
+ heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+ comment:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+ send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
+ eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+ volx:'<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/>',
+ vol:'<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>'
+};
+const SV=(k,fill)=>'url("data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='"+(fill?"black":"none")+"' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>"+IC[k].replace(/"/g,"'")+"</svg>")+'")';
+const ICSS=".hic{display:inline-block;width:26px;height:26px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex-shrink:0}"
++".hf-like .hic{--m:"+SV("heart")+"}.hf-like.on .hic{--m:"+SV("heart",1)+";background:#FF3040}.hf-cm .hic{--m:"+SV("comment")+"}.hf-sh .hic{--m:"+SV("send")+"}"
++".hf-vw .hic{--m:"+SV("eye")+";width:18px;height:18px;vertical-align:-4px;margin-right:4px}"
++".hf-mute{display:flex;align-items:center;justify-content:center}.hf-mute .hic{--m:"+SV("volx")+";width:18px;height:18px;background:#fff}.hf-mute.on .hic{--m:"+SV("vol")+"}";
 /* ===== CSS ===== */
 {const st=document.createElement("style");
 st.textContent=".hf{background:#fff;border-bottom:8px solid #F3F4F6}.hf-h{display:flex;align-items:center;gap:8px;padding:10px 12px}.hf-n{font-size:14px;cursor:pointer;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
@@ -3014,7 +3028,7 @@ st.textContent=".hf{background:#fff;border-bottom:8px solid #F3F4F6}.hf-h{displa
 +".hf-a{display:flex;align-items:center;padding:6px 6px 0}.hf-a button{background:none;padding:6px 10px;font-size:22px;display:flex;align-items:center;gap:5px;color:#111}.hf-a span{font-size:14px;font-weight:700}.hf-a .hf-vw{margin-left:auto;font-size:13px;color:#6B7280;padding-right:8px}"
 +".hf-c{padding:0 12px 12px;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}.hf-end{text-align:center;color:#6B7280;padding:24px 14px 30px;font-size:14px}.hf-end button{margin-top:10px;padding:10px 18px}"
 +".hf-sk{background:#fff;border-bottom:8px solid #F3F4F6;padding:10px 12px 0}.hf-sk i{display:block;background:linear-gradient(90deg,#eee,#f8f8f8,#eee);background-size:200% 100%;animation:hsk 1.2s linear infinite;border-radius:10px}@keyframes hsk{to{background-position:-200% 0}}"
-+"#hNew{display:none;margin:10px auto;width:max-content;max-width:92%;background:#0B3D2E;color:#fff;border-radius:20px;padding:9px 16px;font-size:13px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.25);cursor:pointer;text-align:center}";
++"#hNew{display:none;margin:10px auto;width:max-content;max-width:92%;background:#0B3D2E;color:#fff;border-radius:20px;padding:9px 16px;font-size:13px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.25);cursor:pointer;text-align:center}"+ICSS;
 document.head.appendChild(st);}
 
 /* ===== Home ka purana 3-column grid ab Search me ===== */
@@ -3100,8 +3114,8 @@ if(home&&grid&&search){
   R[r.id]=r;
   const lk=jget("hanliReelLiked",[]).includes(r.id),fl=jget("hanliReelFollowed",[]).includes(r.uid),m=me(),own=m&&m.phone===r.uid,ver=jget("hanliVer",[]).includes(r.uid),u=esc(r.uid),th=thumb(r.videoUrl);
   return '<article class="hf" data-id="'+esc(r.id)+'"><div class="hf-h"><span class="cmt-av uav" data-u="'+u+'" onclick="openReelProfile(\''+u+'\')" style="cursor:pointer">'+ini(r.name)+'</span><b class="hf-n" onclick="openReelProfile(\''+u+'\')">@'+esc(r.name)+(ver?TICK:"")+'</b>'+(own?'':'<button class="follow-mini '+(fl?"following":"")+'" data-u="'+u+'" onclick="reelFollow(\''+u+'\')">'+(fl?"Following":"Follow")+'</button>')+'</div>'
-  +'<div class="hf-v" data-id="'+esc(r.id)+'"><video data-src="'+esc(r.videoUrl)+'" preload="none" loop muted playsinline'+(th?' poster="'+esc(th)+'"':'')+'></video><div class="reel-heart">❤️</div><button class="hf-mute">'+(muted?"🔇":"🔊")+'</button></div>'
-  +'<div class="hf-a"><button class="hf-like">'+(lk?"❤️":"🤍")+' <span>'+num(r.likes)+'</span></button><button class="hf-cm">💬 <span>'+num(r.comments)+'</span></button><button class="hf-sh">↗️ <span>'+num(r.shares)+'</span></button><span class="hf-vw">👁️ '+num(r.views)+'</span></div>'
+  +'<div class="hf-v" data-id="'+esc(r.id)+'"><video data-src="'+esc(r.videoUrl)+'" preload="none" loop muted playsinline'+(th?' poster="'+esc(th)+'"':'')+'></video><div class="reel-heart">❤️</div><button class="hf-mute'+(muted?'':' on')+'"><i class="hic"></i></button></div>'
+  +'<div class="hf-a"><button class="hf-like'+(lk?' on':'')+'"><i class="hic"></i><span>'+num(r.likes)+'</span></button><button class="hf-cm"><i class="hic"></i><span>'+num(r.comments)+'</span></button><button class="hf-sh"><i class="hic"></i><span>'+num(r.shares)+'</span></button><span class="hf-vw"><i class="hic"></i>'+num(r.views)+'</span></div>'
   +(r.caption?'<div class="hf-c"><b>@'+esc(r.name)+'</b> '+esc(r.caption)+'</div>':'')+'</article>';
  }
  function setSrc(v){if(!v||v.getAttribute("src"))return;v.dataset.try="";v.src=pv(v.dataset.src)}
@@ -3162,12 +3176,12 @@ if(home&&grid&&search){
   if(window.reelLike)window.reelLike(id);
   const has=jget("hanliReelLiked",[]).includes(id);if(has===had)return;
   const r=R[id];if(r)r.likes=Math.max(0,(r.likes||0)+(has?1:-1));
-  const b=feed.querySelector('.hf[data-id="'+id+'"] .hf-like');if(b)b.innerHTML=(has?"❤️":"🤍")+" <span>"+num(r?r.likes:0)+"</span>";
+  const b=feed.querySelector('.hf[data-id="'+id+'"] .hf-like');if(b){b.classList.toggle("on",has);const sp=b.querySelector("span");if(sp)sp.textContent=num(r?r.likes:0)}
  }
  let last=0,tm=null,lastId="";
  feed.addEventListener("click",e=>{
   const art=e.target.closest(".hf");if(!art)return;const id=art.dataset.id;
-  if(e.target.closest(".hf-mute")){muted=!muted;feed.querySelectorAll("video").forEach(v=>{v.muted=muted});feed.querySelectorAll(".hf-mute").forEach(b=>{b.textContent=muted?"🔇":"🔊"});return}
+  if(e.target.closest(".hf-mute")){muted=!muted;feed.querySelectorAll("video").forEach(v=>{v.muted=muted});feed.querySelectorAll(".hf-mute").forEach(b=>{b.classList.toggle("on",!muted)});return}
   if(e.target.closest(".hf-like")){like(id);return}
   if(e.target.closest(".hf-cm")){if(window.reelComments)window.reelComments(id);return}
   if(e.target.closest(".hf-sh")){if(window.reelShare)window.reelShare(id);return}
@@ -3244,7 +3258,7 @@ import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasej
 const db=getFirestore(getApp());
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const num=n=>{n=Number(n||0);return n>=1000000?(n/1000000).toFixed(1)+"M":n>=1000?(n/1000).toFixed(1)+"k":String(n)};
+const num=n=>{n=Number(n||0);return n>=1000000?(n/1000000).toFixed(1).replace(/\.0$/,"")+"M":n>=1000?(n/1000).toFixed(n>=100000?0:1).replace(/\.0$/,"")+"K":String(n)};
 function thumb(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,w_300,h_460,c_fill,q_auto,f_jpg/").replace(/\.[a-z0-9]+(\?.*)?$/i,".jpg"):""}
 {const st=document.createElement("style");
 st.textContent=".hs{padding:12px 0 8px;background:#fff;border-bottom:8px solid #F3F4F6}.hs-h{display:flex;align-items:center;justify-content:space-between;padding:0 14px 10px}.hs-h b{font-size:16px}.hs-h a{font-size:13px;font-weight:700;color:#0B3D2E;cursor:pointer}"
@@ -3297,5 +3311,34 @@ async function start(feed){
  place(feed);
 }
 let tries=0;const w=setInterval(()=>{const f=$("hFeed");if(f){clearInterval(w);start(f)}else if(++tries>40)clearInterval(w)},400);
+</script>
+
+<script>
+/* ===== Reels tab ke side icons: kartoon dabbe ki jagah saaf line icons ===== */
+(function(){
+ var IC={
+  heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  comment:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
+  eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  volx:'<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/>',
+  vol:'<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>'
+ };
+ function SV(k,fill){return 'url("data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='"+(fill?"black":"none")+"' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>"+IC[k].replace(/"/g,"'")+"</svg>")+'")'}
+ var css=".reel-side button,.reel-side .rv{background:none!important;color:#fff;width:46px!important;height:40px!important;padding:0;font-size:0!important;position:relative;border-radius:0!important}"
+ +".reel-side button::before,.reel-side .rv::before{content:'';position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;background:#fff;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}"
+ +".reel-side .reel-like{--m:"+SV("heart")+"}.reel-side .reel-like.on{--m:"+SV("heart",1)+"}.reel-side .reel-like.on::before{background:#FF3040}"
+ +".reel-side button[onclick^='reelComments']{--m:"+SV("comment")+"}.reel-side button[onclick^='reelShare']{--m:"+SV("send")+"}"
+ +".reel-side .rv{--m:"+SV("eye")+";display:block!important}.reel-side .rv::before{width:24px;height:24px;margin:-12px 0 0 -12px}"
+ +".reel-side .reel-mute{--m:"+SV("volx")+";background:rgba(0,0,0,.5)!important;width:38px!important;height:38px!important;border-radius:50%!important;margin-top:6px}.reel-side .reel-mute::before{width:18px;height:18px;margin:-9px 0 0 -9px;filter:none}.reel-side .reel-mute.on{--m:"+SV("vol")+"}"
+ +".reel-side small{font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);margin-bottom:12px}";
+ var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+ function sync(){
+  [].forEach.call(document.querySelectorAll("#reelFeed .reel-like"),function(b){b.classList.toggle("on",b.textContent.indexOf("\u2764")>-1)});
+  [].forEach.call(document.querySelectorAll("#reelFeed .reel-mute"),function(b){b.classList.toggle("on",b.textContent.indexOf("\uD83D\uDD0A")>-1)});
+ }
+ var f=document.getElementById("reelFeed"),t=null;
+ if(f){new MutationObserver(function(){clearTimeout(t);t=setTimeout(sync,30)}).observe(f,{childList:true,subtree:true,characterData:true});sync()}
+})();
 </script>
 </body></html>
