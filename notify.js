@@ -226,3 +226,64 @@ function tick(){
 }
 setInterval(tick,2500);
 setTimeout(tick,1500);
+
+
+/* ===== Privacy Policy, Block aur Account Delete ===== */
+const blocked=()=>{try{return JSON.parse(LS.getItem("hanliBlocked")||"{}")[cust().phone]||{}}catch(e){return {}}};
+function hideBlocked(){
+ let st=$("blkCss");if(!st){st=document.createElement("style");st.id="blkCss";document.head.appendChild(st)}
+ const css=Object.keys(blocked()).filter(u=>/^\d+$/.test(u)).map(u=>{
+  const a='[data-u="'+u+'"]';
+  return ['.reel:has(.reel-av'+a+')','.hf:has(.hf-h .uav'+a+')','.cmt-item:has(.cmt-av'+a+')','.acc:has(.uav'+a+')','.st:has(.uav'+a+')'].join(",")+"{display:none!important}";
+ }).join("");
+ if(st.textContent!==css)st.textContent=css;
+}
+async function setBlock(uid,name,on){
+ const me=cust();if(!me)return;
+ let all={};try{all=JSON.parse(LS.getItem("hanliBlocked")||"{}")}catch(e){}
+ const m=all[me.phone]||{};if(on)m[uid]=name;else delete m[uid];all[me.phone]=m;
+ LS.setItem("hanliBlocked",JSON.stringify(all));hideBlocked();
+ if(on&&getDb()){try{const r=doc(db,"chats",[me.phone,uid].sort().join("_"));if((await getDoc(r)).exists())await updateDoc(r,{status:"declined"})}catch(e){}}
+}
+function blockButton(){
+ const box=$("rpBody");if(!box||!cust()||box.querySelector("#blkBtn"))return;
+ const chat=box.querySelector('button[onclick^="chatOpen("]');if(!chat)return;
+ const m=chat.getAttribute("onclick").match(/'([^']+)'/);if(!m)return;
+ const uid=m[1],nm=(box.querySelector(".rp-name")||{}).textContent||"User",is=uid in blocked();
+ const b=document.createElement("button");b.id="blkBtn";b.textContent=is?"Unblock":"🚫 Block";
+ b.onclick=async()=>{
+  if(!confirm(is?"Unblock karna hai?":"Is user ko block karna hai?"))return;
+  await setBlock(uid,nm.trim(),!is);alert(is?"Unblock ho gaya.":"Block ho gaya.");if(window.closeRP)window.closeRP();
+ };
+ chat.parentElement.appendChild(b);
+}
+async function unblockList(){
+ const list=Object.entries(blocked());
+ if(!list.length){alert("Aapne kisi ko block nahi kiya hai.");return}
+ const n=prompt("Unblock karne ke liye number likho:\n"+list.map((x,i)=>(i+1)+". "+x[1]).join("\n"),"");
+ const x=list[Number(n)-1];if(x){await setBlock(x[0],x[1],false);alert(x[1]+" unblock ho gaya.")}
+}
+async function deleteRequest(){
+ const me=cust();if(!me||!getDb())return;
+ if(!confirm("Account delete ki request bhejni hai? Aapka account aur data 30 din ke andar hata diya jayega."))return;
+ try{await setDoc(doc(db,"deleteRequests",me.phone),{uid:me.phone,name:me.name,at:Date.now(),status:"pending"});alert("✅ Delete request chali gayi.")}
+ catch(e){alert("Request nahi gayi. Privacy Policy me diye email par likho.")}
+}
+function menuItems(){
+ const box=document.querySelector("#myMenu .mb");
+ if(!box||box.dataset.pp||box.textContent.indexOf("Logout")<0)return;
+ box.dataset.pp="1";box.style.cssText="max-height:85vh;overflow-y:auto";
+ const last=box.querySelector(".mi.red");
+ [["🔒","Privacy Policy",()=>{location.href="privacy.html"}],["🚫","Blocked Users",unblockList],["❌","Account Delete",deleteRequest]].forEach(it=>{
+  const b=document.createElement("button");b.className="mi";b.innerHTML="<i>"+it[0]+"</i>"+it[1];
+  b.onclick=e=>{e.stopPropagation();$("myMenu").remove();setTimeout(it[2],50)};
+  box.insertBefore(b,last);
+ });
+}
+function loginLink(){
+ const box=document.querySelector("#profLogin .login-card");
+ if(!box||box.querySelector(".pp-link"))return;
+ box.insertAdjacentHTML("beforeend",'<p class="pp-link" style="margin-top:16px"><a href="privacy.html">🔒 Privacy Policy</a></p>');
+}
+new MutationObserver(menuItems).observe(document.body,{childList:true});
+setInterval(()=>{hideBlocked();blockButton();loginLink()},800);
