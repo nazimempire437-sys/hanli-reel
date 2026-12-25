@@ -188,7 +188,7 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 <div id="creators" class="stories"></div>
 <h3 class="sec">🔥 Aapke Liye</h3>
 <div id="homeGrid" class="rp-grid hgrid"></div>
-<div class="ver">Hanli Reel v19</div>
+<div class="ver">Hanli Reel v20</div>
 </section>
 <section id="pgSearch" class="pg">
 <div class="sbar"><input id="qIn" placeholder="🔍 Naam ya reel search karo..." oninput="doSearch()"></div>
@@ -1536,6 +1536,53 @@ module.exports = QRCode;
 };
 window.HQR=req('index');})();
 </script>
+<script>
+/* ===== HANLI ALGORITHM v2: pasand pehchano, quality dekho, creator mix karo ===== */
+window.HA=(function(){
+ var get=function(k,d){try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}};
+ var put=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ var words=function(r){return String(r.caption||"").toLowerCase().split(/[\s,.!?|()]+/).filter(function(w){return w.length>2&&!/^https?:/.test(w)}).slice(0,8)};
+ var clamp=function(x,a,b){return Math.max(a,Math.min(b,x))};
+ function learn(r,pts){
+  if(!r||!r.uid)return;
+  var t=get("hanliTaste",{c:{},w:{}});
+  var add=function(o,k,p){o[k]=clamp((o[k]||0)*0.98+p,-10,20)};
+  add(t.c,r.uid,pts);words(r).forEach(function(w){add(t.w,"#"+w,pts*0.5)});
+  var ks=Object.keys(t.w);if(ks.length>200)ks.slice(0,ks.length-200).forEach(function(k){delete t.w[k]});
+  put("hanliTaste",t);
+ }
+ function rank(list,feat,isTr,isBoost){
+  var now=Date.now(),t=get("hanliTaste",{c:{},w:{}}),sn=get("hanliReelSeen",[]),fl=get("hanliReelFollowed",[]);
+  var items=list.map(function(r){
+   var v=r.views||0,l=r.likes||0,c=r.comments||0,s=r.shares||0,pl=r.plays||0;
+   var at=r.createdAt&&r.createdAt.toMillis?r.createdAt.toMillis():now,hrs=Math.max(0,(now-at)/3600000);
+   var x=(l*3+c*5+s*8+1)/(v+20)*30+Math.log10(v+l*3+c*5+s*8+1)*1.5;
+   x+=(pl>=3)?((r.dur>0?Math.min(1.5,r.watchMs/1000/pl/r.dur):0.5)*6+(r.completes||0)/pl*6+(r.replays||0)/pl*6-(r.skips||0)/pl*8):3.5;
+   x+=8*Math.exp(-hrs/48);
+   var fresh=v<50&&hrs<72;if(fresh)x+=6;
+   var ws=words(r),tw=0;ws.forEach(function(w){tw+=t.w["#"+w]||0});
+   x+=clamp(t.c[r.uid]||0,-4,8)+clamp(ws.length?tw/ws.length:0,-3,6)+(fl.indexOf(r.uid)>-1?4:0);
+   x*=0.85+Math.random()*0.3;
+   var seen=sn.indexOf(r.id)>-1;if(seen)x*=0.15;
+   var k=r._c||{};
+   var tr=isTr?isTr(r):!!(k.trending&&(!k.trendUntil||k.trendUntil>now));
+   var bo=isBoost?isBoost(r):!!(k.boostTarget>0&&v<k.boostTarget);
+   var bonus=(tr?30:0)+(bo?25:0)+(feat&&feat(r.uid)?12:0);
+   return{r:r,x:x+(seen?bonus*0.05:bonus),fresh:fresh&&!seen};
+  }).sort(function(a,b){return b.x-a.x});
+  var out=[],n=0;
+  while(items.length){
+   var last=out.slice(-2).map(function(r){return r.uid}),i=-1;
+   /* har 7vi jagah kisi nayi reel ko mauka */
+   if(++n%7===0)i=items.findIndex(function(o){return o.fresh&&last.indexOf(o.r.uid)<0});
+   if(i<0)i=items.findIndex(function(o){return last.indexOf(o.r.uid)<0});
+   out.push(items.splice(i<0?0:i,1)[0].r);
+  }
+  return out;
+ }
+ return{rank:rank,learn:learn};
+})();
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import {getFirestore,collection,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limit,serverTimestamp,increment,onSnapshot,getAggregateFromServer,count} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
@@ -1621,30 +1668,7 @@ const isViral=r=>{
  return pass>=2;
 };
 /* ===== ALGORITHM: har reel ko score milta hai ===== */
-function rankReels(list){
- const now=Date.now(),fl=jget("hanliReelFollowed",[]),sn=jget("hanliReelSeen",[]);
- const score=r=>{
-  const v=r.views||0,l=r.likes||0,c=r.comments||0,s=r.shares||0;
-  const hrs=Math.max(0,(now-(tms(r.createdAt)||now))/3600000);
-  const eng=(l*3+c*5+s*8)/(v+10);                       // quality: dekhne walon me kitno ko pasand aayi
-  const pop=Math.log10(v+l*3+c*5+s*8+1);                // popularity
-  const fresh=(v<30&&hrs<72)?6:0;                       // nayi reel ko pehla mauka (test audience)
-  const fol=fl.includes(r.uid)?4:0;                     // jinhe follow karte ho unki reel upar
-  const pl=r.plays||0;                                  // WATCH TIME signals (kitni der dekha)
-  const avgW=(pl>=3&&r.dur>0)?Math.min(1.5,(r.watchMs/1000/pl)/r.dur):0.5;
-  const compR=pl>=3?(r.completes||0)/pl:0.3;            // kitno ne poori dekhi
-  const skipR=pl>=3?(r.skips||0)/pl:0.3;                // kitno ne turant scroll kar di
-  const repR=pl>=3?(r.replays||0)/pl:0;                 // kitno ne dobara dekhi
-  const watch=avgW*6+compR*6+repR*8-skipR*6;
-  let x=(eng*10+pop+fresh+fol+watch+(isViral(r)?3:0))/Math.pow(hrs/24+1,0.8);  /* viral reel ko extra push (duplicate nahi, bas upar) */  // purani reel ka score dheere dheere ghatta hai
-  const seenIt=sn.includes(r.id);
-  if(seenIt)x*=0.15;                                    // dekhi hui reel neeche
-  x=x*(0.9+Math.random()*0.2);                          // thoda random taaki feed har baar alag lage
-  const bonus=(isTrend(r)?30:0)+(boostLeft(r)?25:0)+(featured.has(r.uid)?12:0);    // OWNER ka control: Trending / Boost (target tak asli logon ko dikhao)
-  return x+(seenIt?bonus*0.05:bonus);
- };
- return list.map(r=>({r:r,x:score(r)})).sort((a,b)=>b.x-a.x).map(o=>o.r);
-}
+function rankReels(list){return HA.rank(list,u=>featured.has(u),isTrend,boostLeft)}
 const uCache={};
 async function getUser(uid){if(uCache[uid])return uCache[uid];let u={};try{const g=await getDoc(doc(db,"reelUsers",uid));if(g.exists())u=g.data()}catch(e){}uCache[uid]=u;return u}
 function hydrateAv(root){
@@ -1744,6 +1768,7 @@ function tapBind(el){
 }
 function heart(el){const h=el.querySelector(".reel-heart");h.classList.remove("pop");void h.offsetWidth;h.classList.add("pop")}
 async function setLike(id,add){
+ HA.learn(reels.find(x=>x.id===id)||allReels.find(x=>x.id===id),add?3:-3);
  let l=jget("hanliReelLiked",[]);l=add?[...l,id]:l.filter(x=>x!==id);jset("hanliReelLiked",l);
  const r=reels.find(x=>x.id===id);if(r)r.likes=Math.max(0,(r.likes||0)+(add?1:-1));
  const el=document.querySelector('.reel[data-id="'+id+'"]');
@@ -1774,6 +1799,7 @@ function endWatch(){
  const ms=Math.round(Math.min(acc,d>0?d*5:acc)*1000);
  const r=reels.find(x=>x.id===w.id);
  if(r){r.watchMs=(r.watchMs||0)+ms;r.plays=(r.plays||0)+1;r.completes=(r.completes||0)+full;r.skips=(r.skips||0)+sk;r.replays=(r.replays||0)+rp;if(d>0)r.dur=Math.round(d)}
+ HA.learn(r,sk?-1:rp?3:full?2:acc>=5?0.5:0);
  const up={watchMs:increment(ms),plays:increment(1),completes:increment(full),skips:increment(sk),replays:increment(rp)};
  if(d>0)up.dur=Math.round(d);
  updateDoc(doc(db,"reels",w.id),up).catch(()=>{});
@@ -1806,7 +1832,7 @@ window.shClose=()=>$("shareSheet").classList.remove("show");
 window.shBack=()=>{$("shFriends").style.display="none";$("shGrid").style.display="grid"};
 async function shCount(){
  if(!shR)return;
- shR.shares=(shR.shares||0)+1;const e=$("rsc-"+shR.id);if(e)e.textContent=shR.shares;
+ HA.learn(shR,5);shR.shares=(shR.shares||0)+1;const e=$("rsc-"+shR.id);if(e)e.textContent=shR.shares;
  try{await updateDoc(doc(db,"reels",shR.id),{shares:increment(1)})}catch(e2){}
 }
 window.shGo=async k=>{
@@ -1922,7 +1948,7 @@ window.reelCmtPost=async()=>{
  try{
   await addDoc(collection(db,"reelComments"),{reelId:id,uid:c.phone,name:c.name,text:t.slice(0,300),createdAt:serverTimestamp()});
   $("cmtInput").value="";
-  const r=reels.find(x=>x.id===id);if(r){r.comments=(r.comments||0)+1;const e=$("rcc-"+id);if(e)e.textContent=r.comments}
+  const r=reels.find(x=>x.id===id);HA.learn(r,4);if(r){r.comments=(r.comments||0)+1;const e=$("rcc-"+id);if(e)e.textContent=r.comments}
   try{await updateDoc(doc(db,"reels",id),{comments:increment(1)})}catch(e){}
   await loadComments(id);
  }catch(e){alert("Comment nahi hua: "+e.message+"\n\nFirebase Rules me reelComments allow karo.")}
@@ -2219,7 +2245,7 @@ let allReels=[],allAt=0,curTab="home";
 try{allReels=(JSON.parse(localStorage.getItem("hanliRC")||"[]")).map(x=>({...x,createdAt:{toMillis:()=>x.t||0}}))}catch(e){allReels=[]}
 async function fetchAll(force){
  if(!force&&allReels.length&&Date.now()-allAt<60000)return allReels;
- const rs=await Promise.all([getDocs(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(50))),loadCtl()]);
+ const rs=await Promise.all([getDocs(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(100))),loadCtl()]);
  allReels=rs[0].docs.map(d=>({id:d.id,...d.data(),_c:ctl[d.id]||null})).filter(r=>!isHidden(r));allAt=Date.now();markTrend();
  try{localStorage.setItem("hanliRC",JSON.stringify(allReels.slice(0,30).map(r=>({id:r.id,uid:r.uid,name:r.name,videoUrl:r.videoUrl,caption:r.caption,likes:r.likes,views:r.views,shares:r.shares,comments:r.comments,t:tms(r.createdAt)}))))}catch(e){}
  return allReels;
@@ -3128,6 +3154,7 @@ if(home&&grid&&search){
  const io=new IntersectionObserver(es=>es.forEach(e=>{
   const box=e.target,v=box.querySelector("video");if(!v)return;
   if(e.isIntersecting&&e.intersectionRatio>=.6){
+   box._in=box._in||Date.now();
    setSrc(v);v.muted=muted;
    if(!SLOW)v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
    clearTimeout(box._vt);if(!SLOW)box._vt=setTimeout(()=>countView(box.dataset.id),2000);
@@ -3135,7 +3162,7 @@ if(home&&grid&&search){
    const all=[...feed.querySelectorAll(".hf-v")],i=all.indexOf(box);
    all.forEach((b,j)=>{if(Math.abs(j-i)>2)unload(b.querySelector("video"))});
    if(all[i+1])setSrc(all[i+1].querySelector("video"));
-  }else{v.pause();clearTimeout(box._vt);clearTimeout(box._st)}
+  }else{if(box._in){const sec=(Date.now()-box._in)/1000;box._in=0;HA.learn(R[box.dataset.id],sec<1.5?-0.5:sec>8?1.5:0.3)}v.pause();clearTimeout(box._vt);clearTimeout(box._st)}
  }),{threshold:[0,.6]});
  const mio=new IntersectionObserver(es=>{if(es[0].isIntersecting)renderMore()},{rootMargin:"700px"});
  function renderMore(){
@@ -3153,10 +3180,10 @@ if(home&&grid&&search){
   const silent=fromCache&&!force;fromCache=false;
   if(!LIST.length)feed.innerHTML=skel();
   try{
-   const rs=await Promise.all([getDocs(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(50))),getDocs(collection(db,"reelControl")).catch(()=>({docs:[]}))]);
+   const rs=await Promise.all([getDocs(query(collection(db,"reels"),orderBy("createdAt","desc"),limit(100))),getDocs(collection(db,"reelControl")).catch(()=>({docs:[]}))]);
    const ctl={};rs[1].docs.forEach(d=>{ctl[d.id]=d.data()});
    const list=rs[0].docs.map(d=>({id:d.id,...d.data(),_c:ctl[d.id]||null})).filter(r=>!(r._c&&r._c.hidden));
-   try{jset("hanliFeedC",{at:Date.now(),list:list.map(r=>({id:r.id,uid:r.uid,name:r.name,videoUrl:r.videoUrl,caption:r.caption||"",likes:r.likes||0,views:r.views||0,shares:r.shares||0,comments:r.comments||0,t:tms(r.createdAt),c:r._c?{trending:r._c.trending,trendUntil:r._c.trendUntil,boostTarget:r._c.boostTarget}:null}))})}catch(e){}
+   try{jset("hanliFeedC",{at:Date.now(),list:list.map(r=>({id:r.id,uid:r.uid,name:r.name,videoUrl:r.videoUrl,caption:r.caption||"",likes:r.likes||0,views:r.views||0,shares:r.shares||0,comments:r.comments||0,plays:r.plays||0,watchMs:r.watchMs||0,completes:r.completes||0,skips:r.skips||0,replays:r.replays||0,dur:r.dur||0,t:tms(r.createdAt),c:r._c?{trending:r._c.trending,trendUntil:r._c.trendUntil,boostTarget:r._c.boostTarget}:null}))})}catch(e){}
    if(silent){
     /* purani saheji feed dikh rahi hai: naye reels aaye hon to sirf ek chhoti patti dikhao */
     const have=new Set(LIST.map(r=>r.id)),fresh=list.filter(r=>!have.has(r.id));
@@ -3164,7 +3191,7 @@ if(home&&grid&&search){
     if(fresh.length){newBtn.textContent="🆕 "+fresh.length+" nayi reel aayi - dekhne ke liye dabao";newBtn.style.display="block"}
    }else{
     newBtn.style.display="none";
-    LIST=mix(list);at=Date.now();pos=0;feed.innerHTML="";
+    LIST=HA.rank(list);at=Date.now();pos=0;feed.innerHTML="";
     if(!LIST.length)feed.innerHTML='<p class="cmt-empty">Abhi koi reel nahi hai.<br>Pehli reel tum daalo!</p>';
     renderMore();
    }
@@ -3230,7 +3257,7 @@ if(home&&grid&&search){
  {const C=jget("hanliFeedC",null);
   if(C&&C.list&&C.list.length&&Date.now()-C.at<900000){
    const cl=C.list.map(r=>Object.assign({},r,{createdAt:{toMillis:()=>r.t||0},_c:r.c||null}));
-   LIST=mix(cl);at=0;pos=0;fromCache=true;feed.innerHTML="";renderMore();
+   LIST=HA.rank(cl);at=0;pos=0;fromCache=true;feed.innerHTML="";renderMore();
   }}
  /* stories wali pattiyon me bhi saheji profile photo turant lagao */
  {const cr=$("creators");
