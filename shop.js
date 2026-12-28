@@ -100,7 +100,7 @@ function listView(){
  view="list";
  const sn=seller&&(PR.find(p=>p.sellerUid===seller)||{}).seller;
  $("hzBody").innerHTML='<div class="hz-sb"><input id="hzQ" placeholder="🔍 Kurti, Saree, Pajama... Kya chahiye?" value="'+esc(q)+'"></div><div class="hz-chips">'+["All"].concat(CATS).map(c=>'<button class="hz-chip'+(c===cat?" on":"")+'" onclick="hz.cat(\''+c+'\')">'+(c==="All"?"Sab":c)+'</button>').join("")+'</div>'
- +(seller?'<div class="hz-sel"><b>🏪 '+esc(sn||"Dukaan")+'</b><button onclick="hz.shareShop()">↗ Share</button><button onclick="hz.seller(\'\')">✖ Sab Dukaan</button></div>':"")
+ +(seller?'<div class="hz-sel"><b>🏪 '+esc(sn||"Dukaan")+(at?'<br><small>📚 '+PR.filter(p=>p.sellerUid===seller).length+' Catalogue</small>':'')+'</b><button onclick="hz.shareShop()">↗ Share</button><button onclick="hz.qr()">🔳 QR</button><button onclick="hz.seller(\'\')">✖ Sab Dukaan</button></div>':"")
  +'<div id="hzGrid" class="hz-grid">'+(PR.length?"":'<div class="hz-sk"></div><div class="hz-sk"></div>')+'</div>';
  $("hzQ").oninput=e=>{q=e.target.value;grid()};
  grid();
@@ -112,8 +112,35 @@ function grid(){
  g.innerHTML=l.map(p=>'<div class="hz-c" onclick="hz.det(\''+p.id+'\')"><img src="'+esc(imgs(p)[0]||"")+'" loading="lazy" alt="" onerror="this.style.visibility=\'hidden\'"><div class="hz-ci"><h4>'+esc(p.name)+'</h4><span class="hz-sl" onclick="event.stopPropagation();hz.seller(\''+esc(p.sellerUid||"")+'\')">🏪 '+esc(p.seller||"Seller")+' ›</span><div class="hz-pr">₹'+p.price+'</div><small>👁️ '+num(p.views)+'</small></div></div>').join("")||(PR.length?'<p class="hz-mu" style="grid-column:1/-1;text-align:center;padding:30px">Koi product nahi mila.</p>':"");
 }
 hz.cat=c=>{cat=c;listView()};
-hz.seller=async u=>{openApp();seller=u||"";if(!PR.length)await load();listView()};
+hz.seller=async u=>{openApp();seller=u||"";cat="All";q="";if(!PR.length)await load();listView()};
 hz.shareShop=async()=>{if(!seller)return;const l=REEL+"?shop="+seller,sn=(PR.find(p=>p.sellerUid===seller)||{}).seller||"Dukaan",t="🏪 "+sn+" Ka Catalogue\n👇 Saare products yahan dekho:\n"+l;try{if(navigator.share)await navigator.share({title:sn,text:t});else window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}catch(e){}};
+
+/* ===== DUKAAN KA QR + install patti shop ke upar ===== */
+{const st=document.createElement("style");
+st.textContent="body:has(#hzApp.on) #pwaBar{z-index:10010!important;bottom:12px!important}body:has(#pwaBar) #hzBody{padding-bottom:120px}";
+document.head.appendChild(st);}
+hz.qr=()=>{
+ if(!seller||!window.HQR)return;
+ const link=REEL+"?shop="+seller,sn=(PR.find(p=>p.sellerUid===seller)||{}).seller||"Dukaan";
+ const qr=new window.HQR(-1,0);qr.addData(link);qr.make();
+ const n=qr.getModuleCount(),cell=Math.floor(560/(n+8)),w=cell*(n+8),pad=(640-w)/2;
+ const cv=document.createElement("canvas");cv.width=640;cv.height=760;
+ const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,640,760);g.fillStyle="#0B3D2E";
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))g.fillRect(pad+(c+4)*cell,pad+(r+4)*cell,cell,cell);
+ g.textAlign="center";g.font="bold 34px Arial";g.fillText(sn,320,680,600);
+ g.font="24px Arial";g.fillText("Scan karo, dukaan dekho - Hanli Reel",320,725,600);
+ const m=document.createElement("div");
+ m.style.cssText="position:fixed;inset:0;z-index:10014;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px";
+ cv.style.cssText="width:100%;max-width:300px;border-radius:14px";
+ const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.style.cssText="width:100%;max-width:300px;background:#fff;color:#0B3D2E";b.onclick=f;return b};
+ let file=null;cv.toBlob(b=>{if(b)file=new File([b],"meri-dukaan-qr.png",{type:"image/png"})});
+ m.append(cv,btn("⬇️ QR Share / Save",async()=>{
+  if(!file)return;
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:sn});return}}catch(e){if(e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+ }),btn("✖ Band Karo",()=>m.remove()));
+ document.body.appendChild(m);
+};
 
 /* ===== PRODUCT DETAIL ===== */
 hz.det=async id=>{
