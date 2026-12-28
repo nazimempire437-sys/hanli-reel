@@ -1,7 +1,7 @@
 /* ===== HANLI REEL - SHOP (Bazaar ka shopping system ab isi ऐप ke andar) ===== */
 import {getApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import {getFirestore,collection,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,query,where,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import {getFirestore,collection,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,query,where,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 const db=getFirestore(getApp()),auth=getAuth(getApp());
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -12,6 +12,8 @@ const imgs=p=>p.images&&p.images.length?p.images:(p.image?[p.image]:[]);
 const ms=x=>{try{return x&&x.toMillis?x.toMillis():0}catch(e){return 0}};
 const num=n=>{n=Number(n||0);return n>=1000?(n/1000).toFixed(1).replace(/\.0$/,"")+"k":String(n)};
 const comm=pr=>{let c=Math.round(pr*0.15);if(c<50)c=50;if(pr<50)c=pr;return{c:c,s:pr-c}};
+const ini=n=>esc((String(n||"?").trim()[0]||"?").toUpperCase());
+const FOL=()=>jget("hanliFollowed",[]);
 const genOtp=()=>String(1000+(crypto.getRandomValues(new Uint32Array(1))[0]%9000));
 const toast=m=>{const t=$("toast");if(!t){alert(m);return}t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>{t.style.display="none"},2400)};
 const OWNER_UPI="8850523876-2@axl",OWNER_NAME="Hanli Bzr",WHATSAPP="918850523876",RETURN_DAYS=3;
@@ -19,7 +21,7 @@ const REEL=location.origin+location.pathname;
 const ZONES=["Dhavai Nagar","Kidwai Nagar","Lakhipura","Kaanch Ke Pul","Ahmad Nagar","Gali No. 16 / Lakhipura Road","Islamabad","Bhumiya Ke Pul","Tala Factory","Shyam Nagar","100 Futa","Asiyana Colony","Tarapuri","60 Futa","Jamia Chowk","Dusra Area"];
 const CATS=["Kurti","Saree","Suit","Jeans","Pants","Lehenga","Other"];
 window.hz={};
-let PR=[],at=0,cat="All",q="",seller="",cur=null,size="",pend=null,geo=null,view="list",trk=null,lastOrder=null,leaf=null;
+let FC={},VW=new Set(),rv=null,PR=[],at=0,cat="All",q="",seller="",cur=null,size="",pend=null,geo=null,view="list",trk=null,lastOrder=null,leaf=null;
 
 /* ===== STYLE ===== */
 {const st=document.createElement("style");st.textContent=`
@@ -63,11 +65,24 @@ let PR=[],at=0,cat="All",q="",seller="",cur=null,size="",pend=null,geo=null,view
 #hzTrk{display:none;position:fixed;inset:0;z-index:10013;background:#fff;flex-direction:column}#hzTrk.on{display:flex}#hzMap{flex:1;min-height:240px;background:#E5E7EB}#hzTrkI{padding:12px 14px;border-top:1px solid #eee;font-size:14px;line-height:1.6;max-height:42vh;overflow-y:auto}
 #hzApp select,#hzFlow select,#hzApp input[type=text],#hzApp input:not([type]),#hzApp input[type=tel],#hzFlow input:not([type=checkbox]):not([type=radio]){width:100%;padding:13px;margin:7px 0;border:1px solid #E5E7EB;border-radius:10px;font-size:15px;background:#fff}
 .hz-sk{height:180px;margin:10px 12px;border-radius:12px;background:linear-gradient(90deg,#eee,#f8f8f8,#eee);background-size:200% 100%;animation:hzs 1.2s linear infinite}@keyframes hzs{to{background-position:-200% 0}}
+#hzRev{z-index:10014}
+.hz-meta{display:flex;gap:10px;font-size:11px;color:#6B7280;margin-top:3px;flex-wrap:wrap}.hz-meta span{white-space:nowrap}
+.hz-fm{background:#0B3D2E;color:#fff;font-size:11px;font-weight:800;padding:5px 12px;border-radius:20px;margin-top:6px}.hz-fm.on{background:#E4F1EA;color:#0B7A3E;border:1px solid #BFDDCB}
+.hz-shop{background:#0B3D2E;color:#fff;margin:0 12px 12px;border-radius:16px;padding:16px;border-bottom:3px solid #C9A227}
+.hz-shr{display:flex;gap:12px;align-items:center}.hz-shr h3{font-size:18px}.hz-shr p{font-size:12px;color:#CFE3DA}
+.hz-av{width:46px;height:46px;border-radius:50%;background:#C9A227;color:#0B3D2E;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}.hz-av.sm{width:34px;height:34px;font-size:15px;background:#0B3D2E;color:#fff}
+.hz-stt{display:flex;margin:14px 0 8px;text-align:center}.hz-stt div{flex:1}.hz-stt b{display:block;font-size:19px}.hz-stt span{font-size:11px;color:#CFE3DA}
+.hz-sbt{display:flex;gap:8px;margin-top:10px}.hz-sbt button{flex:1;background:rgba(255,255,255,.16);color:#fff;padding:10px 4px;font-size:13px;font-weight:700}.hz-sbt button.on{background:#E4F1EA;color:#0B5B3A}
+.hz-all{width:100%;background:transparent;color:#CFE3DA;margin-top:8px;font-size:12px;padding:6px}
+.hz-rsum{display:flex;gap:14px;justify-content:center;font-weight:700;font-size:14px;padding:10px;background:#F6F6F3;border-bottom:1px solid #E7E5DE;flex-shrink:0}
+.hz-rv{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid #F0EEE8;align-items:flex-start}.hz-rv p{font-size:14px;margin-top:4px;word-break:break-word}
+.hz-del{background:none;font-size:16px;padding:6px}
+.hz-rbar{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #E7E5DE;background:#fff;flex-shrink:0}.hz-moods{display:flex;gap:6px;margin-bottom:8px}
 `;document.head.appendChild(st)}
 
 /* ===== DOM ===== */
 {const r=document.createElement("div");
- r.innerHTML='<div id="hzApp"><div class="hz-top"><button id="hzBack">←</button><b>🛍️ Hanli Shop</b><button id="hzOrd">📦 Mere Orders</button></div><div id="hzBody"></div></div><div id="hzDet" class="hz-ov"></div><div id="hzFlow" class="hz-ov"></div><div id="hzTrk"><div class="hz-dt"><button onclick="hz.trkClose()">←</button><b id="hzTrkT">Courier</b></div><div id="hzMap"></div><div id="hzTrkI"></div></div>';
+ r.innerHTML='<div id="hzApp"><div class="hz-top"><button id="hzBack">←</button><b>🛍️ Hanli Shop</b><button id="hzOrd">📦 Mere Orders</button></div><div id="hzBody"></div></div><div id="hzDet" class="hz-ov"></div><div id="hzFlow" class="hz-ov"></div><div id="hzRev" class="hz-ov"></div><div id="hzTrk"><div class="hz-dt"><button onclick="hz.trkClose()">←</button><b id="hzTrkT">Courier</b></div><div id="hzMap"></div><div id="hzTrkI"></div></div>';
  document.body.appendChild(r)}
 
 /* ===== OPEN / CLOSE ===== */
@@ -77,13 +92,13 @@ function openApp(){
  document.querySelectorAll("video").forEach(v=>{try{v.pause()}catch(e){}});
  try{history.pushState({hz:1},"")}catch(e){}
 }
-function closeApp(){["hzDet","hzFlow"].forEach(i=>$(i).classList.remove("on"));hz.trkClose();$("hzApp").classList.remove("on");document.body.style.overflow=""}
+function closeApp(){["hzDet","hzFlow","hzRev"].forEach(i=>$(i).classList.remove("on"));rv=null;hz.trkClose();$("hzApp").classList.remove("on");document.body.style.overflow=""}
 window.addEventListener("popstate",()=>{if($("hzApp").classList.contains("on"))closeApp()});
 $("hzBack").onclick=()=>{if(view==="orders"||seller){seller="";listView()}else closeApp()};
 $("hzOrd").onclick=()=>ordersView();
 hz.open=async()=>{openApp();listView();await load();grid()};
 hz.flowClose=()=>$("hzFlow").classList.remove("on");
-hz.detClose=()=>$("hzDet").classList.remove("on");
+hz.detClose=()=>{$("hzDet").classList.remove("on");if(view==="list")grid()};
 
 /* ===== PRODUCTS ===== */
 function rank(list){
@@ -93,54 +108,28 @@ function rank(list){
 }
 async function load(force){
  if(!force&&PR.length&&Date.now()-at<120000)return;
- try{const s=await getDocs(query(collection(db,"products"),where("approved","==",true)));PR=rank(s.docs.map(d=>({id:d.id,...d.data()})));at=Date.now()}
+ try{const s=await getDocs(query(collection(db,"products"),where("approved","==",true)));PR=rank(s.docs.map(d=>({id:d.id,...d.data()})));at=Date.now();try{const ss=await getDocs(collection(db,"sellers"));ss.forEach(d=>{FC[d.id]=Number(d.data().followers||0)})}catch(e2){}}
  catch(e){$("hzBody").innerHTML='<p class="hz-mu" style="padding:20px">'+esc(e.message)+'</p>'}
 }
 function listView(){
  view="list";
  const sn=seller&&(PR.find(p=>p.sellerUid===seller)||{}).seller;
  $("hzBody").innerHTML='<div class="hz-sb"><input id="hzQ" placeholder="🔍 Kurti, Saree, Pajama... Kya chahiye?" value="'+esc(q)+'"></div><div class="hz-chips">'+["All"].concat(CATS).map(c=>'<button class="hz-chip'+(c===cat?" on":"")+'" onclick="hz.cat(\''+c+'\')">'+(c==="All"?"Sab":c)+'</button>').join("")+'</div>'
- +(seller?'<div class="hz-sel"><b>🏪 '+esc(sn||"Dukaan")+(at?'<br><small>📚 '+PR.filter(p=>p.sellerUid===seller).length+' Catalogue</small>':'')+'</b><button onclick="hz.shareShop()">↗ Share</button><button onclick="hz.qr()">🔳 QR</button><button onclick="hz.seller(\'\')">✖ Sab Dukaan</button></div>':"")
+ +(seller?shopHead():"")
  +'<div id="hzGrid" class="hz-grid">'+(PR.length?"":'<div class="hz-sk"></div><div class="hz-sk"></div>')+'</div>';
  $("hzQ").oninput=e=>{q=e.target.value;grid()};
  grid();
+ if(seller)shopStats();
 }
 function grid(){
  const g=$("hzGrid");if(!g||view!=="list")return;
  const t=q.trim().toLowerCase();
  const l=PR.filter(p=>(cat==="All"||p.category===cat)&&(!seller||p.sellerUid===seller)&&(!t||(p.name||"").toLowerCase().includes(t)||(p.category||"").toLowerCase().includes(t)||(p.seller||"").toLowerCase().includes(t)));
- g.innerHTML=l.map(p=>'<div class="hz-c" onclick="hz.det(\''+p.id+'\')"><img src="'+esc(imgs(p)[0]||"")+'" loading="lazy" alt="" onerror="this.style.visibility=\'hidden\'"><div class="hz-ci"><h4>'+esc(p.name)+'</h4><span class="hz-sl" onclick="event.stopPropagation();hz.seller(\''+esc(p.sellerUid||"")+'\')">🏪 '+esc(p.seller||"Seller")+' ›</span><div class="hz-pr">₹'+p.price+'</div><small>👁️ '+num(p.views)+'</small></div></div>').join("")||(PR.length?'<p class="hz-mu" style="grid-column:1/-1;text-align:center;padding:30px">Koi product nahi mila.</p>':"");
+ g.innerHTML=l.map(p=>'<div class="hz-c" onclick="hz.det(\''+p.id+'\')"><img src="'+esc(imgs(p)[0]||"")+'" loading="lazy" alt="" onerror="this.style.visibility=\'hidden\'"><div class="hz-ci"><h4>'+esc(p.name)+'</h4><span class="hz-sl" onclick="event.stopPropagation();hz.seller(\''+esc(p.sellerUid||"")+'\')">🏪 '+esc(p.seller||"Seller")+' ›</span><div class="hz-pr">₹'+p.price+'</div><div class="hz-meta"><span>👁️ '+num(p.views)+'</span><span>👥 '+num(FC[p.sellerUid]||0)+'</span><span onclick="event.stopPropagation();hz.rev(\'product\',\''+p.id+'\')">💬 <b class="hz-cc" data-p="'+p.id+'">'+num(p.comments)+'</b></span></div><button class="hz-fm'+(FOL().includes(p.sellerUid)?" on":"")+'" onclick="event.stopPropagation();hz.follow(\''+esc(p.sellerUid||"")+'\',this)">'+(FOL().includes(p.sellerUid)?"✓ Following":"+ Follow")+'</button></div></div>').join("")||(PR.length?'<p class="hz-mu" style="grid-column:1/-1;text-align:center;padding:30px">Koi product nahi mila.</p>':"");
 }
 hz.cat=c=>{cat=c;listView()};
-hz.seller=async u=>{openApp();seller=u||"";cat="All";q="";if(!PR.length)await load();listView()};
+hz.seller=async u=>{openApp();seller=u||"";if(!PR.length)await load();listView()};
 hz.shareShop=async()=>{if(!seller)return;const l=REEL+"?shop="+seller,sn=(PR.find(p=>p.sellerUid===seller)||{}).seller||"Dukaan",t="🏪 "+sn+" Ka Catalogue\n👇 Saare products yahan dekho:\n"+l;try{if(navigator.share)await navigator.share({title:sn,text:t});else window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}catch(e){}};
-
-/* ===== DUKAAN KA QR + install patti shop ke upar ===== */
-{const st=document.createElement("style");
-st.textContent="body:has(#hzApp.on) #pwaBar{z-index:10010!important;bottom:12px!important}body:has(#pwaBar) #hzBody{padding-bottom:120px}";
-document.head.appendChild(st);}
-hz.qr=()=>{
- if(!seller||!window.HQR)return;
- const link=REEL+"?shop="+seller,sn=(PR.find(p=>p.sellerUid===seller)||{}).seller||"Dukaan";
- const qr=new window.HQR(-1,0);qr.addData(link);qr.make();
- const n=qr.getModuleCount(),cell=Math.floor(560/(n+8)),w=cell*(n+8),pad=(640-w)/2;
- const cv=document.createElement("canvas");cv.width=640;cv.height=760;
- const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,640,760);g.fillStyle="#0B3D2E";
- for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))g.fillRect(pad+(c+4)*cell,pad+(r+4)*cell,cell,cell);
- g.textAlign="center";g.font="bold 34px Arial";g.fillText(sn,320,680,600);
- g.font="24px Arial";g.fillText("Scan karo, dukaan dekho - Hanli Reel",320,725,600);
- const m=document.createElement("div");
- m.style.cssText="position:fixed;inset:0;z-index:10014;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px";
- cv.style.cssText="width:100%;max-width:300px;border-radius:14px";
- const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.style.cssText="width:100%;max-width:300px;background:#fff;color:#0B3D2E";b.onclick=f;return b};
- let file=null;cv.toBlob(b=>{if(b)file=new File([b],"meri-dukaan-qr.png",{type:"image/png"})});
- m.append(cv,btn("⬇️ QR Share / Save",async()=>{
-  if(!file)return;
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:sn});return}}catch(e){if(e.name==="AbortError")return}
-  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
- }),btn("✖ Band Karo",()=>m.remove()));
- document.body.appendChild(m);
-};
 
 /* ===== PRODUCT DETAIL ===== */
 hz.det=async id=>{
@@ -148,11 +137,10 @@ hz.det=async id=>{
  if(!p){try{const g=await getDoc(doc(db,"products",id));if(g.exists())p={id:id,...g.data()}}catch(e){}}
  if(!p){toast("Product nahi mila");return}
  openApp();if(!$("hzBody").innerHTML){listView();load().then(()=>grid())}
- cur=p;size=(p.sizes||["Free Size"])[0];
+ cur=p;p.views=Number(p.views||0)+1;VW.add(id);updateDoc(doc(db,"products",id),{views:increment(1)}).catch(()=>{});size=(p.sizes||["Free Size"])[0];
  const im=imgs(p),sz=p.sizes||["Free Size"];
- $("hzDet").innerHTML='<div class="hz-dt"><button onclick="hz.detClose()">←</button><b>'+esc(p.name)+'</b></div><div class="hz-dbody"><img id="hzBig" src="'+esc(im[0]||"")+'" alt=""><div class="hz-th">'+im.map((s,i)=>'<img src="'+esc(s)+'" class="'+(i?"":"on")+'" onclick="hz.big('+i+',this)" alt="">').join("")+'</div><div class="hz-info"><div class="hz-pr big">₹'+p.price+'</div><h3>'+esc(p.name)+'</h3><p class="hz-mu">Wahi seller rate • '+im.length+' photo</p><span class="hz-sl" style="font-size:13px" onclick="hz.detClose();hz.seller(\''+esc(p.sellerUid||"")+'\')">🏪 '+esc(p.seller||"Seller")+(p.city?" • "+esc(p.city):"")+' ›</span><b class="hz-lb">Size Chuno</b><div class="hz-sz">'+sz.map(s=>'<button class="hz-szb'+(s===size?" on":"")+'" data-s="'+esc(s)+'" onclick="hz.size(this)">'+esc(s)+'</button>').join("")+'</div></div></div><div class="hz-bar"><button class="hz-sec" onclick="hz.shareProd()">↗ Share</button><button class="hz-buy" onclick="hz.order()">🛍️ Order Karo</button></div>';
+ $("hzDet").innerHTML='<div class="hz-dt"><button onclick="hz.detClose()">←</button><b>'+esc(p.name)+'</b></div><div class="hz-dbody"><img id="hzBig" src="'+esc(im[0]||"")+'" alt=""><div class="hz-th">'+im.map((s,i)=>'<img src="'+esc(s)+'" class="'+(i?"":"on")+'" onclick="hz.big('+i+',this)" alt="">').join("")+'</div><div class="hz-info"><div class="hz-pr big">₹'+p.price+'</div><h3>'+esc(p.name)+'</h3><p class="hz-mu">Wahi seller rate • '+im.length+' photo</p><span class="hz-sl" style="font-size:13px" onclick="hz.detClose();hz.seller(\''+esc(p.sellerUid||"")+'\')">🏪 '+esc(p.seller||"Seller")+(p.city?" • "+esc(p.city):"")+' ›</span><p class="hz-mu">👁️ '+num(p.views)+' views • 👥 '+num(FC[p.sellerUid]||0)+' followers</p><button class="hz-sec" style="width:100%;margin:6px 0 0" onclick="hz.rev(\'product\',\''+p.id+'\')">💬 Reviews / Chat (<span class="hz-cc" data-p="'+p.id+'">'+num(p.comments)+'</span>)</button><b class="hz-lb">Size Chuno</b><div class="hz-sz">'+sz.map(s=>'<button class="hz-szb'+(s===size?" on":"")+'" data-s="'+esc(s)+'" onclick="hz.size(this)">'+esc(s)+'</button>').join("")+'</div></div></div><div class="hz-bar"><button class="hz-sec" onclick="hz.shareProd()">↗ Share</button><button class="hz-buy" onclick="hz.order()">🛍️ Order Karo</button></div>';
  $("hzDet").classList.add("on");
- updateDoc(doc(db,"products",id),{views:increment(1)}).catch(()=>{});
 };
 hz.big=(i,el)=>{if(!cur)return;$("hzBig").src=imgs(cur)[i];document.querySelectorAll(".hz-th img").forEach(x=>x.classList.remove("on"));el.classList.add("on")};
 hz.size=el=>{size=el.dataset.s;document.querySelectorAll(".hz-szb").forEach(b=>b.classList.remove("on"));el.classList.add("on")};
@@ -207,7 +195,7 @@ hz.go=async()=>{
   const r=await addDoc(collection(db,"orders"),{customerUid:uid,otpRequired:true,productId:p.id,productName:p.name,price:p.price,size:sz,seller:p.seller,sellerUid:p.sellerUid,sellerId:p.sellerId,sellerMobile:p.sellerMobile||"",city:p.city||"",customerName:c.name,customerPhone:c.phone,customerAddress:s.address,customerZone:s.zone||"",customerLat:(s.lat!=null?s.lat:null),customerLng:(s.lng!=null?s.lng:null),commission:cm.c,sellerGets:cm.s,status:"Pending",paymentMethod:pay,paymentStatus:pay==="UPI"?"Awaiting UTR":"COD",utr:"",productImage:imgs(p)[0]||"",createdAt:serverTimestamp()});
   docId=r.id;
   try{await setDoc(doc(db,"orderOtps",r.id),{otp:otp,customerUid:uid,at:Date.now()});try{localStorage.setItem("hanliOtp_"+r.id,otp)}catch(e3){}}catch(e2){toast("Delivery Code nahi ban paya: "+e2.message)}
-  updateDoc(doc(db,"products",p.id),{orders:increment(1)}).catch(()=>{});
+  updateDoc(doc(db,"products",p.id),{orders:increment(1)}).catch(()=>{});if(!VW.has(p.id)){VW.add(p.id);p.views=Number(p.views||0)+1;updateDoc(doc(db,"products",p.id),{views:increment(1)}).catch(()=>{})}
  }catch(e){alert("⚠️ Order server pe save nahi hua: "+e.message+"\n\nWhatsApp pe order bhej do, owner dekh lega.")}
  lastOrder={p:p,size:sz,pay:pay,oid:oid,docId:docId,c:c,s:s,cm:cm,utr:""};
  pend=null;doneStep();
@@ -347,6 +335,87 @@ async function tick(){
  $("hzTrkI").innerHTML=h;
 }
 
+/* ===== DUKAAN FOLLOW + FOLLOWERS ===== */
+function shopHead(){
+ const sp=PR.filter(p=>p.sellerUid===seller),f=sp[0]||{},tv=sp.reduce((a,p)=>a+Number(p.views||0),0),fl=FOL().includes(seller);
+ return '<div class="hz-shop"><div class="hz-shr"><span class="hz-av">'+ini(f.seller)+'</span><div style="flex:1;min-width:0"><h3>🏪 '+esc(f.seller||"Dukaan")+'</h3><p>'+(f.city?"📍 "+esc(f.city)+" • ":"")+esc(f.sellerId||"")+'</p></div></div><div class="hz-stt"><div><b id="hzSF">'+num(FC[seller]||0)+'</b><span>Followers</span></div><div><b>'+sp.length+'</b><span>Catalogue</span></div><div><b>'+num(tv)+'</b><span>Views</span></div></div><div id="hzSR" style="text-align:center;font-size:13px;color:#CFE3DA;min-height:18px"></div><div class="hz-sbt"><button id="hzFB" class="'+(fl?"on":"")+'" onclick="hz.follow(\''+esc(seller)+'\')">'+(fl?"✓ Following":"+ Follow Dukaan")+'</button><button onclick="hz.rev(\'seller\',\''+esc(seller)+'\')">⭐ Reviews</button><button onclick="hz.shareShop()">↗ Share</button></div><button class="hz-all" onclick="hz.seller(\'\')">✖ Sab Dukaan Dekho</button></div>';
+}
+async function shopStats(){
+ const u=seller;
+ if(FC[u]===undefined){try{const g=await getDoc(doc(db,"sellers",u));if(g.exists()){FC[u]=Number(g.data().followers||0);const e=$("hzSF");if(e)e.textContent=num(FC[u])}}catch(e){}}
+ try{
+  const s=await getDocs(query(collection(db,"productComments"),where("sellerUid","==",u)));
+  const cnt={good:0,ok:0,bad:0};let n=0;s.forEach(d=>{n++;const m=d.data().mood;if(cnt[m]!==undefined)cnt[m]++});
+  const e=$("hzSR");if(e&&seller===u)e.textContent=n?("👍 "+cnt.good+"  😐 "+cnt.ok+"  👎 "+cnt.bad+"  •  💬 "+n+" raay"):"Abhi koi raay nahi aayi";
+ }catch(e){}
+}
+hz.follow=async(uid,btn)=>{
+ if(!uid)return;
+ const c=me();
+ if(!c||!c.phone){alert("Dukaan ko Follow karne ke liye pehle Login karo!");closeApp();if(window.showTab)window.showTab("prof");return}
+ if(btn)btn.disabled=true;
+ let l=FOL();const had=l.includes(uid);
+ l=had?l.filter(x=>x!==uid):l.concat(uid);jset("hanliFollowed",l);
+ FC[uid]=Math.max(0,(FC[uid]||0)+(had?-1:1));
+ try{await updateDoc(doc(db,"sellers",uid),{followers:increment(had?-1:1)})}
+ catch(e){try{const g=await getDoc(doc(db,"sellers",uid));if(g.exists())await updateDoc(doc(db,"sellers",uid),{followers:Math.max(0,Number(g.data().followers||0)+(had?-1:1))})}catch(e2){}}
+ if(btn)btn.disabled=false;
+ if(view==="list")grid();
+ const sf=$("hzSF");if(sf&&seller===uid)sf.textContent=num(FC[uid]);
+ const fb=$("hzFB");if(fb&&seller===uid){fb.className=had?"":"on";fb.textContent=had?"+ Follow Dukaan":"✓ Following"}
+ toast(had?"Unfollow ho gaya":"✅ Follow ho gaya! Ab followers: "+FC[uid]);
+};
+
+/* ===== REVIEWS / CHAT (product + dukaan) ===== */
+const MOOD={good:"👍 Mast Hai",ok:"😐 Theek Hai",bad:"👎 Bekaar"};
+const dshort=x=>{try{const d=x.toDate();return d.getDate()+"/"+(d.getMonth()+1)}catch(e){return "abhi"}};
+hz.rev=(type,id)=>{
+ let sellerUid="",pname="",title="";
+ if(type==="product"){const p=PR.find(x=>x.id===id)||(cur&&cur.id===id?cur:null);sellerUid=p?(p.sellerUid||""):"";pname=p?p.name:"";title="💬 "+(pname||"Product")+" - Reviews"}
+ else{const p=PR.find(x=>x.sellerUid===id);title="⭐ "+((p&&p.seller)||"Dukaan")+" - Reviews"}
+ rv={type:type,id:id,sellerUid:sellerUid,pname:pname,mood:"good"};
+ $("hzRev").innerHTML='<div class="hz-dt"><button onclick="hz.revClose()">←</button><b>'+esc(title)+'</b></div><div id="hzRS"></div><div id="hzRL" class="hz-dbody"><div class="hz-sk"></div></div>'+(type==="product"?'<div class="hz-rbar"><div class="hz-moods">'+["good","ok","bad"].map(m=>'<button class="hz-chip'+(m==="good"?" on":"")+'" data-m="'+m+'" onclick="hz.mood(this)">'+MOOD[m]+'</button>').join("")+'</div><div style="display:flex;gap:8px"><input id="hzRI" maxlength="300" placeholder="Product kaisa hai? Apni raay likho..." style="margin:0"><button class="hz-buy" style="width:auto;margin:0;padding:12px 18px" id="hzRB" onclick="hz.revPost()">Bhejo</button></div><p class="hz-mu">Raay likhne ke liye Login zaroori hai. Sirf naam dikhta hai, mobile number nahi.</p></div>':"");
+ $("hzRev").classList.add("on");revLoad();
+};
+hz.revClose=()=>{$("hzRev").classList.remove("on");rv=null};
+hz.mood=el=>{if(!rv)return;rv.mood=el.dataset.m;document.querySelectorAll(".hz-moods .hz-chip").forEach(b=>b.classList.toggle("on",b===el))};
+async function revLoad(){
+ const ctx=rv;if(!ctx)return;
+ try{
+  const s=await getDocs(query(collection(db,"productComments"),where(ctx.type==="product"?"productId":"sellerUid","==",ctx.id)));
+  if(rv!==ctx)return;
+  const a=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>ms(y.createdAt)-ms(x.createdAt));
+  const cnt={good:0,ok:0,bad:0};a.forEach(c=>{if(cnt[c.mood]!==undefined)cnt[c.mood]++});
+  $("hzRS").innerHTML=a.length?'<div class="hz-rsum"><span>👍 '+cnt.good+'</span><span>😐 '+cnt.ok+'</span><span>👎 '+cnt.bad+'</span><span style="color:#6B7280">💬 '+a.length+' raay</span></div>':"";
+  const my=auth.currentUser?auth.currentUser.uid:"";
+  $("hzRL").innerHTML=a.length?a.map(c=>'<div class="hz-rv"><span class="hz-av sm">'+ini(c.name)+'</span><div style="flex:1;min-width:0"><b>'+esc(c.name)+'</b> <span class="hz-bd">'+(MOOD[c.mood]||"")+'</span> <small class="hz-mu">'+dshort(c.createdAt)+'</small>'+(ctx.type==="seller"&&c.productName?'<div class="hz-mu">📦 '+esc(c.productName)+'</div>':"")+'<p>'+esc(c.text)+'</p></div>'+((my&&c.authorUid===my)?'<button class="hz-del" onclick="hz.revDel(\''+c.id+'\')">🗑️</button>':"")+'</div>').join(""):'<p class="hz-mu" style="text-align:center;padding:30px">Abhi koi raay nahi hai.<br>'+(ctx.type==="product"?"Is product ke baare me pehli raay aap likho!":"Is dukaan ke products par abhi koi raay nahi aayi.")+'</p>';
+ }catch(e){if(rv===ctx)$("hzRL").innerHTML='<p class="hz-mu" style="padding:20px">'+esc(e.message)+'</p>'}
+}
+function ccBump(pid,d){
+ const p=PR.find(x=>x.id===pid)||(cur&&cur.id===pid?cur:null);if(p)p.comments=Math.max(0,Number(p.comments||0)+d);
+ document.querySelectorAll('.hz-cc[data-p="'+pid+'"]').forEach(e=>{e.textContent=num(p?p.comments:0)});
+ updateDoc(doc(db,"products",pid),{comments:increment(d)}).catch(()=>{});
+}
+hz.revPost=async()=>{
+ const c=me();
+ if(!c||!c.phone){alert("Raay likhne ke liye pehle Login karo!");hz.revClose();closeApp();if(window.showTab)window.showTab("prof");return}
+ if(!rv||rv.type!=="product")return;
+ const t=$("hzRI").value.trim();if(!t)return;
+ const b=$("hzRB");b.disabled=true;
+ try{
+  if(!auth.currentUser){try{await signInAnonymously(auth)}catch(e0){}}
+  await addDoc(collection(db,"productComments"),{productId:rv.id,sellerUid:rv.sellerUid||"",productName:rv.pname||"",authorUid:auth.currentUser?auth.currentUser.uid:"",name:String(c.name||"Customer").slice(0,40),mood:rv.mood,text:t.slice(0,300),createdAt:serverTimestamp()});
+  $("hzRI").value="";ccBump(rv.id,1);await revLoad();
+ }catch(e){alert("Raay nahi gayi: "+e.message)}
+ b.disabled=false;
+};
+hz.revDel=async cid=>{
+ if(!confirm("Apni ye raay delete karni hai?"))return;
+ const pid=rv&&rv.type==="product"?rv.id:null;
+ try{const g=await getDoc(doc(db,"productComments",cid));const pp=g.exists()?g.data().productId:pid;await deleteDoc(doc(db,"productComments",cid));if(pp)ccBump(pp,-1);await revLoad()}
+ catch(e){alert("Delete nahi hua: "+e.message)}
+};
+
 /* ===== APP ME JODNA: header ka "Bazaar" button, reel ke Shop button, share links ===== */
 {const a=document.querySelector('.top-r a[href*="hanli-bzr2"]');
  if(a){a.removeAttribute("href");a.textContent="🛍️ Shop";a.style.cursor="pointer";a.onclick=e=>{e.preventDefault();hz.open()}}}
@@ -360,4 +429,4 @@ async function tick(){
  }}
 {const qs=new URLSearchParams(location.search);
  if(qs.get("shop"))setTimeout(()=>hz.seller(qs.get("shop")),900);
- else if(qs.get("product"))setTimeout(async()=>{openApp();listView();await load();hz.det(qs.get("product"))},900);}
+ else if(qs.get("product"))setTimeout(async()=>{openApp();listView();await load();hz.det(qs.get("product"))},900);} 
