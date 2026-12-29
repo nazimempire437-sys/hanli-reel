@@ -34,9 +34,9 @@ let FC={},VW=new Set(),rv=null,PR=[],at=0,cat="All",q="",seller="",cur=null,size
 .hz-chips{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 10px;scrollbar-width:none}.hz-chips::-webkit-scrollbar{display:none}
 .hz-chip{white-space:nowrap;background:#fff;border:1px solid #E7E5DE;color:#374151;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600}.hz-chip.on{background:#0B3D2E;color:#fff;border-color:#0B3D2E}
 .hz-sel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 12px 8px;padding:10px 12px;background:#0B3D2E;color:#fff;border-radius:12px;font-size:13px}.hz-sel b{flex:1}.hz-sel button{background:rgba(255,255,255,.18);color:#fff;padding:6px 10px;font-size:12px}
-.hz-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 12px}
-.hz-c{background:#fff;border:1px solid #E7E5DE;border-radius:12px;overflow:hidden;cursor:pointer}.hz-c img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#EEE}
-.hz-ci{padding:8px}.hz-ci h4{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hz-ci small{font-size:11px;color:#6B7280}
+.hz-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;padding:0;background:#E9E8E3;border-top:1px solid #E9E8E3}
+.hz-c{background:#fff;border:0;border-radius:0;overflow:hidden;cursor:pointer}.hz-c img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#EEE}
+.hz-ci{padding:8px 10px 12px}.hz-ci h4{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hz-ci small{font-size:11px;color:#6B7280}
 .hz-sl{display:block;font-size:11px;color:#0B3D2E;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0}
 .hz-pr{font-weight:800;font-size:16px}.hz-pr.big{font-size:24px}
 .hz-mu{font-size:12px;color:#6B7280;margin:4px 0}
@@ -429,4 +429,4 @@ hz.revDel=async cid=>{
  }}
 {const qs=new URLSearchParams(location.search);
  if(qs.get("shop"))setTimeout(()=>hz.seller(qs.get("shop")),900);
- else if(qs.get("product"))setTimeout(async()=>{openApp();listView();await load();hz.det(qs.get("product"))},900);} 
+ else if(qs.get("product"))setTimeout(async()=>{openApp();listView();await load();hz.det(qs.get("product"))},900);}

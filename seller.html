@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Hanli Bzr Seller Panel</title>
+<style>
+:root{--g:#0B3D2E;--g2:#14543F;--gold:#C9A227;--bg:#F6F6F3;--line:#E7E5DE;--tx:#1A1A1A;--mu:#6B7280}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:84px;font-size:14px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+header{background:var(--g);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;border-bottom:2px solid var(--gold)}
+header .hb{background:transparent;color:#fff;padding:6px;border-radius:8px;display:none}
+header .ht{flex:1}header h2{font-size:17px;font-weight:700;letter-spacing:.3px}header p{font-size:11px;color:#CFE3DA;margin-top:1px}
+header .hs{background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:600;padding:8px 12px;border-radius:8px}
+.page{display:none}.page.active{display:block}
+.title{font-size:16px;font-weight:700;margin:16px 14px 8px}
+.box{background:#fff;padding:16px;border-radius:12px;margin:12px 12px;border:1px solid var(--line)}
+.box h3{font-size:15px;font-weight:700;margin-bottom:4px}
+input,select{width:100%;padding:13px 12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;color:var(--tx);font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--g)}
+button{border:0;cursor:pointer;border-radius:10px;padding:12px;font-weight:600;font-family:inherit;font-size:14px}
+.mainbtn{width:100%;background:var(--g);color:#fff;margin-top:10px}
+.orange{background:var(--gold);color:var(--g)}.green{background:var(--g);color:#fff}
+.red{background:#fff;color:#991B1B;border:1px solid #E9C4C4}
+.badge{padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700}
+.badge-Pending{background:#F7F0DC;color:#7A5A0A}.badge-Accepted{background:#E6EEF7;color:#1E3A5F}.badge-Shipped{background:#ECEBF7;color:#3730A3}.badge-Delivered{background:#E4F1EA;color:#0B5B3A}.badge-Rejected{background:#F7E6E6;color:#991B1B}.badge-PAID{background:#E4F1EA;color:#0B5B3A}.badge-COD{background:#F7F0DC;color:#7A5A0A}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--g);color:#fff;border-radius:12px;margin:12px;overflow:hidden}
+.stats div{padding:14px 8px;text-align:center;border-right:1px solid rgba(255,255,255,.12)}.stats div:last-child{border:0}
+.stats b{display:block;font-size:20px;font-weight:700}.stats span{font-size:11px;color:#CFE3DA}
+.todo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px}
+.todo-card{background:#fff;padding:14px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
+.todo-card p{font-size:12px;color:var(--mu);font-weight:500}.todo-card b{display:block;font-size:22px;font-weight:700;color:var(--g);margin-top:6px}
+.sec-h{font-size:12px;color:var(--mu);font-weight:600;margin:18px 14px 8px;letter-spacing:.3px}
+.info-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.info-row:last-child{border:0}.info-row span{color:var(--mu)}.info-row b{text-align:right}
+.inv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 12px}.inv-item{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}.inv-item img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}.inv-item h4{font-size:13px;font-weight:600}
+.order-thumb{width:90px;height:110px;object-fit:cover;border-radius:8px;background:#F3F4F6;margin:6px 0}
+.del-btn{background:#fff;color:#991B1B;border:1px solid #E9C4C4;padding:8px;width:100%;margin-top:6px;font-size:12px}
+.label-btn{background:var(--gold);color:var(--g);padding:12px;width:100%;margin-top:8px;font-weight:700}
+.label-btn2{background:var(--g);color:#fff;padding:12px;width:100%;margin-top:8px;font-weight:700}
+.paste-btn{background:#fff;color:var(--g);border:1px solid var(--g);padding:10px;width:100%;margin-top:8px}
+.msg{font-size:13px;color:#B91C1C;margin-top:6px}
+.size-check{display:inline-block;margin:4px 6px 4px 0;font-size:13px;background:#fff;padding:6px 10px;border-radius:8px;border:1px solid var(--line)}.size-check input{width:auto;margin-right:5px}
+.comm-box{background:#FAF7EA;border:1px solid #EADFB0;padding:10px;border-radius:10px;margin-top:8px;font-size:12px;line-height:1.6;color:var(--g);text-align:center}
+.multi-preview{display:flex;gap:8px;overflow-x:auto;margin-top:10px}.multi-preview img{width:70px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--gold)}.multi-preview .add-more{width:70px;height:90px;border:1px dashed var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--gold)}
+.view-badge{font-size:10px;color:var(--mu);background:#F1F1EE;padding:2px 6px;border-radius:6px;display:inline-block}
+.ready-box{background:#EAF2F8;border:1px solid #C9DCEB;padding:10px;border-radius:10px;margin-top:8px;text-align:center;font-size:13px;color:#0C4A6E}
+.shipped-box{background:#EFEFF8;border:1px solid #D4D4EC;padding:10px;border-radius:10px;margin-top:8px;text-align:center;font-size:13px;color:#312E81}
+/* PREMIUM BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 0 calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:60}
+.nav-btn{background:#fff;color:#6B7280;font-size:11px;font-weight:600;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;border-radius:0}
+.nav-btn svg.i{width:26px;height:26px;stroke-width:1.7}.nav-btn.active{color:var(--g);font-weight:800}
+.nav-btn.active::before{content:"";position:absolute;top:-7px;left:30%;right:30%;height:3px;background:var(--gold);border-radius:0 0 3px 3px}
+/* DRAWER MENU */
+#menuOv{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:none}#menuOv.show{display:block}
+#drawer{position:fixed;left:0;right:0;bottom:0;max-height:86vh;background:#fff;z-index:100;transform:translateY(102%);transition:transform .25s ease;display:flex;flex-direction:column;border-radius:18px 18px 0 0;overflow:hidden}#drawer.show{transform:none}
+.dr-top{background:var(--g);color:#fff;padding:18px 18px 16px;display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--gold)}
+.dr-av{width:46px;height:46px;flex-shrink:0;border-radius:50%;background:var(--gold);color:var(--g);font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+.dr-top b{display:block;font-size:16px}.dr-top span{font-size:12px;color:#CFE3DA}
+.dr-list{flex:1;overflow-y:auto;padding:8px 0}
+.dr-item{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border-radius:0;padding:14px 18px;color:var(--tx);font-weight:500;font-size:14px;text-align:left}
+.dr-item svg.i{color:var(--g);width:21px;height:21px}.dr-item:active{background:#F3F4F1}
+.dr-sep{height:1px;background:var(--line);margin:6px 18px}
+.dr-item.out,.dr-item.out svg.i{color:#991B1B}
+.dr-foot{padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));font-size:11px;color:var(--mu);border-top:1px solid var(--line)}
+/* SETTINGS SHEET */
+#setOv{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:110;display:none;align-items:flex-end}#setOv.show{display:flex}
+.sheet{background:#fff;width:100%;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:6px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:700;position:sticky;top:0;background:#fff}
+.sheet-h button{background:#F3F4F1;padding:6px 12px}
+.set-row{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border-bottom:1px solid var(--line);border-radius:0;padding:14px 2px;text-align:left;color:var(--tx);font-weight:500}
+.set-row svg.i{color:var(--g)}.set-row small{display:block;font-size:11px;color:var(--mu);font-weight:400;margin-top:2px}
+.set-t{font-size:12px;color:var(--mu);font-weight:600;margin:16px 0 4px}
+</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5L12 12l8-4.5M12 12v9"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12v4"/><rect x="4" y="7" width="16" height="13" rx="2"/><circle cx="16" cy="13.5" r="1.2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 12v8h14v-8"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+</defs></svg>
+
+<header><div class="ht"><h2>HANLI BZR SELLER</h2><p>Seller Panel</p></div><button class="hs" onclick="openCustomerShop()">Customer Shop</button></header>
+
+<div id="menuOv" onclick="closeMenu()"></div>
+<aside id="drawer"><div class="dr-top"><div class="dr-av" id="drAv">H</div><div><b id="drName">Seller</b><span id="drSub"></span></div></div>
+<div class="dr-list">
+<button class="dr-item" onclick="menuGo('dash')"><svg class="i"><use href="#i-home"/></svg>Dashboard</button>
+<button class="dr-item" onclick="menuGo('orders')"><svg class="i"><use href="#i-box"/></svg>Mere Orders</button>
+<button class="dr-item" onclick="menuGo('inventory')"><svg class="i"><use href="#i-plus"/></svg>Product Upload / Inventory</button>
+<button class="dr-item" onclick="menuGo('pay')"><svg class="i"><use href="#i-wallet"/></svg>Mere Payments</button>
+<button class="dr-item" onclick="menuGo('addr')"><svg class="i"><use href="#i-pin"/></svg>Pickup Address</button>
+<div class="dr-sep"></div>
+<button class="dr-item" onclick="closeMenu();openMyShop()"><svg class="i"><use href="#i-store"/></svg>Meri Dukaan Dekho</button>
+<button class="dr-item" onclick="closeMenu();copyMyShopLink()"><svg class="i"><use href="#i-link"/></svg>Dukaan Ka Link Copy Karo</button>
+<div class="dr-sep"></div>
+<button class="dr-item" onclick="openSettings()"><svg class="i"><use href="#i-gear"/></svg>Settings</button>
+<button class="dr-item" onclick="supportWA()"><svg class="i"><use href="#i-help"/></svg>Help / Support</button>
+<div class="dr-sep"></div>
+<button class="dr-item out" onclick="closeMenu();logout()"><svg class="i"><use href="#i-out"/></svg>Logout</button>
+</div><div class="dr-foot">Hanli Bzr Seller Panel</div></aside>
+
+<div id="setOv" onclick="if(event.target===this)closeSettings()"><div class="sheet">
+<div class="sheet-h"><span>Settings</span><button onclick="closeSettings()">Band Karo</button></div>
+<p class="set-t">Account</p>
+<div class="info-row"><span>Dukaan</span><b id="stName">-</b></div>
+<div class="info-row"><span>Seller ID</span><b id="stId">-</b></div>
+<div class="info-row"><span>Mobile</span><b id="stMobile">-</b></div>
+<div class="info-row"><span>City</span><b id="stCity">-</b></div>
+<p class="set-t">Dukaan</p>
+<button class="set-row" onclick="closeSettings();menuGo('addr')"><svg class="i"><use href="#i-pin"/></svg><div>Pickup Address Badlo<small>Courier isi address se maal uthayega</small></div></button>
+<button class="set-row" onclick="closeSettings();copyMyShopLink()"><svg class="i"><use href="#i-link"/></svg><div>Dukaan Ka Link<small>Customer ko share karne ke liye</small></div></button>
+<p class="set-t">Login</p>
+<button class="set-row" onclick="closeSettings();logout()"><svg class="i" style="color:#991B1B"><use href="#i-out"/></svg><div style="color:#991B1B">Logout</div></button>
+<p class="set-t">Jaankari</p>
+<button class="set-row" onclick="showTerms()"><svg class="i"><use href="#i-doc"/></svg><div>Commission, Payment aur Return Niyam<small>15% ya minimum ₹50 • 3 din return</small></div></button>
+<button class="set-row" onclick="supportWA()"><svg class="i"><use href="#i-help"/></svg><div>Help / Support<small>WhatsApp pe Hanli Bzr se baat karo</small></div></button>
+</div></div>
+
+<section id="seller" class="page active"><h2 class="title">Seller Panel</h2><div class="box" id="signupBox"><h3>New Seller - Turant ID Banegi</h3><input id="sName" placeholder="Dukaan Ka Naam"><input id="sMobile" type="tel" maxlength="10" placeholder="10 Digit Mobile Number"><input id="sCity" placeholder="City"><input id="sPincode" type="tel" maxlength="6" placeholder="Pin Code (6 digit)"><input id="sAddress" placeholder="Dukaan / Godown Ka Poora Address"><select id="sZone"></select><input id="sPin" type="password" maxlength="20" placeholder="6 Digit Ya Usse Bada PIN"><button class="mainbtn orange" onclick="registerSeller()">Create Seller Account - Direct Login</button><p id="signupMsg" class="msg"></p></div>
+<div class="box" id="loginBox"><h3>Seller Login</h3><div id="savedSellerBox" style="display:none;background:#F1F7F3;border:1px solid #CFE3DA;padding:10px;border-radius:10px;margin:8px 0;font-size:13px"></div><input id="lMobile" type="tel" maxlength="10" placeholder="Mobile Number"><input id="lSellerId" placeholder="Seller ID"><input id="lPin" type="password" placeholder="Password / PIN"><button class="paste-btn" onclick="pasteSellerLogin()">Clipboard Se Paste Karo</button><button class="mainbtn" onclick="loginSeller()">Login</button><button class="mainbtn green" id="autoLoginBtn" style="display:none" onclick="autoLoginSeller()">Auto Login</button><p id="loginMsg" class="msg"></p></div>
+<div id="dashboard" style="display:none">
+<div id="sellerTab-dash"><h2 class="title" style="margin-bottom:0">Welcome, <span id="dashName"></span></h2>
+<div class="stats"><div><b id="dashFollowers">0</b><span>Followers</span></div><div><b id="dashViews">0</b><span>Views</span></div><div><b id="dashTotalProd">0</b><span>Products</span></div></div>
+<p class="sec-h">ORDERS KA KAAM</p>
+<div class="todo-grid"><div class="todo-card" onclick="showSellerTab('orders')"><p>Pending</p><b id="dashPending">0 ›</b></div><div class="todo-card" onclick="showSellerTab('orders')"><p>Label Download Karna Hai</p><b id="dashLabels">0 ›</b></div><div class="todo-card" onclick="showSellerTab('orders')"><p>Ready To Ship</p><b id="dashReady">0 ›</b></div><div class="todo-card" onclick="showSellerTab('orders')"><p>Shipped</p><b id="dashShipped">0 ›</b></div></div>
+<div class="box"><div class="info-row"><span>Seller ID</span><b id="dashId"></b></div><div class="info-row"><span>Mobile</span><b id="dashMobile"></b></div><div class="info-row"><span>City</span><b id="dashCity"></b></div><div class="info-row"><span>Status</span><b id="dashStatus"></b></div></div>
+<div style="margin:0 12px"><button class="mainbtn orange" onclick="openMyShop()">Meri Dukaan Customer Ko Aise Dikhti Hai</button></div>
+<div class="box" id="addrBox"><h3>Mera Pickup Address</h3><p id="addrShow" style="font-size:13px;margin:6px 0;color:var(--mu)"></p><input id="eAddress" placeholder="Poora Address"><input id="ePincode" type="tel" maxlength="6" placeholder="Pin Code (6 digit)"><select id="eZone"></select><button class="mainbtn orange" onclick="saveSellerAddress()">Address Save Karo</button><p id="addrMsg" class="msg"></p></div>
+<div class="box" id="payBox"><h3>Mere Payments</h3><p style="font-size:12px;color:var(--mu);margin:4px 0 10px">Paisa tab milta hai jab delivery ke 3 din (return ki mohlat) beet jayein, koi return na ho, aur customer ka paisa Hanli Bzr ke paas aa jaye. Return hue order ka paisa nahi milta (pehle mil chuka ho to agle payment me katega).</p><div id="payList">Load ho raha hai...</div></div>
+<div style="margin:0 12px"><button class="mainbtn green" onclick="copyMyShopLink()">Meri Dukaan Ka Link Copy Karo</button></div></div>
+<div id="sellerTab-inventory" style="display:none"><h2 class="title">Total Inventory</h2><div class="stats" style="grid-template-columns:repeat(2,1fr)"><div><b id="invTotal">0</b><span>Products</span></div><div><b id="invViews">0</b><span>Views</span></div><div><b id="invFollowers">0</b><span>Followers</span></div><div><b>₹<span id="invValue">0</span></b><span>Stock Value</span></div><div><b id="invApproved">0</b><span>Approved</span></div><div><b id="invPending">0</b><span>Pending</span></div></div>
+<div class="box"><h3>Naya Product Daalo - 5 Photo Wala</h3><input id="pName" placeholder="Product Name"><input id="pPrice" type="number" placeholder="Product Price"><select id="pCategory"><option value="Kurti">Kurti</option><option value="Saree">Saree</option><option value="Suit">Suit</option><option value="Jeans">Jeans</option><option value="Pants">Pants</option><option value="Lehenga">Lehenga</option><option value="Other">Other</option></select><input id="pSellerPhone" type="tel" maxlength="10" placeholder="Apna Phone Number"><p style="font-size:13px;margin-top:10px"><b>Size Chuno</b></p><div id="sizeChecks"><label class="size-check"><input type="checkbox" value="S">S</label><label class="size-check"><input type="checkbox" value="M">M</label><label class="size-check"><input type="checkbox" value="L" checked>L</label><label class="size-check"><input type="checkbox" value="XL">XL</label><label class="size-check"><input type="checkbox" value="2XL">2XL</label><label class="size-check"><input type="checkbox" value="3XL">3XL</label><label class="size-check"><input type="checkbox" value="4XL">4XL</label><label class="size-check"><input type="checkbox" value="Free Size">Free Size</label></div><div class="comm-box" id="sellerComm">Price daalte hi Commission dikhega...<br>Owner Lega: 15% ya Minimum ₹50</div><p style="font-size:13px;margin-top:12px"><b>Product Photos</b></p><input id="pImageFile" type="file" accept="image/*" multiple onchange="previewPhoto(this)"><div id="previewMulti" class="multi-preview" style="display:none"></div><p id="photoCountText" style="font-size:12px;color:#065F46;font-weight:700"></p>
+<div style="background:#FAF7EA;border:1px solid #EADFB0;padding:12px;border-radius:12px;margin:12px 0"><p style="font-size:13px"><b>Reel Bhi Daalo (Optional)</b></p><input id="pReelFile" type="file" accept="video/*"><p id="pReelStatus" style="font-size:12px;font-weight:700;color:#065F46"></p><input id="pReelLink" placeholder="Apni Dukaan Ka Link"></div>
+<button class="mainbtn green" onclick="addProduct()">Upload Product - Admin Approve Karega</button><p id="productMsg" class="msg"></p></div><h3 class="title">Meri Inventory</h3><div id="myProducts" class="inv-grid"></div></div>
+<div id="sellerTab-orders" style="display:none"><h2 class="title">Mere Orders</h2><div id="sellerInlineOrders"></div></div></div></section>
+<section id="orders" class="page"><h2 class="title">Orders</h2><div class="box" style="background:var(--g);color:#fff"><p>Orders: <b id="totalOrders">0</b> | Sale: ₹<b id="totalSale">0</b></p><p style="color:#EADFB0">Mera Commission: ₹<b id="totalComm">0</b></p><p>Seller ko Dena Hai: ₹<b id="toSeller">0</b></p><p>Paid: ₹<b id="totalPaidOnline">0</b> | COD: ₹<b id="totalCod">0</b></p></div><div id="orderList"><p style="text-align:center;color:#888">Abhi koi order nahi hai.</p></div></section>
+<nav id="sellerNav" class="bottom-nav" style="display:none"><button id="nav-dash" class="nav-btn active" onclick="showSellerTab('dash')"><svg class="i"><use href="#i-home"/></svg>Home</button><button id="nav-orders" class="nav-btn" onclick="showSellerTab('orders')"><svg class="i"><use href="#i-box"/></svg>Orders</button><button id="nav-inventory" class="nav-btn" onclick="showSellerTab('inventory')"><svg class="i"><use href="#i-plus"/></svg>Upload</button><button id="nav-menu" class="nav-btn" onclick="openMenu()"><svg class="i"><use href="#i-menu"/></svg>Menu</button></nav>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,getDoc,getDocs,query,where,updateDoc,addDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyCmYTa25MrWmPVkWf4IgVJ7C7gvjjjZ5xQ",authDomain:"hanli-bazaar-371f5.firebaseapp.com",projectId:"hanli-bazaar-371f5",storageBucket:"hanli-bazaar-371f5.firebasestorage.app",messagingSenderId:"214125118916",appId:"1:214125118916:web:aafd9a50e58db92154d091"};
+const app=initializeApp(firebaseConfig);const auth=getAuth(app);const db=getFirestore(app);
+const SITE_URL="https://nazimempire437-sys.github.io/hanli-reel/";const OWNER_UPI="8850523876-2@axl";const REEL_SITE=SITE_URL;const SUPPORT_WA="918850523876";const $=id=>document.getElementById(id);
+let currentSeller=null,selectedImages=[],allProductsCache=[],allOrdersCache=[],orderFilter="All",followersCache={};
+function getSavedSeller(){try{return JSON.parse(localStorage.getItem("hanliSellerLogin")||localStorage.getItem("hanliSellerLogin_bk")||"null")}catch(e){return null}}
+function saveSellerLogin(m,pin,sid){try{const v=JSON.stringify({mobile:m,pin:pin,sellerId:sid});localStorage.setItem("hanliSellerLogin",v);localStorage.setItem("hanliSellerLogin_bk",v)}catch(e){}}
+window.pasteSellerLogin=async function(){try{let txt=await navigator.clipboard.readText();let parts=txt.replace(/,/g," ").split(/\s+/).filter(Boolean);let mobile=parts.find(x=>/^[0-9]{10}$/.test(x))||"";let sid=parts.find(x=>/^HB[0-9]{6}$/i.test(x))||"";let rest=parts.filter(x=>x!==mobile&&x!==sid);let pin=rest.find(x=>/^[0-9]{6,}$/.test(x))||rest[0]||"";if(mobile)document.getElementById("lMobile").value=mobile;if(sid)document.getElementById("lSellerId").value=sid.toUpperCase();if(pin)document.getElementById("lPin").value=pin;alert("Paste Ho Gaya!")}catch(e){alert("Clipboard Permission Allow karo!")}};
+window.autoLoginSeller=function(){autoFillSellerLogin();setTimeout(()=>loginSeller(),200)};
+function calcCommission(price){let comm=Math.round(price*0.15);if(comm<50)comm=50;if(price<50)comm=price;return{comm,sellerGets:price-comm}}
+function sellerEmail(m){return m+"@seller.hanlibzr.com"}
+function generateSellerId(){return "HB"+Math.floor(100000+Math.random()*900000)}
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function getProductImages(p){if(p.images&&Array.isArray(p.images)&&p.images.length>0)return p.images;if(p.image)return [p.image];return[]}
+function maskPhone(ph){let s=String(ph||"").replace(/[^0-9]/g,"");if(s.length<10)return "**********";return s.slice(0,2)+"XXXXXX"+s.slice(-2)}
+window.showSellerTab=function(tab){document.getElementById("sellerTab-dash").style.display="none";document.getElementById("sellerTab-inventory").style.display="none";document.getElementById("sellerTab-orders").style.display="none";if(tab==="dash")document.getElementById("sellerTab-dash").style.display="block";if(tab==="inventory"){document.getElementById("sellerTab-inventory").style.display="block";loadMyProducts()}if(tab==="orders"){document.getElementById("sellerTab-orders").style.display="block";loadSellerOrdersInline()}["dash","inventory","orders"].forEach(x=>{const b=document.getElementById("nav-"+x);if(b)b.classList.toggle("active",x===tab)});window.scrollTo(0,0)};
+async function loadSellerOrdersInline(){let div=document.getElementById("sellerInlineOrders");if(!div)return;div.innerHTML="<p style='padding:14px'>Orders load ho rahe hain...</p>";await loadOrders();setTimeout(()=>{let ol=document.getElementById("orderList");if(ol&&div)div.innerHTML=ol.innerHTML},600)}
+window.registerSeller=async function(){try{let name=document.getElementById("sName").value.trim();let mobile=document.getElementById("sMobile").value.trim();let city=document.getElementById("sCity").value.trim();let pin=document.getElementById("sPin").value;if(!name||!city||!/^[0-9]{10}$/.test(mobile)||pin.length<6){alert("Sabhi details sahi bharo.");return}let pincode=document.getElementById("sPincode").value.trim();let address=document.getElementById("sAddress").value.trim();let zone=document.getElementById("sZone").value;if(!/^[0-9]{6}$/.test(pincode)||address.length<10||!zone){alert("6 digit Pin Code, poora Address aur Zone bharo.");return}let sellerId=generateSellerId();let r=await createUserWithEmailAndPassword(auth,sellerEmail(mobile),pin);await setDoc(doc(db,"sellers",r.user.uid),{uid:r.user.uid,name:name,mobile:mobile,city:city,pincode:pincode,address:address,zone:zone,sellerId:sellerId,email:sellerEmail(mobile),approved:true,followers:0,createdAt:serverTimestamp()});document.getElementById("signupMsg").innerHTML="Account ban gaya! Seller ID: <b>"+sellerId+"</b> | Ab turant Login karo!";saveSellerLogin(mobile,pin,sellerId);await signOut(auth)}catch(e){if(e.code==="auth/email-already-in-use"){document.getElementById("signupMsg").innerText="Ye number pehle se Register hai! Neeche se LOGIN karo."}else{document.getElementById("signupMsg").innerText=e.message}}};
+window.loginSeller=async function(){try{let mobile=document.getElementById("lMobile").value.trim();let sellerId=document.getElementById("lSellerId").value.trim();let pin=document.getElementById("lPin").value;if(!/^[0-9]{10}$/.test(mobile)||!sellerId||!pin){alert("Mobile, Seller ID aur PIN bharo");return}let r=await signInWithEmailAndPassword(auth,sellerEmail(mobile),pin);let snap=await getDoc(doc(db,"sellers",r.user.uid));if(!snap.exists()){await signOut(auth);throw new Error("Seller Account nahi mila")}let s=snap.data();if(s.sellerId!==sellerId){await signOut(auth);throw new Error("Seller ID galat hai.")}currentSeller=s;saveSellerLogin(mobile,pin,sellerId);document.getElementById("signupBox").style.display="none";document.getElementById("loginBox").style.display="none";document.getElementById("dashboard").style.display="block";document.getElementById("dashName").innerText=s.name;document.getElementById("dashId").innerText=s.sellerId;document.getElementById("dashMobile").innerText=s.mobile;document.getElementById("dashCity").innerText=s.city;document.getElementById("dashStatus").innerText="Approved";document.getElementById("pSellerPhone").value=s.mobile||"";document.getElementById("dashFollowers").innerText=Number(s.followers||0);followersCache[s.uid]=Number(s.followers||0);loadMyProducts();loadOrders()}catch(e){document.getElementById("loginMsg").innerText=e.message}};
+window.previewPhoto=function(input){let files=[...input.files].slice(0,5);if(files.length===0)return;selectedImages=[];let done=0;files.forEach(f=>{let reader=new FileReader();reader.onload=function(e){let img=new Image();img.onload=function(){let canvas=document.createElement("canvas");let max=800;let w=img.width,h=img.height;if(w>h){if(w>max){h=h*max/w;w=max}}else{if(h>max){w=w*max/h;h=max}}canvas.width=w;canvas.height=h;canvas.getContext("2d").drawImage(img,0,0,w,h);selectedImages.push(canvas.toDataURL("image/jpeg",0.75));done++;if(done===files.length){let box=document.getElementById("previewMulti");box.style.display="flex";box.innerHTML=selectedImages.map((src,i)=>`<img src="${src}" onclick="removePhoto(${i})">`).join("")+`<div class="add-more" onclick="document.getElementById('pImageFile').click()">+</div>`;document.getElementById("photoCountText").innerText=selectedImages.length+" / 5 Photo"}};img.src=e.target.result};reader.readAsDataURL(f)})};
+window.removePhoto=function(i){selectedImages.splice(i,1);let box=document.getElementById("previewMulti");if(selectedImages.length===0){box.style.display="none";document.getElementById("photoCountText").innerText="";return}box.innerHTML=selectedImages.map((src,j)=>`<img src="${src}" onclick="removePhoto(${j})">`).join("")+`<div class="add-more" onclick="document.getElementById('pImageFile').click()">+</div>`};
+document.getElementById("pPrice").addEventListener("input",function(){let p=parseInt(this.value||0);if(!p)return;let c=calcCommission(p);document.getElementById("sellerComm").innerHTML=`Price: ₹${p}<br>Owner Lega: <b>₹${c.comm}</b><br>Seller ko Milega: <b>₹${c.sellerGets}</b>`});
+window.addProduct=async function(){try{if(!currentSeller)return;let name=document.getElementById("pName").value.trim();let price=Number(document.getElementById("pPrice").value);let category=document.getElementById("pCategory").value;let sellerPhone=document.getElementById("pSellerPhone").value.trim();if(!/^[0-9]{10}$/.test(sellerPhone)){alert("Phone Number Daalo!");return}let sizes=[...document.querySelectorAll("#sizeChecks input:checked")].map(c=>c.value);if(sizes.length==0)sizes=["Free Size"];if(!name||price<=0){alert("Name aur Price bharo");return}if(selectedImages.length===0){alert("Pehle Photo chuno!");return}await addDoc(collection(db,"products"),{name:name,price:price,category:category,sizes:sizes,images:selectedImages,image:selectedImages[0],seller:currentSeller.name,sellerUid:auth.currentUser.uid,sellerId:currentSeller.sellerId,sellerMobile:sellerPhone,city:currentSeller.city,approved:false,views:0,createdAt:serverTimestamp()});document.getElementById("productMsg").innerText="Product Upload Ho Gaya! Admin Approve Karega!";document.getElementById("pName").value="";document.getElementById("pPrice").value="";document.getElementById("pImageFile").value="";selectedImages=[];document.getElementById("previewMulti").style.display="none";document.getElementById("photoCountText").innerText="";loadMyProducts()}catch(e){document.getElementById("productMsg").innerText=e.message}};
+window.deleteProduct=async function(id,name){if(!confirm("Pakka Delete karna hai? "+name))return;try{await deleteDoc(doc(db,"products",id));alert("Delete Ho Gaya!");loadMyProducts()}catch(e){alert(e.message)}};
+async function loadMyProducts(){if(!auth.currentUser)return;let q=query(collection(db,"products"),where("sellerUid","==",auth.currentUser.uid));let snap=await getDocs(q);let html="";let total=0,value=0,approved=0,pending=0,totalViews=0;snap.forEach(d=>{let p=d.data();total++;value+=Number(p.price||0);totalViews+=Number(p.views||0);if(p.approved)approved++;else pending++;let imgs=getProductImages(p);html+=`<div class="inv-item"><img src="${imgs[0]}"><div style="padding:8px 8px 10px"><h4>${escapeHTML(p.name)}</h4><p style="font-weight:800">₹${p.price}</p><span class="view-badge">${p.views||0} Views</span><p style="font-size:11px;color:#6B7280;margin-top:3px">${p.approved?"Approved":"Pending - Admin Approve Karega"}</p><button class="del-btn" onclick="deleteProduct('${d.id}','${escapeHTML(p.name)}')">Delete</button></div></div>`});document.getElementById("myProducts").innerHTML=html||"<p style='padding:6px 4px;color:#6B7280'>Abhi koi Product nahi hai.</p>";document.getElementById("invTotal").innerText=total;document.getElementById("invValue").innerText=value;document.getElementById("invApproved").innerText=approved;document.getElementById("invPending").innerText=pending;document.getElementById("invViews").innerText=totalViews;document.getElementById("dashViews").innerText=totalViews;document.getElementById("dashTotalProd").innerText=total;if(currentSeller)document.getElementById("dashFollowers").innerText=followersCache[currentSeller.uid]!==undefined?followersCache[currentSeller.uid]:Number(currentSeller.followers||0);let invF=document.getElementById("invFollowers");if(invF&&currentSeller)invF.innerText=followersCache[currentSeller.uid]!==undefined?followersCache[currentSeller.uid]:Number(currentSeller.followers||0)}
+window.loadOrders=async function(){try{let snap=await getDocs(collection(db,"orders"));allOrdersCache=[];snap.forEach(d=>{allOrdersCache.push({id:d.id,...d.data()})});renderOrders();if(currentSeller){ensureHandoverCodes().then(fillHandoverCodes);loadMyPayouts()}}catch(e){document.getElementById("orderList").innerHTML="<p>Order load nahi hue: "+e.message+"</p>"}};
+window.filterOrders=function(s){orderFilter=s;renderOrders()};
+function getOrderImage(o){if(o.productImage)return o.productImage;if(o.image)return o.image;let p=allProductsCache.find(x=>x.id===o.productId);return p?getProductImages(p)[0]:""}
+function renderOrders(){let list=allOrdersCache;let isSellerView=false;if(currentSeller){isSellerView=true;list=list.filter(o=>o.sellerId===currentSeller.sellerId)}if(orderFilter==="PAID"){list=list.filter(o=>o.paymentMethod==="UPI")}else if(orderFilter!=="All"){list=list.filter(o=>o.status===orderFilter)}
+let myOrders = currentSeller ? allOrdersCache.filter(o=>o.sellerId===currentSeller.sellerId) : [];
+let pendingCount = myOrders.filter(o=>o.status==="Pending").length;
+let toDownloadCount = myOrders.filter(o=>o.status==="Accepted" && !o.labelDone).length;
+let readyCount = myOrders.filter(o=>o.status==="Accepted" && o.labelDone).length;
+let shippedCount = myOrders.filter(o=>o.status==="Shipped").length;
+let dp=document.getElementById("dashPending");if(dp)dp.innerText=pendingCount+" ›";
+let dl=document.getElementById("dashLabels");if(dl)dl.innerText=toDownloadCount+" ›";
+let dr=document.getElementById("dashReady");if(dr)dr.innerText=readyCount+" ›";
+let ds=document.getElementById("dashShipped");if(ds)ds.innerText=shippedCount+" ›";
+let totalSale=0,totalComm=0,toSeller=0,totalPaidOnline=0,totalCod=0;list.forEach(o=>{totalSale+=Number(o.price||0);totalComm+=Number(o.commission||0);toSeller+=Number(o.sellerGets||0);if(o.paymentMethod==="UPI")totalPaidOnline+=Number(o.price||0);else totalCod+=Number(o.price||0)});document.getElementById("totalOrders").innerText=list.length;document.getElementById("totalSale").innerText=totalSale;document.getElementById("totalComm").innerText=totalComm;document.getElementById("toSeller").innerText=toSeller;let tpo=document.getElementById("totalPaidOnline");if(tpo)tpo.innerText=totalPaidOnline;let tc=document.getElementById("totalCod");if(tc)tc.innerText=totalCod;if(isSellerView){renderSellerOrders(list);return}if(list.length==0){document.getElementById("orderList").innerHTML="<p>Koi order nahi hai.</p>";return}document.getElementById("orderList").innerHTML=list.map(o=>`<div class="box"><b>${escapeHTML(o.productName||"Product")} - Size: ${escapeHTML(o.size||"")}</b> <span class="badge badge-${o.status}">${o.status}</span><br><p>Price: ₹${o.price} | ${o.paymentMethod||"COD"}</p></div>`).join("")}
+window.changeOrderStatus=async function(id,newStatus){if(newStatus!=="Accepted"&&newStatus!=="Rejected"){alert("Shipping aur Delivery Courier Boy karega.");return}if(!currentSeller){alert("Pehle Seller Login karo!");return}await updateDoc(doc(db,"orders",id),{status:newStatus});loadOrders()};
+
+/* ===== RETURN + PAYMENTS ===== */
+function retBox(o){
+  const rs=o.returnStatus;
+  const txt={Requested:"Customer ne return manga hai. Courier maal uthayega.",PickedUp:"Courier ne customer se maal le liya hai aur aapke paas aa raha hai.",Returned:"Maal wapas mil gaya. Is order ka paisa nahi milega.",Refunded:"Maal wapas mil gaya aur customer ko refund ho gaya. Is order ka paisa nahi milega."}[rs]||"";
+  let h='<div class="shipped-box" style="background:#FAF7EA;border-color:#EADFB0;color:#7A5A0A"><b>Return</b><br>'+txt+'<br><span style="font-size:12px">Wajah: '+escapeHTML(o.returnReason||"-")+'</span></div>';
+  if(rs==="PickedUp"||rs==="Requested")h+='<div class="ready-box"><b>Aapka Code:</b> <span data-rh="'+o.id+'" style="font-size:24px;font-weight:800;letter-spacing:3px">...</span><br><span style="font-size:12px">Ye code sirf tab courier ko do jab wo maal aapko wapas de. Pehle kisi ko mat batao.</span></div>';
+  return h;
+}
+async function ensureHandoverCodes(){
+  if(!auth.currentUser||!currentSeller)return;
+  for(const o of allOrdersCache){
+    if(o.sellerId!==currentSeller.sellerId)continue;
+    if(o.returnStatus==="Requested"||o.returnStatus==="PickedUp"){
+      try{
+        const r=doc(db,"returnHandoverCodes",o.id),g=await getDoc(r);
+        if(!g.exists()){const code=String(1000+(crypto.getRandomValues(new Uint32Array(1))[0]%9000));await setDoc(r,{code:code,sellerUid:auth.currentUser.uid,at:Date.now()})}
+      }catch(e){}
+    }
+  }
+}
+async function fillHandoverCodes(){
+  const els=[...document.querySelectorAll("[data-rh]")];
+  for(const el of els){
+    try{const g=await getDoc(doc(db,"returnHandoverCodes",el.dataset.rh));el.textContent=g.exists()?g.data().code:"..."}catch(e){}
+  }
+}
+async function loadMyPayouts(){
+  const box=document.getElementById("payList");if(!box||!auth.currentUser)return;
+  try{
+    const s=await getDocs(query(collection(db,"sellerPayouts"),where("sellerUid","==",auth.currentUser.uid)));
+    const a=s.docs.map(d=>d.data()).sort((x,y)=>(y.at||0)-(x.at||0));
+    box.innerHTML=a.length?a.slice(0,20).map(p=>'<div style="background:#F1F7F3;border:1px solid #CFE3DA;padding:10px;border-radius:10px;margin:6px 0;font-size:13px"><b>₹'+Number(p.amount||0)+'</b> mila<br>UTR: '+escapeHTML(p.utr||"-")+'<br>'+new Date(p.at||Date.now()).toLocaleDateString("en-IN")+' • '+Number(p.orderCount||0)+' order'+(p.deducted?' • return kata: ₹'+Number(p.deducted):'')+'</div>').join(""):'Abhi koi payment nahi mila.';
+  }catch(e){box.textContent="Payments load nahi hue: "+e.message}
+}
+/* ===== LABEL KI SECRET KEY ===== */
+async function getOrderKey(id){
+  const ref=doc(db,"orderKeys",id);
+  const snap=await getDoc(ref);
+  if(snap.exists()&&snap.data().key)return snap.data().key;
+  const a=new Uint8Array(18);crypto.getRandomValues(a);
+  const key=Array.from(a,b=>b.toString(16).padStart(2,"0")).join("");
+  await setDoc(ref,{key:key,sellerUid:auth.currentUser.uid,at:Date.now()});
+  return key;
+}
+window.printLabel=async function(id,who){
+  let o=allOrdersCache.find(x=>x.id===id);
+  if(!o){alert("Order load ho raha hai, dobara dabao!");loadOrders();return}
+  let w=null;
+  try{w=window.open('','_blank')}catch(e){}
+  if(!w){alert("Popup Block ho gaya - Browser me Allow karo");return}
+  try{w.document.write('<p style="font-family:Arial;padding:20px">Label ban raha hai...</p>')}catch(e){}
+  let img=getOrderImage(o);
+  let isCustomer=(who==="customer");
+  let qrText="HB:"+o.id;
+  if(!isCustomer){
+    try{const key=await getOrderKey(o.id);qrText="HB:"+o.id+":"+key}
+    catch(e){try{w.close()}catch(e2){}alert("Label ki secret key nahi ban payi: "+e.message+"\n\nFirebase Rules (FILE-3) Publish kiye ho?");return}
+  }
+  let title=isCustomer?"HANLI BZR - MERA ORDER / LABEL":"HANLI BZR - LABEL - SELLER COPY";
+  let payStamp="";
+  if(o.paymentMethod==="UPI"){payStamp=`<div style="background:#D1FAE5;border:3px solid #065F46;padding:12px;text-align:center;border-radius:8px;margin:10px 0"><h2 style="color:#065F46;margin:0">ONLINE PAID</h2><p style="font-size:16px;font-weight:800;margin:5px 0">CASH MAT LENA! Paisa Bank Me Aa Gaya Hai!</p><p>Amount: ₹${o.price}</p></div>`}
+  else{payStamp=`<div style="background:#FEF3C7;border:3px solid #92400E;padding:12px;text-align:center;border-radius:8px;margin:10px 0"><h2 style="color:#92400E;margin:0">COD - CASH ON DELIVERY</h2><p style="font-size:16px;font-weight:800;margin:5px 0">Delivery Pe Customer Se ₹${o.price} Cash Lena Hai!</p></div>`}
+  let html=`<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div style="border:2px solid #000;padding:15px;font-family:Arial;max-width:480px;margin:0 auto"><h2 style="text-align:center">${title}</h2><div style="display:flex;justify-content:space-around;align-items:center;margin:10px 0"><img src="${img}" style="width:110px;height:140px;object-fit:cover"><div style="text-align:center"><div id="qr" style="display:flex;justify-content:center;background:#fff;padding:6px"></div><p style="font-size:11px;font-weight:700;margin-top:4px">Courier Scan Karega</p></div></div><p><b>To:</b><br>${escapeHTML(o.customerName)}<br>${escapeHTML(o.customerAddress)}<br>${maskPhone(o.customerPhone)} <span style="font-size:11px;color:#666">(Poora number Courier App me hai)</span></p><p><b>Product:</b> ${escapeHTML(o.productName)} - Size ${escapeHTML(o.size)} - ₹${o.price}<br><b>Order No:</b> ${escapeHTML(o.id)}<br><b>Seller:</b> ${escapeHTML(o.seller)} - ID: ${escapeHTML(o.sellerId)}<br><b>Status:</b> ${escapeHTML(o.status)}</p>${payStamp}<button onclick="window.print()" style="padding:12px;width:100%;background:#0B3D2E;color:#fff;border:0;border-radius:8px;font-size:16px">Print Karo / PDF Save Karo</button></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>new QRCode(document.getElementById("qr"),{text:"${qrText}",width:170,height:170,correctLevel:QRCode.CorrectLevel.M})<\/script></body></html>`;
+  try{w.document.open();w.document.write(html);w.document.close()}catch(e){alert("Label khul nahi paya. Dobara try karo.");return}
+  if(!isCustomer)markLabelDone(id);
+};
+
+window.copyMyShopLink=function(){if(!currentSeller)return;let l=SITE_URL+"?shop="+currentSeller.uid;if(navigator.clipboard){navigator.clipboard.writeText(l).then(()=>alert("Dukaan Ka Link Copy Ho Gaya!\n\n"+l)).catch(()=>prompt("Link Copy Karo:",l))}else{prompt("Link Copy Karo:",l)}};
+window.openMyShop=function(){if(!currentSeller)return;window.open(SITE_URL+"?shop="+currentSeller.uid,"_blank")};
+window.openCustomerShop=function(){window.open(SITE_URL,"_blank")};
+window.autoFillSellerLogin=function(){let s=getSavedSeller();let box=document.getElementById("savedSellerBox");let btn=document.getElementById("autoLoginBtn");if(s&&s.mobile){document.getElementById("lMobile").value=s.mobile||"";document.getElementById("lSellerId").value=s.sellerId||"";document.getElementById("lPin").value=s.pin||"";if(box){box.style.display="block";box.innerHTML="Saved Login Mil Gaya: <b>"+s.mobile+" / "+s.sellerId+"</b>"}if(btn)btn.style.display="block"}};
+window.showPage=function(page){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(page).classList.add("active");window.scrollTo(0,0);if(page==="seller")autoFillSellerLogin();if(page==="orders")loadOrders()};
+window.logout=async function(){await signOut(auth);currentSeller=null;selectedImages=[];document.getElementById("signupBox").style.display="block";document.getElementById("loginBox").style.display="block";document.getElementById("dashboard").style.display="none";showPage("seller")};
+const CLOUD_NAME="qx5gc0nx",UPLOAD_PRESET="hanli_reels_8850";const MAXSEC=30;
+const videoSecs=f=>new Promise(ok=>{const v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>{URL.revokeObjectURL(v.src);ok(v.duration)};v.onerror=()=>ok(0);v.src=URL.createObjectURL(f)});
+const tooLong=s=>"Reel "+MAXSEC+" second se kam ki honi chahiye.\nAapki video "+Math.round(s)+" second ki hai.";
+const uploadReelToCloudinary=(file,onProg)=>new Promise((ok,no)=>{const data=new FormData();data.append("file",file);data.append("upload_preset",UPLOAD_PRESET);const x=new XMLHttpRequest();x.open("POST","https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/video/upload");x.upload.onprogress=e=>{if(e.lengthComputable&&onProg)onProg(Math.round(e.loaded/e.total*100))};x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch(e){}if(x.status>=200&&x.status<300&&r.secure_url){ok(r.secure_url)}else no(new Error((r.error&&r.error.message)||("Cloudinary error "+x.status)))};x.onerror=()=>no(new Error("Internet / network problem"));x.send(data)});
+let preUp=null;
+$("pReelFile").addEventListener("change",async()=>{const fe=$("pReelFile"),f=fe.files[0],st=$("pReelStatus");preUp=null;if(!f){st.textContent="";return}if(!f.type.startsWith("video/")){alert("Reel me sirf video chuno.");fe.value="";st.textContent="";return}const s=await videoSecs(f);if(s>MAXSEC){alert(tooLong(s));fe.value="";st.textContent="";return}const job={key:f.name+"|"+f.size,url:null};st.textContent="Reel taiyar ho rahi hai: 0%";job.promise=uploadReelToCloudinary(f,p=>{st.textContent="Reel taiyar ho rahi hai: "+p+"%"}).then(u=>{job.url=u;st.textContent="Reel taiyar hai! Ab Upload Product dabao.";return u}).catch(e=>{st.textContent="Reel upload me dikkat: "+e.message;throw e});job.promise.catch(()=>{});preUp=job;});
+const _ap=window.addProduct;
+window.addProduct=async function(){const msg=$("productMsg");const fi=$("pReelFile");const f=fi&&fi.files[0];const pname=$("pName").value.trim();const pprice=$("pPrice").value;let link=($("pReelLink").value||"").trim();if(f){if(!f.type.startsWith("video/")){alert("Reel me sirf video chuno.");return}const s=await videoSecs(f);if(s>MAXSEC){alert(tooLong(s));return}if(link&&!/^https?:\/\//i.test(link)){alert("Link http:// ya https:// se shuru hona chahiye.");return}if(!link&&auth.currentUser)link=REEL_SITE+"?shop="+auth.currentUser.uid;}msg.innerText="";await _ap();if(!f||!msg.innerText.includes("Upload Ho Gaya"))return;const g=id=>$(id).innerText;const base="Catalogue Upload Ho Gaya! ";try{let url=null;if(preUp&&preUp.key===f.name+"|"+f.size){if(!preUp.url)msg.innerText=base+"Reel bas ho rahi hai...";url=await preUp.promise.catch(()=>null);}if(!url)url=await uploadReelToCloudinary(f,p=>{msg.innerText=base+"Reel Upload: "+p+"%"});const mobile=g("dashMobile"),sname=g("dashName");await addDoc(collection(db,"reels"),{uid:mobile,name:sname,videoUrl:url,caption:pname+" • ₹"+pprice,shopUrl:link,likes:0,views:0,shares:0,comments:0,createdAt:serverTimestamp()});try{await setDoc(doc(db,"reelUsers",mobile),{name:sname,phone:mobile,nameLower:sname.toLowerCase(),shopUrl:link},{merge:true})}catch(e){}fi.value="";$("pReelLink").value="";preUp=null;$("pReelStatus").textContent="";msg.innerText="Catalogue aur Reel Dono Upload Ho Gaye! Reel Turant Reels Me Hai, Catalogue Admin Approve Karega.";}catch(e){msg.innerText=base+"Par Reel Nahi Gayi: "+e.message;}};
+const ZONES=["Dawai Nagar","Kidwai Nagar","Lakhipura","Bhumi Ka Pul","Islamabaad","Kaanch Ke Pul","Ahmad Nagar","Gali No. 16 / Lakhipura Road","Tala Factory","Shyam Nagar","100 Futa","Asiyana Colony","Tarapuri","60 Futa","Jamia Chowk","Dusra Area"];
+function sCard(o,extra){const img=getOrderImage(o);const pay=o.paymentMethod==="UPI"?`<span class="badge badge-PAID">ONLINE PAID ₹${o.price}</span>`:`<span class="badge badge-COD">COD ₹${o.price} - Cash Courier Lega</span>`;return `<div class="box"><b>${escapeHTML(o.productName||"Product")}</b><p style="margin:6px 0">${pay}</p><p>₹${o.price} | Size ${escapeHTML(o.size||"")}</p>${img?`<img src="${img}" class="order-thumb">`:""}<p>${escapeHTML(o.customerName||"")}<br>${escapeHTML(o.customerAddress||"")}</p>${extra}</div>`;}
+function renderSellerOrders(list){
+  const pend=list.filter(o=>o.status==="Pending");
+  const toDownload=list.filter(o=>o.status==="Accepted" && !o.labelDone);
+  const ready=list.filter(o=>o.status==="Accepted" && o.labelDone);
+  const shipped=list.filter(o=>o.status==="Shipped");
+  const rets=list.filter(o=>o.returnStatus&&o.returnStatus!=="Rejected");
+  const delivered=list.filter(o=>o.status==="Delivered"&&!o.returnStatus);
+  const sec=(t,arr,ex)=>arr.length?`<h3 class="title">${t} (${arr.length})</h3>`+arr.map(o=>sCard(o,ex(o))).join(""):"";
+  let h="";
+  h+=sec("Pending - Accept Karo",pend,o=>`<div style="display:flex;gap:8px;margin-top:10px"><button class="green" style="flex:1" onclick="changeOrderStatus('${o.id}','Accepted')">Accept Karo</button><button class="red" style="flex:1" onclick="changeOrderStatus('${o.id}','Rejected')">Reject</button></div>`);
+  h+=sec("Label Download Karna Hai",toDownload,o=>`<button class="label-btn" onclick="printLabel('${o.id}','seller')">Label Download Karo</button><div style="font-size:12px;color:#92400E;text-align:center;margin-top:6px">Label nikaal ke packet pe lagao, fir ye Ready To Ship me chala jayega</div>`);
+  h+=sec("Ready To Ship - Courier Lene Aayega",ready,o=>{let count=o.labelDownloadCount||1;return `<div class="ready-box">Label Download Ho Gaya - ${count} baar<br><b>Courier ab Scan karke le jayega</b></div><button class="label-btn2" onclick="printLabel('${o.id}','seller')">Label Dobara Download Karo</button><p style="font-size:12px;text-align:center;color:#555;margin-top:6px">Label fat gaya? Dobara nikaal lo - Chahe jitni baar!</p>`;});
+  h+=sec("Shipped - Courier Le Gaya",shipped,o=>{return `<div class="shipped-box">Courier ne Scan karke le liya hai<br><b>Ab ye Ready To Ship me nahi dikhega</b><br>Courier: ${escapeHTML(o.courierName||"Courier Boy")}</div><button class="label-btn2" onclick="printLabel('${o.id}','seller')">Label Dobara Download Karo</button>`;});
+  h+=sec("Return",rets,o=>retBox(o));
+  h+=sec("Delivered",delivered,o=>"");
+  if(!h)h='<p style="text-align:center;color:#888;padding:30px 10px">Abhi koi naya order nahi hai.</p>';
+  const a=document.getElementById("orderList");if(a)a.innerHTML=h;
+  const b=document.getElementById("sellerInlineOrders");if(b)b.innerHTML=h;
+}
+async function markLabelDone(id){
+  try{
+    const o=allOrdersCache.find(x=>x.id===id);
+    let newCount=(o&&o.labelDownloadCount?o.labelDownloadCount:(o&&o.labelDone?1:0))+1;
+    await updateDoc(doc(db,"orders",id),{labelDone:true,labelDownloadCount:newCount,labelAt:serverTimestamp()});
+    if(o){o.labelDone=true;o.labelDownloadCount=newCount;}
+    renderOrders();
+  }catch(e){console.log("Label save nahi hua: "+e.message)}
+}
+const zoneOpts='<option value="">Zone Chuno</option>'+ZONES.map(z=>'<option value="'+z+'">'+z+'</option>').join("");
+document.getElementById("sZone").innerHTML=zoneOpts;document.getElementById("eZone").innerHTML=zoneOpts;
+function showSellerAddr(){if(!currentSeller)return;const s=currentSeller,box=document.getElementById("addrShow");if(s.address&&s.pincode&&s.zone){box.innerHTML=escapeHTML(s.address)+"<br>"+escapeHTML(s.pincode)+" • "+escapeHTML(s.zone)}else{box.innerHTML='<b style="color:#B91C1C">Address abhi bhara nahi hai. Courier ko pickup ke liye zaroori hai - neeche bharo.</b>'}document.getElementById("eAddress").value=s.address||"";document.getElementById("ePincode").value=s.pincode||"";document.getElementById("eZone").value=s.zone||"";}
+window.saveSellerAddress=async function(){try{if(!currentSeller)return;const address=document.getElementById("eAddress").value.trim(),pincode=document.getElementById("ePincode").value.trim(),zone=document.getElementById("eZone").value;if(!/^[0-9]{6}$/.test(pincode)||address.length<10||!zone){alert("6 digit Pin Code, poora Address aur Zone bharo.");return}await updateDoc(doc(db,"sellers",auth.currentUser.uid),{address:address,pincode:pincode,zone:zone});currentSeller.address=address;currentSeller.pincode=pincode;currentSeller.zone=zone;document.getElementById("addrMsg").style.color="#065F46";document.getElementById("addrMsg").innerText="Address Save Ho Gaya!";showSellerAddr();}catch(e){document.getElementById("addrMsg").style.color="#B91C1C";document.getElementById("addrMsg").innerText=e.message}};
+
+/* ===== MENU + SETTINGS ===== */
+window.openMenu=function(){$("menuOv").classList.add("show");$("drawer").classList.add("show")};
+window.closeMenu=function(){$("menuOv").classList.remove("show");$("drawer").classList.remove("show")};
+function fillMenu(){if(!currentSeller)return;const s=currentSeller;$("drName").textContent=s.name||"Seller";$("drAv").textContent=(String(s.name||"H").trim()[0]||"H").toUpperCase();$("drSub").textContent=s.sellerId+" • "+s.mobile;$("stName").textContent=s.name||"-";$("stId").textContent=s.sellerId||"-";$("stMobile").textContent=s.mobile||"-";$("stCity").textContent=s.city||"-"}
+window.menuGo=function(t){closeMenu();if(!currentSeller)return;if(t==="pay"||t==="addr"){showSellerTab("dash");setTimeout(()=>{const el=$(t==="pay"?"payBox":"addrBox");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},80)}else showSellerTab(t)};
+window.openSettings=function(){closeMenu();$("setOv").classList.add("show")};
+window.closeSettings=function(){$("setOv").classList.remove("show")};
+window.clearSavedLogin=function(){if(!confirm("Is phone se saved login hata dein? Agli baar Mobile, Seller ID aur PIN dobara daalna hoga."))return;try{localStorage.removeItem("hanliSellerLogin")}catch(e){}alert("Saved login hata diya gaya.")};
+window.supportWA=function(){closeMenu();window.open("https://wa.me/"+SUPPORT_WA+"?text="+encodeURIComponent("Hanli Bzr Seller Support - Seller ID: "+(currentSeller?currentSeller.sellerId:"")),"_blank")};
+window.showTerms=function(){alert("Commission: Product price ka 15% ya minimum ₹50 (jo zyada ho).\n\nPayment: Delivery ke 3 din baad, agar koi return na ho, aur customer ka paisa Hanli Bzr ke paas aa chuka ho.\n\nReturn: Customer delivery ke 3 din ke andar return maang sakta hai. Return hue order ka paisa nahi milta.\n\nShipping aur Delivery Courier karta hai. Label packet pe lagana zaroori hai.")};
+const _ls=window.loginSeller;window.loginSeller=async function(){await _ls();if(document.getElementById("dashboard").style.display==="block"){document.getElementById("sellerNav").style.display="grid";fillMenu();showSellerAddr();showSellerTab("dash")}};
+const _lo=window.logout;window.logout=async function(){await _lo();document.getElementById("sellerNav").style.display="none";closeMenu()};
+autoFillSellerLogin();
+window.addEventListener("pageshow",()=>{if(!currentSeller)autoFillSellerLogin()});
+</script>
+</body></html>
