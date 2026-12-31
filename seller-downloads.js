@@ -100,3 +100,32 @@ box.addEventListener("click",async e=>{
   catch(err){msg.textContent="Download nahi hua: "+err.message}
   finally{b.disabled=false}
 });
+
+/* ===== Payments, Download, Bank Details: home page se hata kar Menu me ===== */
+const view=document.createElement("div");view.id="sellerTab-money";view.style.display="none";
+$("dashboard").appendChild(view);
+view.append($("dl_box"),$("payBox"));
+if($("po_box"))view.prepend($("po_box"));
+
+const oldTab=window.showSellerTab;
+window.showSellerTab=tab=>{view.style.display="none";oldTab(tab)};
+
+const PAGES={pay:"payBox",download:"dl_box",bank:"po_box"};
+const oldGo=window.menuGo;
+window.menuGo=t=>{
+  if(!PAGES[t])return oldGo(t);
+  window.closeMenu();
+  if(!auth.currentUser)return;
+  window.showSellerTab("money"); /* baaki tab band */
+  view.style.display="block";
+  for(const [k,id] of Object.entries(PAGES)){const el=$(id);if(el)el.style.display=k===t?"block":"none"}
+};
+
+/* Menu me "Mere Payments" ke neeche do naye button */
+let last=document.querySelector(`.dr-item[onclick="menuGo('pay')"]`);
+for(const [t,label,icon] of [["download","Download","i-doc"],["bank","Bank Details","i-key"]]){
+  const b=document.createElement("button");b.className="dr-item";
+  b.innerHTML=`<svg class="i"><use href="#${icon}"/></svg>${label}`;
+  b.onclick=()=>window.menuGo(t);
+  last.after(b);last=b;
+}
