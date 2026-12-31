@@ -18,6 +18,7 @@ const genOtp=()=>String(1000+(crypto.getRandomValues(new Uint32Array(1))[0]%9000
 const toast=m=>{const t=$("toast");if(!t){alert(m);return}t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>{t.style.display="none"},2400)};
 const OWNER_UPI="8850523876-2@axl",OWNER_NAME="Hanli Bzr",WHATSAPP="918850523876",RETURN_DAYS=3;
 const REEL=location.origin+location.pathname;
+const PAY_API="https://hanli-pay.nazimempire437.workers.dev"; /* Cloudflare Worker (Razorpay). Khali "" = purana hath wala UPI */
 const ZONES=["Dhavai Nagar","Kidwai Nagar","Lakhipura","Kaanch Ke Pul","Ahmad Nagar","Gali No. 16 / Lakhipura Road","Islamabad","Bhumiya Ke Pul","Tala Factory","Shyam Nagar","100 Futa","Asiyana Colony","Tarapuri","60 Futa","Jamia Chowk","Dusra Area"];
 const CATS=["Kurti","Saree","Suit","Jeans","Pants","Lehenga","Other"];
 window.hz={};
@@ -192,13 +193,14 @@ hz.go=async()=>{
  try{
   if(!auth.currentUser){try{await signInAnonymously(auth)}catch(e0){}}
   const uid=auth.currentUser?auth.currentUser.uid:"",otp=genOtp();
-  const r=await addDoc(collection(db,"orders"),{customerUid:uid,otpRequired:true,productId:p.id,productName:p.name,price:p.price,size:sz,seller:p.seller,sellerUid:p.sellerUid,sellerId:p.sellerId,sellerMobile:p.sellerMobile||"",city:p.city||"",customerName:c.name,customerPhone:c.phone,customerAddress:s.address,customerZone:s.zone||"",customerLat:(s.lat!=null?s.lat:null),customerLng:(s.lng!=null?s.lng:null),commission:cm.c,sellerGets:cm.s,status:"Pending",paymentMethod:pay,paymentStatus:pay==="UPI"?"Awaiting UTR":"COD",utr:"",productImage:imgs(p)[0]||"",createdAt:serverTimestamp()});
+  const r=await addDoc(collection(db,"orders"),{customerUid:uid,otpRequired:true,productId:p.id,productName:p.name,price:p.price,size:sz,seller:p.seller,sellerUid:p.sellerUid,sellerId:p.sellerId,sellerMobile:p.sellerMobile||"",city:p.city||"",customerName:c.name,customerPhone:c.phone,customerAddress:s.address,customerZone:s.zone||"",customerLat:(s.lat!=null?s.lat:null),customerLng:(s.lng!=null?s.lng:null),commission:cm.c,sellerGets:cm.s,status:"Pending",paymentMethod:pay,paymentStatus:pay==="UPI"?(PAY_API?"Awaiting Payment":"Awaiting UTR"):"COD",utr:"",productImage:imgs(p)[0]||"",createdAt:serverTimestamp()});
   docId=r.id;
   try{await setDoc(doc(db,"orderOtps",r.id),{otp:otp,customerUid:uid,at:Date.now()});try{localStorage.setItem("hanliOtp_"+r.id,otp)}catch(e3){}}catch(e2){toast("Delivery Code nahi ban paya: "+e2.message)}
   updateDoc(doc(db,"products",p.id),{orders:increment(1)}).catch(()=>{});if(!VW.has(p.id)){VW.add(p.id);p.views=Number(p.views||0)+1;updateDoc(doc(db,"products",p.id),{views:increment(1)}).catch(()=>{})}
  }catch(e){alert("⚠️ Order server pe save nahi hua: "+e.message+"\n\nWhatsApp pe order bhej do, owner dekh lega.")}
  lastOrder={p:p,size:sz,pay:pay,oid:oid,docId:docId,c:c,s:s,cm:cm,utr:""};
  pend=null;doneStep();
+ if(pay==="UPI"&&PAY_API&&docId)setTimeout(()=>hz.payNow(),500);
 };
 function waText(){
  const o=lastOrder,p=o.p,c=o.c,s=o.s;
@@ -208,7 +210,7 @@ function waText(){
 function doneStep(){
  const o=lastOrder,p=o.p;
  flow('<div class="hz-dt"><b>✅ Order Save Ho Gaya!</b></div><div class="hz-fb"><div class="hz-ok"><b>Order No: '+esc(o.oid)+'</b><br>'+esc(p.name)+' • Size '+esc(o.size)+' • ₹'+p.price+'<br>'+(o.pay==="UPI"?"💳 Online UPI":"💵 Cash on Delivery")+'</div>'
- +(o.pay==="UPI"?'<div class="hz-up" id="hzUp"><b>💳 Ab Online Pay Karo</b><p class="hz-mu">Payment Receiver: <b>'+OWNER_NAME+'</b><br>Amount: <b>₹'+p.price+'</b></p><button class="hz-buy" style="background:#5F259F" onclick="hz.pay(\'phonepe://pay\')">💜 PhonePe Se Pay Karo</button><button class="hz-buy" style="background:#4285F4" onclick="hz.pay(\'tez://upi/pay\')">💙 GPay Se Pay Karo</button><button class="hz-buy" style="background:#00B9F1" onclick="hz.pay(\'paytmmp://pay\')">💙 Paytm Se Pay Karo</button><div id="hzUtrBox"><input id="hzU" placeholder="Pay karke UTR / Transaction ID yahan daalo"><button class="hz-sec" onclick="hz.utr()">✅ UTR Bhej Diya</button></div></div>':"")
+ +(o.pay==="UPI"&&PAY_API&&o.docId?payPanel(p):o.pay==="UPI"?'<div class="hz-up" id="hzUp"><b>💳 Ab Online Pay Karo</b><p class="hz-mu">Payment Receiver: <b>'+OWNER_NAME+'</b><br>Amount: <b>₹'+p.price+'</b></p><button class="hz-buy" style="background:#5F259F" onclick="hz.pay(\'phonepe://pay\')">💜 PhonePe Se Pay Karo</button><button class="hz-buy" style="background:#4285F4" onclick="hz.pay(\'tez://upi/pay\')">💙 GPay Se Pay Karo</button><button class="hz-buy" style="background:#00B9F1" onclick="hz.pay(\'paytmmp://pay\')">💙 Paytm Se Pay Karo</button><div id="hzUtrBox"><input id="hzU" placeholder="Pay karke UTR / Transaction ID yahan daalo"><button class="hz-sec" onclick="hz.utr()">✅ UTR Bhej Diya</button></div></div>':"")
  +'<button class="hz-buy" style="background:#25D366" onclick="hz.wa()">💬 WhatsApp Pe Order Bhejo</button><button class="hz-sec" style="width:100%" onclick="hz.flowClose();ordersView()">📦 Mere Orders Dekho</button><button class="hz-no" onclick="hz.flowClose();closeShop()">Band Karo</button></div>');
 }
 window.closeShop=closeApp;
@@ -220,9 +222,56 @@ hz.utr=async()=>{
  $("hzUtrBox").innerHTML='<p style="color:#065F46;font-weight:700;margin-top:10px">✅ UTR Save Ho Gaya: '+esc(u)+'</p>';
 };
 hz.wa=()=>{
- if(lastOrder.pay==="UPI"&&!lastOrder.utr&&!confirm("⚠️ UTR nahi daala hai! Phir bhi bhejna hai?"))return;
+ if(lastOrder.pay==="UPI"&&!lastOrder.utr&&!confirm(PAY_API?"⚠️ Payment abhi nahi hua hai! Phir bhi bhejna hai?":"⚠️ UTR nahi daala hai! Phir bhi bhejna hai?"))return;
  let t=waText();if(lastOrder.pay==="UPI"&&!lastOrder.utr)t+="\n⚠️ UTR Nahi Diya - Owner Bank SMS se Check Karega!";
  window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(t),"_blank");
+};
+
+/* ===== RAZORPAY ONLINE PAYMENT ===== */
+let rzLoad=null;
+function loadRzp(){
+ if(window.Razorpay)return Promise.resolve();
+ if(rzLoad)return rzLoad;
+ rzLoad=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://checkout.razorpay.com/v1/checkout.js";sc.onload=res;sc.onerror=()=>{rzLoad=null;rej(new Error("Payment ka page load nahi hua. Internet check karo."))};document.head.appendChild(sc)});
+ return rzLoad;
+}
+async function rzPay(o,done){
+ const r=await fetch(PAY_API+"/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:o.docId})});
+ const d=await r.json();
+ if(d.paid){done(null);return}
+ if(!d.ok)throw new Error(d.error||"Payment shuru nahi hua");
+ await loadRzp();
+ await new Promise((res,rej)=>{
+  const rz=new window.Razorpay({key:d.key,amount:d.amount,currency:"INR",name:"Hanli Reel",description:o.name,order_id:d.rzpOrderId,prefill:{name:o.cname||"",contact:o.phone||""},theme:{color:"#0B3D2E"},
+   handler:async resp=>{
+    try{
+     const v=await fetch(PAY_API+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:o.docId,razorpay_order_id:resp.razorpay_order_id,razorpay_payment_id:resp.razorpay_payment_id,razorpay_signature:resp.razorpay_signature})});
+     const j=await v.json();if(!j.ok)throw new Error(j.error||"Payment pakka nahi ho paya");
+     done(j.paymentId);res();
+    }catch(e){rej(e)}
+   },
+   modal:{ondismiss:()=>rej(new Error("Payment beech me band ho gaya"))}});
+  rz.on("payment.failed",x=>rej(new Error((x.error&&x.error.description)||"Payment fail ho gaya")));
+  rz.open();
+ });
+}
+function payPanel(p){return '<div class="hz-up" id="hzUp"><b>💳 Online Payment</b><p class="hz-mu" id="hzPS">Payment Receiver: <b>'+OWNER_NAME+'</b><br>Amount: <b>₹'+p.price+'</b></p><button class="hz-buy" id="hzPB" style="background:#5F259F" onclick="hz.payNow()">💳 Abhi Pay Karo</button></div>'}
+hz.payNow=async()=>{
+ const o=lastOrder;if(!o||!o.docId)return;
+ const b=$("hzPB"),st=$("hzPS");
+ if(b){b.disabled=true;b.textContent="⏳ Payment khul raha hai..."}
+ try{
+  await rzPay({docId:o.docId,name:o.p.name,cname:o.c.name,phone:o.c.phone},pid=>{if(pid)o.utr=pid;o.paid=true});
+  const u=$("hzUp");if(u)u.innerHTML='<b style="color:#065F46">✅ Payment Ho Gaya!</b><p class="hz-mu">Reference: '+esc(o.utr||"")+'</p>';
+ }catch(e){
+  if(b){b.disabled=false;b.textContent="💳 Dobara Pay Karo"}
+  if(st)st.insertAdjacentHTML("beforeend",'<br><span style="color:#991B1B">'+esc(e.message)+'</span>');
+ }
+};
+hz.payOrder=async id=>{
+ const o=(window._hzOrd||[]).find(x=>x.id===id);if(!o)return;
+ try{await rzPay({docId:id,name:o.productName||"Order",cname:o.customerName,phone:o.customerPhone},()=>{});toast("✅ Payment ho gaya!");ordersView()}
+ catch(e){alert("Payment nahi hua: "+e.message)}
 };
 
 /* ===== MERE ORDERS ===== */
@@ -265,10 +314,10 @@ async function ordersView(){
  window._hzOrd=list;
  b.innerHTML='<h3 style="padding:12px 14px 0">📦 Mere Orders</h3>'+list.map(o=>{
   const img=o.productImage||"";
-  const pay=o.paymentMethod==="UPI"?'<div class="hz-ok" style="margin-top:8px;text-align:left"><b>💳 Online UPI</b><br>₹'+o.price+' • UTR: '+esc(o.utr||"Abhi nahi diya")+(o.status==="Delivered"?"":"<br><small>Delivery pe Cash nahi dena hai (payment verify hone par).</small>")+'</div>':'<div class="hz-ok" style="margin-top:8px;text-align:left;background:#FAF7EA;border-color:#EADFB0;color:#7A5A0A"><b>💵 Cash On Delivery</b><br>Delivery pe ₹'+o.price+' Cash Dena Hai</div>';
+  const pay=o.paymentMethod==="UPI"?'<div class="hz-ok" style="margin-top:8px;text-align:left"><b>'+(o.paymentStatus==="Paid"?"✅ Online Paid":"💳 Online UPI")+'</b><br>₹'+o.price+' • UTR: '+esc(o.utr||"Abhi nahi diya")+(o.status==="Delivered"?"":"<br><small>Delivery pe Cash nahi dena hai (payment verify hone par).</small>")+'</div>':'<div class="hz-ok" style="margin-top:8px;text-align:left;background:#FAF7EA;border-color:#EADFB0;color:#7A5A0A"><b>💵 Cash On Delivery</b><br>Delivery pe ₹'+o.price+' Cash Dena Hai</div>';
   return '<div class="hz-o"><div class="hz-row"><img src="'+esc(img)+'" alt=""><div><b>'+esc(o.productName||"Product")+'</b><p class="hz-mu">₹'+o.price+' • Size '+esc(o.size||"")+'</p><span class="hz-bd">'+esc(o.status||"")+'</span><p class="hz-mu">Seller: '+esc(o.seller||"")+'</p></div></div>'+stepsHtml(o.status)+returnHtml(o)
   +((o.status==="Shipped"&&o.otpRequired)?'<div class="hz-code">🔐 <b>Delivery Code</b><span id="hzOtp-'+o.id+'">...</span>Ye code sirf tab courier ko batao jab maal aapke haath me aa jaye. Pehle kisi ko mat batana.</div>':"")
-  +(o.status==="Shipped"?'<button class="hz-buy" style="background:#1E3A5F" onclick="hz.track(\''+o.id+'\')">🛵 Courier Ko Live Track Karo</button>':"")+pay+'</div>';
+  +(o.status==="Shipped"?'<button class="hz-buy" style="background:#1E3A5F" onclick="hz.track(\''+o.id+'\')">🛵 Courier Ko Live Track Karo</button>':"")+(PAY_API&&o.paymentMethod==="UPI"&&o.paymentStatus!=="Paid"&&o.status!=="Rejected"?'<button class="hz-buy" style="background:#5F259F" onclick="hz.payOrder(\''+o.id+'\')">💳 Payment Baaki Hai - Abhi Pay Karo</button>':"")+pay+'</div>';
  }).join("");
  list.forEach(o=>{if(o.status==="Shipped"&&o.otpRequired)fillCode("hzOtp-"+o.id,"hanliOtp_"+o.id,"orderOtps","otp");if(o.returnStatus==="Requested"||o.returnStatus==="PickedUp")fillCode("hzRet-"+o.id,"hanliRet_"+o.id,"returnPickupCodes","code")});
 }
