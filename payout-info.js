@@ -65,3 +65,20 @@ $("po_save").onclick=async()=>{
  }catch(e){say(e.message)}
  finally{$("po_save").disabled=false}
 };
+
+/* ===== BINA PAYMENT WALE ONLINE ORDER SELLER KO NA DIKHEIN ===== */
+import {collection as ordCol,query as ordQuery,where as ordWhere,onSnapshot} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+if(seller){
+ let paid=new Set(),stop=null;
+ const guard=()=>document.querySelectorAll('button[onclick^="changeOrderStatus("]').forEach(b=>{
+  const card=b.closest(".box"),id=(b.getAttribute("onclick").match(/'([^']+)'/)||[])[1];
+  if(!card||!card.querySelector(".badge-PAID"))return; /* COD pehle jaisa */
+  const hide=paid.has(id)?"":"none";if(card.style.display!==hide)card.style.display=hide;
+ });
+ new MutationObserver(guard).observe(document.body,{childList:true,subtree:true});
+ onAuthStateChanged(auth,u=>{
+  if(stop){stop();stop=null}paid=new Set();guard();
+  if(!u)return;
+  stop=onSnapshot(ordQuery(ordCol(db,"orders"),ordWhere("paymentMethod","==","UPI"),ordWhere("paymentStatus","==","Paid")),s=>{paid=new Set(s.docs.map(d=>d.id));guard()},e=>console.log(e.message));
+ });
+}
