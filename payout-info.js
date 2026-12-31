@@ -70,11 +70,20 @@ $("po_save").onclick=async()=>{
 import {collection as ordCol,query as ordQuery,where as ordWhere,onSnapshot} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 if(seller){
  let paid=new Set(),stop=null;
- const guard=()=>document.querySelectorAll('button[onclick^="changeOrderStatus("]').forEach(b=>{
-  const card=b.closest(".box"),id=(b.getAttribute("onclick").match(/'([^']+)'/)||[])[1];
-  if(!card||!card.querySelector(".badge-PAID"))return; /* COD pehle jaisa */
-  const hide=paid.has(id)?"":"none";if(card.style.display!==hide)card.style.display=hide;
- });
+ const guard=()=>{
+  document.querySelectorAll('button[onclick^="changeOrderStatus("]').forEach(btn=>{
+   const card=btn.closest(".box"),id=(btn.getAttribute("onclick").match(/'([^']+)'/)||[])[1];
+   if(!card||!card.querySelector(".badge-PAID"))return; /* COD pehle jaisa */
+   const hide=paid.has(id)?"":"none";if(card.style.display!==hide)card.style.display=hide;
+  });
+  const set=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t};
+  const shown=box=>new Set([...box.querySelectorAll('button[onclick^="changeOrderStatus("]')].map(x=>x.closest(".box")).filter(c=>c&&c.style.display!=="none")).size;
+  ["orderList","sellerInlineOrders"].forEach(i=>{const box=$(i);if(!box)return;
+   box.querySelectorAll("h3.title").forEach(h=>{if(!h.textContent.startsWith("Pending"))return;
+    const n=shown(box);set(h,"Pending - Accept Karo ("+n+")");const d=n?"":"none";if(h.style.display!==d)h.style.display=d});
+  });
+  const list=$("orderList");if(list&&list.querySelector(".box,h3.title"))set($("dashPending"),shown(list)+" ›");
+ };
  new MutationObserver(guard).observe(document.body,{childList:true,subtree:true});
  onAuthStateChanged(auth,u=>{
   if(stop){stop();stop=null}paid=new Set();guard();
