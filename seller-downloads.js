@@ -1,7 +1,7 @@
 /* Seller panel: Download menu (CSV files, Excel me khulti hain) */
 import {getApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import {getAuth} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import {getFirestore,collection,getDocs,query,where} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import {getFirestore,collection,getDocs,query,where,doc,updateDoc} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 const db=getFirestore(getApp()),auth=getAuth(getApp()),$=id=>document.getElementById(id);
 const RETURN_MS=3*86400000;
 
@@ -55,9 +55,10 @@ const reports={
     const list=(await mine("orders")).filter(o=>{const d=new Date(ms(o.createdAt));return d.getFullYear()===y&&d.getMonth()===m})
       .sort((a,b)=>ms(a.createdAt)-ms(b.createdAt));
     if(!list.length)return "Is mahine me koi order nahi hai.";
+    const hsn=Object.fromEntries((await mine("products")).map(p=>[p.id,p.hsn||""]));
     save("sales-"+y+"-"+String(m+1).padStart(2,"0"),[
-      ["Order ID","Order Date","Product","Size","Sale Price","Commission","Seller Amount","Payment","Payment Status","Order Status","Return Status","Delivery Date"],
-      ...list.map(o=>[o.id,date(o.createdAt),o.productName,o.size,n(o.price),n(o.commission),n(o.sellerGets),o.paymentMethod,o.paymentStatus,o.status,o.returnStatus||"",date(o.deliveredAt)])
+      ["Order ID","Order Date","Product","HSN","Size","Sale Price","Commission","Seller Amount","Payment","Payment Status","Order Status","Return Status","Delivery Date"],
+      ...list.map(o=>[o.id,date(o.createdAt),o.productName,hsn[o.productId]||"",o.size,n(o.price),n(o.commission),n(o.sellerGets),o.paymentMethod,o.paymentStatus,o.status,o.returnStatus||"",date(o.deliveredAt)])
     ]);
   },
   async paid(){
@@ -129,3 +130,60 @@ for(const [t,label,icon] of [["download","Download","i-doc"],["bank","Bank Detai
   b.onclick=()=>window.menuGo(t);
   last.after(b);last=b;
 }
+
+/* ===== HSN CODE ===== */
+const okHsn=v=>/^(\d{4}|\d{6}|\d{8})$/.test(v);
+
+/* 1) Upload form me HSN box */
+const inp=document.createElement("input");inp.id="pHsn";inp.inputMode="numeric";inp.maxLength=8;
+inp.placeholder="HSN Code (4, 6 ya 8 digit)";
+$("pCategory").after(inp);
+const oldAdd=window.addProduct;
+window.addProduct=async function(){
+  const v=inp.value.trim(),name=$("pName").value.trim();
+  if(!okHsn(v)){alert("Sahi HSN Code daalo (4, 6 ya 8 digit).");return}
+  $("productMsg").innerText="";
+  await oldAdd();
+  if(!$("productMsg").innerText.includes("Upload Ho Gaya"))return;
+  try{
+    const p=(await mine("products")).filter(x=>x.name===name&&!x.hsn)
+      .sort((a,b)=>ms(b.createdAt)-ms(a.createdAt))[0];
+    if(p)await updateDoc(doc(db,"products",p.id),{hsn:v});
+    inp.value="";
+  }catch(e){alert("Product upload ho gaya, par HSN save nahi hua. Menu > HSN Codes me daalo.")}
+};
+
+/* 2) Menu me "HSN Codes" page: purane products ke liye */
+const hb=document.createElement("div");hb.className="box";hb.id="hsn_box";
+hb.innerHTML='<h3>HSN Codes</h3><p style="font-size:12px;color:#6B7280">Har product ka HSN apne CA se pakka karo.</p><div id="hsn_list"></div><p class="msg" id="hsn_msg" role="status"></p>';
+view.appendChild(hb);PAGES.hsn="hsn_box";
+
+async function loadHsn(){
+  const list=$("hsn_list");list.textContent="Load ho raha hai...";$("hsn_msg").textContent="";
+  try{
+    const items=await mine("products");
+    list.replaceChildren();
+    if(!items.length){list.textContent="Abhi koi product nahi hai.";return}
+    for(const p of items){
+      const row=document.createElement("div");row.style.marginTop="14px";
+      const t=document.createElement("b");t.textContent=p.name+" (₹"+p.price+")";
+      const i=document.createElement("input");i.value=p.hsn||"";i.maxLength=8;i.inputMode="numeric";i.placeholder="HSN Code";
+      const b=document.createElement("button");b.className="mainbtn";b.textContent="Save HSN";
+      b.onclick=async()=>{
+        const v=i.value.trim();
+        if(!okHsn(v)){$("hsn_msg").textContent="HSN 4, 6 ya 8 digit ka hona chahiye.";return}
+        b.disabled=true;
+        try{await updateDoc(doc(db,"products",p.id),{hsn:v});$("hsn_msg").textContent=p.name+": HSN save ho gaya."}
+        catch(e){$("hsn_msg").textContent="Save nahi hua: "+e.message}
+        b.disabled=false;
+      };
+      row.append(t,i,b);list.appendChild(row);
+    }
+  }catch(e){list.textContent="Load nahi hua: "+e.message}
+}
+const menuBefore=window.menuGo;
+window.menuGo=t=>{menuBefore(t);if(t==="hsn"&&auth.currentUser)loadHsn()};
+const hBtn=document.createElement("button");hBtn.className="dr-item";
+hBtn.innerHTML='<svg class="i"><use href="#i-doc"/></svg>HSN Codes';
+hBtn.onclick=()=>window.menuGo("hsn");
+last.after(hBtn);
