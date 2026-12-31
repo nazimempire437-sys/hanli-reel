@@ -209,9 +209,10 @@ function waText(){
 }
 function doneStep(){
  const o=lastOrder,p=o.p;
- flow('<div class="hz-dt"><b>✅ Order Save Ho Gaya!</b></div><div class="hz-fb"><div class="hz-ok"><b>Order No: '+esc(o.oid)+'</b><br>'+esc(p.name)+' • Size '+esc(o.size)+' • ₹'+p.price+'<br>'+(o.pay==="UPI"?"💳 Online UPI":"💵 Cash on Delivery")+'</div>'
+ const wait=o.pay==="UPI"&&PAY_API&&o.docId&&!o.paid;
+ flow('<div class="hz-dt"><b id="hzDT">'+(wait?"⏳ Payment Baaki Hai":"✅ Order Save Ho Gaya!")+'</b></div><div class="hz-fb"><div class="hz-ok"><b>Order No: '+esc(o.oid)+'</b><br>'+esc(p.name)+' • Size '+esc(o.size)+' • ₹'+p.price+'<br>'+(o.pay==="UPI"?"💳 Online UPI":"💵 Cash on Delivery")+'</div>'
  +(o.pay==="UPI"&&PAY_API&&o.docId?payPanel(p):o.pay==="UPI"?'<div class="hz-up" id="hzUp"><b>💳 Ab Online Pay Karo</b><p class="hz-mu">Payment Receiver: <b>'+OWNER_NAME+'</b><br>Amount: <b>₹'+p.price+'</b></p><button class="hz-buy" style="background:#5F259F" onclick="hz.pay(\'phonepe://pay\')">💜 PhonePe Se Pay Karo</button><button class="hz-buy" style="background:#4285F4" onclick="hz.pay(\'tez://upi/pay\')">💙 GPay Se Pay Karo</button><button class="hz-buy" style="background:#00B9F1" onclick="hz.pay(\'paytmmp://pay\')">💙 Paytm Se Pay Karo</button><div id="hzUtrBox"><input id="hzU" placeholder="Pay karke UTR / Transaction ID yahan daalo"><button class="hz-sec" onclick="hz.utr()">✅ UTR Bhej Diya</button></div></div>':"")
- +'<button class="hz-buy" style="background:#25D366" onclick="hz.wa()">💬 WhatsApp Pe Order Bhejo</button><button class="hz-sec" style="width:100%" onclick="hz.flowClose();ordersView()">📦 Mere Orders Dekho</button><button class="hz-no" onclick="hz.flowClose();closeShop()">Band Karo</button></div>');
+ +(wait?'<p class="hz-mu">Payment hone ke baad hi order seller ko jayega.</p>':"")+'<button class="hz-buy" id="hzWA" style="background:#25D366'+(wait?";display:none":"")+'" onclick="hz.wa()">💬 WhatsApp Pe Order Bhejo</button><button class="hz-sec" style="width:100%" onclick="hz.flowClose();ordersView()">📦 Mere Orders Dekho</button><button class="hz-no" onclick="hz.flowClose();closeShop()">Band Karo</button></div>');
 }
 window.closeShop=closeApp;
 hz.pay=base=>{const p=lastOrder.p;window.location.href=base+"?pa="+OWNER_UPI+"&pn="+encodeURIComponent(OWNER_NAME)+"&am="+p.price+"&cu=INR&tn="+encodeURIComponent("Hanli Bzr Order "+lastOrder.oid)};
@@ -262,6 +263,8 @@ hz.payNow=async()=>{
  if(b){b.disabled=true;b.textContent="⏳ Payment khul raha hai..."}
  try{
   await rzPay({docId:o.docId,name:o.p.name,cname:o.c.name,phone:o.c.phone},pid=>{if(pid)o.utr=pid;o.paid=true});
+  const dt=$("hzDT");if(dt)dt.textContent="✅ Order Confirm Ho Gaya!";
+  const wa=$("hzWA");if(wa)wa.style.display="";
   const u=$("hzUp");if(u)u.innerHTML='<b style="color:#065F46">✅ Payment Ho Gaya!</b><p class="hz-mu">Reference: '+esc(o.utr||"")+'</p>';
  }catch(e){
   if(b){b.disabled=false;b.textContent="💳 Dobara Pay Karo"}
