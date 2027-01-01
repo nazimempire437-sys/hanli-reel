@@ -78,14 +78,13 @@ if(up){
   };
 }
 
-/* Customer shop: TikTok jaisi scroll patti */
+/* Customer shop: Instagram jaisi saaf scroll tabs */
 const css=document.createElement("style");
-css.textContent=`.hz-tabs{background:#050505;padding:4px 0}
-.hz-tr{display:flex;gap:22px;overflow-x:auto;padding:0 16px;scrollbar-width:none}.hz-tr::-webkit-scrollbar{display:none}
-.hz-tr button{flex:0 0 auto;background:none;border:0;border-radius:0;color:#8d8d8d;font-size:16px;font-weight:700;padding:11px 0 10px;position:relative;white-space:nowrap}
-.hz-tr+.hz-tr button{font-size:13px}
-.hz-tr button.on{color:#fff;text-shadow:0 0 12px rgba(255,255,255,.75)}
-.hz-tr button.on::after{content:"";position:absolute;left:25%;right:25%;bottom:2px;height:3px;border-radius:3px;background:linear-gradient(90deg,#FFD76A,#fff,#FFD76A);box-shadow:0 0 10px #FFD76A}`;
+css.textContent=`.hz-tabs{background:transparent;padding:0 0 6px}
+.hz-tr{display:flex;align-items:baseline;gap:20px;overflow-x:auto;padding:0 16px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}.hz-tr::-webkit-scrollbar{display:none}
+.hz-tr button{flex:0 0 auto;background:none;border:0;border-radius:0;padding:8px 0;white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:23px;font-weight:800;letter-spacing:-.5px;color:#B4B4B4;transition:color .2s}
+.hz-tr+.hz-tr{gap:18px}.hz-tr+.hz-tr button{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.hz-tr button.on{color:#0A0A0A}`;
 document.head.appendChild(css);
 let chosen="All",open="All",x=[0,0];
 const groupTabs=["All",...Object.keys(G)];
