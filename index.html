@@ -195,7 +195,7 @@ textarea{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;fon
 <div class="sbar"><input id="qIn" placeholder="🔍 Naam ya reel search karo..." oninput="doSearch()"></div>
 <div id="sRes"></div>
 </section>
-<section id="pgReels" class="pg"><div id="reelTop"><b>🎬 Reels</b><button id="reelMode" onclick="reelMode()">🔥 For You</button><button onclick="reelOpenUp()">➕ Reel Daalo</button></div><div id="reelFeed"></div></section>
+<section id="pgReels" class="pg"><div id="reelTop"><b>Reels</b><button id="reelMode" onclick="reelMode()">🔥 For You</button></div><div id="reelFeed"></div></section>
 <section id="pgProf" class="pg">
 <div id="profLogin" style="display:none"><div class="login-card"><div class="big">👤</div><h2>Hanli Reel Login</h2><p>Naam, mobile number aur email daalo. Mobile + email se hi aapki profile pehchaani jayegi.</p>
 <div id="lgSaved" style="display:none"></div>
@@ -2967,7 +2967,7 @@ $("reelFile").addEventListener("change",()=>{camFile=null;$("reelCamNote").style
  if(qs.get("reel")){pendingReel=qs.get("reel");shareBy=(qs.get("s")||"").slice(0,30);countLink(pendingReel);showTab("reels")}
  else if(qs.get("u")){showTab("home");(async()=>{try{const sn=await getDocs(query(collection(db,"reelUsers"),where("pubId","==",String(qs.get("u")).slice(0,40)),limit(1)));if(!sn.empty)openReelProfile(sn.docs[0].id);else alert("Ye profile nahi mili.")}catch(e){}})()}
  else if(qs.get("user")){showTab("home");openReelProfile(qs.get("user"))}
- else showTab("reels")}
+ else showTab("home")}
 
 window.__ok=true;
 </script>
@@ -2976,6 +2976,15 @@ window.__ok=true;
 #reelTop{padding-top:calc(10px + env(safe-area-inset-top,0px))}
 .reel-rep,.reel-viral{top:calc(60px + env(safe-area-inset-top,0px))}
 #camLive{object-fit:contain!important}
+/* ===== REELS FULL SCREEN + FLOATING PATTI ===== */
+#pgReels.active{bottom:0}
+#reelFeed .reel video{object-fit:cover}
+#reelTop{justify-content:center;gap:18px}
+#reelTop b{flex:0 0 auto;font-size:21px;text-shadow:0 1px 4px #000}
+#reelTop #reelMode{background:none!important;border:0;padding:4px 0;font-size:21px;font-weight:800;color:rgba(255,255,255,.7)!important;text-shadow:0 1px 4px #000}
+#nav.dark{left:16px;right:16px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));height:60px;border-radius:32px;background:rgba(25,25,25,.6);border:1px solid rgba(255,255,255,.15);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#reelFeed .reel-side{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+#reelFeed .reel-info{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </style>
 <script type="module">
 import {getApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
