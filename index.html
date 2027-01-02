@@ -1695,6 +1695,9 @@ async function loadReels(){
   if(my!==loadSeq)return;
   pendingReel=null;
   if(first){reels=[first];renderReels();feed.scrollTop=0;if(shareBy){showShBy(shareBy);shareBy=""}}
+ }else if(mode!=="fol"&&allReels.length){
+  /* phone me saheji list se pehli reel turant chalao, baaki internet se aati rahengi */
+  first=(mode==="new"?allReels:rankReels(allReels))[0];reels=[first];renderReels();feed.scrollTop=0;
  }else feed.innerHTML='<p class="reel-load">Reels load ho rahi hain...</p>';
  let all=[];
  try{all=await fetchAll(false)}catch(e){if(!first){feed.innerHTML='<p class="reel-load">'+esc(e.message)+'</p>'}return}
@@ -1974,9 +1977,14 @@ window.openReelProfile=async(uid,inline)=>{
  box.innerHTML='<p class="cmt-empty">Profile load ho rahi hai...</p>';
  const me=cust();
  let u={},list=[],posts=0;
- try{const g=await getDoc(doc(db,"reelUsers",uid));if(g.exists())u=g.data()}catch(e){}
- try{const s=await getDocs(query(collection(db,"reels"),where("uid","==",uid)));list=s.docs.map(d=>({id:d.id,...d.data()}));list.sort((a,b)=>tms(b.createdAt)-tms(a.createdAt))}catch(e){}
- try{const s=await getDocs(query(collection(db,"products"),where("sellerMobile","==",uid)));s.forEach(d=>{if(d.data().approved)posts++})}catch(e){}
+ const [g,sn,pr]=await Promise.all([
+  getDoc(doc(db,"reelUsers",uid)).catch(()=>null),
+  getDocs(query(collection(db,"reels"),where("uid","==",uid))).catch(()=>null),
+  getDocs(query(collection(db,"products"),where("sellerMobile","==",uid))).catch(()=>null)
+ ]);
+ if(g&&g.exists())u=g.data();
+ if(sn){list=sn.docs.map(d=>({id:d.id,...d.data()}));list.sort((a,b)=>tms(b.createdAt)-tms(a.createdAt))}
+ if(pr)pr.forEach(d=>{if(d.data().approved)posts++});
  const nm=(list[0]&&list[0].name)||u.name||(me&&me.phone===uid?me.name:"User");
  uCache[uid]=u;
  P={uid:uid,name:nm,bio:u.bio||"",shopUrl:u.shopUrl||"",links:Array.isArray(u.links)?u.links.slice(0,5):[],photo:u.photo||"",inline:!!inline,paid:Number(u.paid||0),followers:Math.max(0,Number(u.followers||0)),following:Math.max(0,Number(u.following||0)),reels:list,posts:posts,tab:"reels"};
@@ -2959,12 +2967,14 @@ $("reelFile").addEventListener("change",()=>{camFile=null;$("reelCamNote").style
  if(qs.get("reel")){pendingReel=qs.get("reel");shareBy=(qs.get("s")||"").slice(0,30);countLink(pendingReel);showTab("reels")}
  else if(qs.get("u")){showTab("home");(async()=>{try{const sn=await getDocs(query(collection(db,"reelUsers"),where("pubId","==",String(qs.get("u")).slice(0,40)),limit(1)));if(!sn.empty)openReelProfile(sn.docs[0].id);else alert("Ye profile nahi mili.")}catch(e){}})()}
  else if(qs.get("user")){showTab("home");openReelProfile(qs.get("user"))}
- else showTab("home")}
+ else showTab("reels")}
 
 window.__ok=true;
 </script>
 <style>
 #errbar{display:none!important}
+#reelTop{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.reel-rep,.reel-viral{top:calc(60px + env(safe-area-inset-top,0px))}
 #camLive{object-fit:contain!important}
 </style>
 <script type="module">
