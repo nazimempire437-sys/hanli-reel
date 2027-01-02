@@ -179,4 +179,4 @@ $("htBody").addEventListener("click",e=>{
 
 /* ===== LINK: ?tag=xyz ===== */
 {const t=new URLSearchParams(location.search).get("tag");if(t)setTimeout(()=>openTag(t),900)}
-loadReels(false);
+setTimeout(()=>loadReels(false),8000);
