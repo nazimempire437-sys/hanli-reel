@@ -1609,7 +1609,7 @@ function pv(u){
  u=String(u||"");
  if(!u.includes("/video/upload/")||/\/video\/upload\/[^/]*(w_|br_|q_)/.test(u))return u;
  const c=navigator.connection,t=c&&c.effectiveType,slow=(c&&c.saveData)||t==="2g"||t==="slow-2g"||t==="3g";
- return u.replace("/video/upload/","/video/upload/"+(slow?"c_limit,w_360,br_500k,vc_h264,ac_aac":"c_limit,w_540,br_1000k,vc_h264,ac_aac")+"/").replace(/\.(webm|mov|mkv|avi|3gp|m4v)(\?.*)?$/i,".mp4");
+ return u.replace("/video/upload/","/video/upload/"+(slow?"c_limit,w_360,br_400k,vc_h264,ac_aac":"c_limit,w_480,br_700k,vc_h264,ac_aac")+"/").replace(/\.(webm|mov|mkv|avi|3gp|m4v)(\?.*)?$/i,".mp4");
 }
 function loadV(v){
  const o=v&&v.dataset.src;if(!o||v.getAttribute("src"))return;
@@ -1697,7 +1697,7 @@ async function loadReels(){
   if(first){reels=[first];renderReels();feed.scrollTop=0;if(shareBy){showShBy(shareBy);shareBy=""}}
  }else feed.innerHTML='<p class="reel-load">Reels load ho rahi hain...</p>';
  let all=[];
- try{all=await fetchAll(false)}catch(e){if(!first){feed.innerHTML='<p class="reel-load">'+esc(e.message)+'</p>'}return}
+ try{all=allAt?allReels:await fetchAll(false);if(allAt)fetchAll(false).catch(()=>{})}catch(e){if(!first){feed.innerHTML='<p class="reel-load">'+esc(e.message)+'</p>'}return}
  if(my!==loadSeq)return;
  let list;
  if(mode==="fol"){const fl=jget("hanliReelFollowed",[]);list=all.filter(r=>fl.includes(r.uid))}
@@ -1727,15 +1727,14 @@ function makeObservers(feed){
   const v=e.target.querySelector("video");
   if(e.isIntersecting&&e.intersectionRatio>=.6){
    loadV(v);v.preload="auto";
-   v.muted=muted;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});startWatch(e.target.dataset.id,v);countView(e.target.dataset.id);
-   /* agli 2 reel pehle se taiyar: agli ko poora buffer, uske baad wali ko metadata */
-   const n1=e.target.nextElementSibling,n2=n1&&n1.nextElementSibling;
-   if(n1){const nv=n1.querySelector("video");loadV(nv);nv.preload="auto"}
-   if(n2)loadV(n2.querySelector("video"));
+   muted=window.appMuted!==false;v.muted=muted;document.querySelectorAll(".reel-mute").forEach(b=>b.textContent=muted?"🔇":"🔊");v.play().catch(()=>{muted=true;v.muted=true;document.querySelectorAll(".reel-mute").forEach(b=>b.textContent=muted?"🔇":"🔊");v.play().catch(()=>{})});startWatch(e.target.dataset.id,v);countView(e.target.dataset.id);
+   /* pehle yeh reel chale, phir hi agli download ho */
+   const n1=e.target.nextElementSibling;
+   if(n1)v.addEventListener("playing",()=>{const nv=n1.querySelector("video");loadV(nv);nv.preload="auto"},{once:true});
   }else{v.pause();if(curW&&curW.id===e.target.dataset.id)endWatch()}
  }),{root:feed,threshold:[0,.6,1]});
  /* 1 screen door tak ki reel ka video load, bahut door wali ka memory/data bachane ke liye hata do */
- lazyIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)loadV(e.target.querySelector("video"))}),{root:feed,rootMargin:"100% 0px 100% 0px"});
+ lazyIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)loadV(e.target.querySelector("video"))}),{root:feed,rootMargin:"0px"});
  unIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)unloadV(e.target.querySelector("video"))}),{root:feed,rootMargin:"250% 0px 250% 0px"});
 }
 function renderReels(){
@@ -1917,7 +1916,7 @@ window.reelMode=()=>{
  jset("hanliReelMode",mode);$("reelMode").textContent=MODES[mode];loadReels();
 };
 window.reelMute=()=>{
- muted=!muted;
+ muted=!muted;window.appMuted=muted;
  document.querySelectorAll("#reelFeed video").forEach(v=>v.muted=muted);
  document.querySelectorAll(".reel-mute").forEach(b=>b.textContent=muted?"🔇":"🔊");
 };
@@ -1971,7 +1970,8 @@ window.openReelProfile=async(uid,inline)=>{
  if(!uid)return;
  const box=inline?$("profBody"):$("rpBody");
  if(!inline)$("rpModal").classList.add("show");
- box.innerHTML='<p class="cmt-empty">Profile load ho rahi hai...</p>';
+ if(pCache[uid]){P={...pCache[uid],inline:!!inline};renderProfile()} /* pichli baar wali turant dikhao */
+ else box.innerHTML='<p class="cmt-empty">Profile load ho rahi hai...</p>';
  const me=cust();
  let u={},list=[],posts=0;
  const [g,sn,pr]=await Promise.all([
@@ -1986,6 +1986,7 @@ window.openReelProfile=async(uid,inline)=>{
  uCache[uid]=u;
  P={uid:uid,name:nm,bio:u.bio||"",shopUrl:u.shopUrl||"",links:Array.isArray(u.links)?u.links.slice(0,5):[],photo:u.photo||"",inline:!!inline,paid:Number(u.paid||0),followers:Math.max(0,Number(u.followers||0)),following:Math.max(0,Number(u.following||0)),reels:list,posts:posts,tab:"reels"};
  renderProfile();
+ pCache[uid]=P;
 };
 window.closeRP=()=>{$("rpModal").classList.remove("show");P=null;if(curTab==="prof")refreshProfTab()};
 window.rpTab=t=>{if(P){P.tab=t;renderProfile()}};
@@ -2185,6 +2186,7 @@ window.rpDelReel=async id=>{
   renderProfile();renderReels();
  }catch(e){alert("Delete nahi hui: "+e.message+"\n\nFirebase Rules me reels delete allow karo.")}
 };
+const pCache={};
 function renderProfile(){
  if(!P)return;
  const me=cust(),own=!!(me&&me.phone===P.uid),fl=jget("hanliReelFollowed",[]).includes(P.uid);
@@ -2702,7 +2704,7 @@ document.addEventListener("error",e=>{
 let prevIO=null;const prevAct=new Set();
 function slowNet(){const c=navigator.connection;return !!(c&&(c.saveData||["2g","slow-2g","3g"].includes(c.effectiveType)))}
 function prevStart(el){
- if(el.dataset.pv==="x"||prevAct.has(el)||prevAct.size>=3)return;
+ if(el.dataset.pv==="x"||prevAct.has(el)||prevAct.size>=1)return;
  const u=pvPrev(el.dataset.v);if(!u)return;
  let v=el.querySelector("video.pvv");
  if(!v){
@@ -3036,7 +3038,7 @@ const tms=x=>{try{return x&&x.toMillis?x.toMillis():0}catch(e){return 0}};
 const ini=n=>esc((String(n||"?").trim()[0]||"?").toUpperCase());
 const TICK='<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-3px;margin-left:3px"><path fill="#1D9BF0" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-.9 3.1.9 3.1-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3L2.6 15.8l.9-3.1-.9-3.1 2.6-1.9 1-3 3.2.1z"/><path d="M8 12.3l2.8 2.8L16.3 9.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* Cloudinary: halki (compressed) video aur thumbnail */
-function pv(u){u=String(u||"");if(!u.includes("/video/upload/")||/\/video\/upload\/[^/]*(w_|br_|q_)/.test(u))return u;const c=navigator.connection,t=c&&c.effectiveType,slow=(c&&c.saveData)||t==="2g"||t==="slow-2g"||t==="3g";return u.replace("/video/upload/","/video/upload/"+(slow?"c_limit,w_360,br_500k,vc_h264,ac_aac":"c_limit,w_540,br_1000k,vc_h264,ac_aac")+"/").replace(/\.(webm|mov|mkv|avi|3gp|m4v)(\?.*)?$/i,".mp4")}
+function pv(u){u=String(u||"");if(!u.includes("/video/upload/")||/\/video\/upload\/[^/]*(w_|br_|q_)/.test(u))return u;const c=navigator.connection,t=c&&c.effectiveType,slow=(c&&c.saveData)||t==="2g"||t==="slow-2g"||t==="3g";return u.replace("/video/upload/","/video/upload/"+(slow?"c_limit,w_360,br_400k,vc_h264,ac_aac":"c_limit,w_480,br_700k,vc_h264,ac_aac")+"/").replace(/\.(webm|mov|mkv|avi|3gp|m4v)(\?.*)?$/i,".mp4")}
 function thumb(u){u=String(u||"");return u.includes("/video/upload/")?u.replace("/video/upload/","/video/upload/so_0,w_360,h_560,c_fill,q_auto,f_jpg/").replace(/\.[a-z0-9]+(\?.*)?$/i,".jpg"):""}
 const SLOW=(()=>{const c=navigator.connection;return !!(c&&(c.saveData||["2g","slow-2g"].includes(c.effectiveType)))})();
 
@@ -3163,7 +3165,7 @@ if(home&&grid&&search){
   const box=e.target,v=box.querySelector("video");if(!v)return;
   if(e.isIntersecting&&e.intersectionRatio>=.6){
    box._in=box._in||Date.now();
-   if(!SLOW)v.preload="auto";setSrc(v);v.muted=muted;
+   if(!SLOW)v.preload="auto";setSrc(v);muted=window.appMuted!==false;v.muted=muted;feed.querySelectorAll(".hf-mute").forEach(b=>b.classList.toggle("on",!muted));
    if(!SLOW)v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
    clearTimeout(box._vt);if(!SLOW)box._vt=setTimeout(()=>countView(box.dataset.id),2000);
    clearTimeout(box._st);box._st=setTimeout(()=>{v.pause()},45000);
@@ -3216,7 +3218,7 @@ if(home&&grid&&search){
  let last=0,tm=null,lastId="";
  feed.addEventListener("click",e=>{
   const art=e.target.closest(".hf");if(!art)return;const id=art.dataset.id;
-  if(e.target.closest(".hf-mute")){muted=!muted;feed.querySelectorAll("video").forEach(v=>{v.muted=muted});feed.querySelectorAll(".hf-mute").forEach(b=>{b.classList.toggle("on",!muted)});return}
+  if(e.target.closest(".hf-mute")){muted=!muted;window.appMuted=muted;feed.querySelectorAll("video").forEach(v=>{v.muted=muted});feed.querySelectorAll(".hf-mute").forEach(b=>{b.classList.toggle("on",!muted)});return}
   if(e.target.closest(".hf-like")){like(id);return}
   if(e.target.closest(".hf-cm")){if(window.reelComments)window.reelComments(id);return}
   if(e.target.closest(".hf-sh")){if(window.reelShare)window.reelShare(id);return}
